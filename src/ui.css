@@ -168,3 +168,8 @@ header strong {
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+kbd {
+  margin-left: auto;
+  font-size: 13px;
+  color: #805126;
+}

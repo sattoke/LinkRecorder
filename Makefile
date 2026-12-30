@@ -14,7 +14,6 @@ README_CSS = README.css
 README_SRCS = $(README_MD) $(README_CSS)
 README_DST = README.html
 
-FILES_TO_FORMAT = $(README_SRCS) src tests
 
 .PHONY: all
 all: $(MANIFEST_DST) $(README_DST)
@@ -27,11 +26,12 @@ $(MANIFEST_DST): $(MANIFEST_SRC) $(VERSION_FILE)
 
 .PHONY: format
 format:
-	npx --yes prettier@3.5.3 --write $(FILES_TO_FORMAT)
+	npm run format
 
 .PHONY: test package
 test:
 	node --test tests/*.test.js
 
 package: $(MANIFEST_DST) test
-	zip -FS -r LinkRecorder-$$(cat VERSION).zip manifest.json src _locales icons LICENSE PrivacyPolicy.md
+	mkdir -p dist
+	zip -FS -r dist/LinkRecorder-$$(cat VERSION).zip manifest.json src _locales icons LICENSE PrivacyPolicy.md

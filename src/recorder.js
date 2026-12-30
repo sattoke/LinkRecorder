@@ -1,17 +1,30 @@
 async function signal(tabId, token) {
   let ready;
+  if (!token) await session.setAccessLevel({ accessLevel: "TRUSTED_CONTEXTS" });
   if (token) {
     ready = await chrome.tabs
       .sendMessage(tabId, { action: "probe" }, { frameId: 0 })
       .catch(() => false);
     if (!ready) throw Error("reload");
+    await chrome.storage.local.setAccessLevel({
+      accessLevel: "TRUSTED_CONTEXTS",
+    });
     await session.setAccessLevel({
       accessLevel: "TRUSTED_AND_UNTRUSTED_CONTEXTS",
     });
   }
-  await chrome.tabs.sendMessage(tabId, { action: "state", token }).catch(() => {
-    if (token) throw Error("reload");
-  });
+  try {
+    const confirmed = await chrome.tabs.sendMessage(tabId, {
+      action: "state",
+      token,
+    });
+    if (token && !confirmed) throw Error("reload");
+  } catch {
+    if (token) {
+      await session.setAccessLevel({ accessLevel: "TRUSTED_CONTEXTS" });
+      throw Error("reload");
+    }
+  }
   return ready;
 }
 async function record(state, msg) {
@@ -28,12 +41,13 @@ async function record(state, msg) {
     return;
   }
   if ((msg.middle && !state.middle) || (msg.anchor && state.anchors)) return;
-  const entry = linkInfo(msg.text, msg.url);
-  if (entry && msg.title) entry.title = msg.title;
-  if (!entry) return;
-  if (state.path && msg.from) entry.from = msg.from;
+  const entry = msg.full ? null : linkInfo(msg.text, msg.url);
+  if (entry && msg.title)
+    entry.title = msg.title.slice(0, 2048).replace(/\s+/g, " ").trim();
+  if (!entry && !msg.full) return;
+  if (entry && state.path && msg.from) entry.from = msg.from;
   try {
-    const bytes = state.bytes + sizeOf(entry);
+    const bytes = state.bytes + (entry ? sizeOf(entry) : 0);
     if (msg.full || bytes > MAX_BYTES || entry.url.length > 32768)
       throw Error("capacity");
     const next = {
@@ -50,7 +64,7 @@ async function record(state, msg) {
     state.paused = true;
     state.token = null;
     state.error = "capacity";
-    if (!msg.full) state.unsaved = entry;
+    if (!msg.full) state.unsaved = { ...entry, url: entry.url.slice(0, 65536) };
     await session.setAccessLevel({ accessLevel: "TRUSTED_CONTEXTS" });
     await signal(state.tabId, null);
     await save(state);
@@ -94,8 +108,6 @@ async function change(state, action, tab, format) {
       if (!active) return;
       state.paused = !state.paused;
       state.token = state.paused ? null : crypto.randomUUID();
-      if (state.paused)
-        await session.setAccessLevel({ accessLevel: "TRUSTED_CONTEXTS" });
       await signal(state.tabId, state.token);
       await save(state);
       break;

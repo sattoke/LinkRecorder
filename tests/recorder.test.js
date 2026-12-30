@@ -13,6 +13,7 @@ function startBrowser() {
     context,
     listener,
     changed,
+    command,
     menu,
     removed,
     success = true;
@@ -57,7 +58,13 @@ function startBrowser() {
       },
       update() {},
     },
-    commands: { onCommand: event },
+    commands: {
+      onCommand: {
+        addListener(fn) {
+          command = fn;
+        },
+      },
+    },
     runtime: {
       getURL: (path) => "extension/" + path,
       onInstalled: event,
@@ -101,6 +108,7 @@ function startBrowser() {
   return {
     restart,
     copies,
+    command: (id) => command(id, tab),
     local,
     emit: async (event) =>
       changed(
@@ -269,4 +277,33 @@ test("Back trims only path mode and respects click options", async () => {
   assert.equal((await b.inspect()).count, 2);
   await b.emit({ backTo: "home" });
   assert.equal((await b.inspect()).count, 1);
+});
+test("Failed storage writes pause recording and leave earlier rows available", async () => {
+  const b = startBrowser();
+  await b.menu("current");
+  await b.emit({
+    url: "https://example.org/" + "a".repeat(33000),
+    text: "oversized",
+  });
+  const snapshot = await b.popup("view");
+  assert.equal(snapshot.paused, true);
+  assert.equal(snapshot.notice, "capacity");
+  assert.equal(snapshot.links.length, 1);
+  assert.equal(snapshot.unsaved.text, "oversized");
+  await b.menu("stop");
+  assert.equal(b.copies.length, 1);
+});
+test("Keyboard commands start, pause, resume, remove, copy and stop", async () => {
+  const b = startBrowser();
+  await b.command("toggle");
+  await b.record("one");
+  await b.command("togglePause");
+  await b.record("ignored");
+  await b.command("togglePause");
+  await b.record("two");
+  await b.command("last");
+  await b.command("copy");
+  await b.command("toggle");
+  assert.deepEqual(b.copies, Array(2).fill("[one](https://example.org/)"));
+  assert.equal((await b.inspect()).tabId, undefined);
 });

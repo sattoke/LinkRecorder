@@ -24,3 +24,21 @@ form.oninput = () => {
   $("status").textContent = "";
 };
 load();
+async function shortcuts() {
+  const commands = await chrome.commands.getAll();
+  $("keys").replaceChildren(
+    ...commands
+      .filter((c) => c.description)
+      .map((c) => {
+        const line = document.createElement("section");
+        const key = document.createElement("kbd");
+        key.textContent = c.shortcut || t("unbound");
+        line.append(c.description, key);
+        return line;
+      }),
+  );
+}
+$("assign").onclick = () =>
+  chrome.tabs.create({ url: "chrome://extensions/shortcuts" });
+window.addEventListener("focus", shortcuts);
+shortcuts();

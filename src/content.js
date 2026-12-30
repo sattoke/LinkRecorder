@@ -17,6 +17,10 @@ function historyKey() {
 }
 function submit(data) {
   if (!token) return;
+  if (data.url?.length > 32768) {
+    chrome.runtime.sendMessage({ action: "full", token });
+    return;
+  }
   const key = "click:" + crypto.getRandomValues(new Uint32Array(4)).join("-");
   chrome.storage.session
     .set({ [key]: { ...data, token } })

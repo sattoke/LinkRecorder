@@ -1,0 +1,6 @@
+node_modules/
+dist/
+coverage/
+*.zip
+*.md.html
+.DS_Store

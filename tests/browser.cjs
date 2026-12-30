@@ -38,7 +38,9 @@ test("Immediate navigation after worker shutdown, clipboard and popup", async (t
   await p.click("a");
   await p.waitForURL(origin + "/two");
   const ui = await ctx.newPage();
-  ui.on("pageerror", (e) => console.log("UI:", e.message));
+  const errors = [];
+  ui.on("pageerror", (e) => errors.push(e.message));
+  t.after(() => assert.deepEqual(errors, []));
   await ui.goto(worker.url().replace("background.js", "popup.html"));
   const expected =
     "[Home](https://example.org/) > [Two](https://example.org/two)";
@@ -52,8 +54,17 @@ test("Immediate navigation after worker shutdown, clipboard and popup", async (t
   await ui.fill("#url", "https://example.org/three");
   await ui.click("#edit .primary");
   await ui.waitForSelector("li:nth-child(3)");
+  await ui.click("li:nth-child(3) button:nth-child(2)");
+  await ui.waitForFunction(() =>
+    document.querySelector("li:nth-child(2)").textContent.includes("Third"),
+  );
+  await ui.click("#undo");
+  await ui.waitForFunction(() =>
+    document.querySelector("li:nth-child(3)").textContent.includes("Third"),
+  );
   await ui.click("#undo");
   await ui.waitForSelector("#redo:enabled");
+  await ui.waitForSelector("li:nth-child(3)", { state: "detached" });
   await ui.click("#redo");
   await ui.waitForSelector("li:nth-child(3)");
   await ui.click("li:nth-child(3) button:last-child");
@@ -78,11 +89,15 @@ test("SPA, shadow links, Back, and settings", async (t) => {
   const worker =
     ctx.serviceWorkers()[0] || (await ctx.waitForEvent("serviceworker"));
   const ui = await ctx.newPage();
-  ui.on("pageerror", (e) => console.log("UI:", e.message));
+  const errors = [];
+  ui.on("pageerror", (e) => errors.push(e.message));
+  t.after(() => assert.deepEqual(errors, []));
   await ui.goto(worker.url().replace("background.js", "options.html"));
+  await ui.waitForSelector("#keys kbd");
+  assert.equal(await ui.locator("#keys kbd").count(), 4);
   await ui.check('[name="path"]');
   await ui.check('[name="utm"]');
-  await ui.click("button");
+  await ui.click("#settings button");
   await ui.waitForSelector("#status:not(:empty)");
   await ctx.route("https://example.org/**", (r) =>
     r.fulfill({
@@ -121,5 +136,19 @@ test("SPA, shadow links, Back, and settings", async (t) => {
   await tab.goBack();
   await worker.evaluate(() => pending);
   await ui.waitForSelector("#copy:disabled", { timeout: 5000 });
+  await preview("");
+  await ui.click("#pause");
+  await ui.waitForFunction(
+    () =>
+      document.querySelector("#pause").textContent ===
+      chrome.i18n.getMessage("resume"),
+  );
+  await tab.click("a");
+  await ui.click("#pause");
+  await ui.waitForFunction(
+    () =>
+      document.querySelector("#pause").textContent ===
+      chrome.i18n.getMessage("pause"),
+  );
   await preview("");
 });

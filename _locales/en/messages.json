@@ -169,5 +169,14 @@
   },
   "jump": {
     "message": "Go to recording tab"
+  },
+  "keys": {
+    "message": "Keyboard shortcuts"
+  },
+  "assign": {
+    "message": "Configure in Chrome"
+  },
+  "unbound": {
+    "message": "Unassigned"
   }
 }

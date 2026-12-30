@@ -53,14 +53,20 @@ async function control(state, msg) {
   const saved = await session.get("notice");
   state = await loadState();
   const links = await readLinks(state);
+  let preview = "";
   const { settings = {} } = await chrome.storage.local.get("settings");
+  try {
+    preview = formatLinks(links, state.format, settings);
+  } catch {
+    saved.notice = "capacity";
+  }
   return {
     ...state,
     token: undefined,
     notice: saved.notice || state.error,
     links,
     sensitive: sensitive(links, settings),
-    preview: formatLinks(links, state.format, settings),
+    preview,
   };
 }
 chrome.runtime.onMessage.addListener((msg, sender, respond) => {
@@ -71,7 +77,6 @@ chrome.runtime.onMessage.addListener((msg, sender, respond) => {
       return record(state, {
         ...msg,
         full: true,
-        url: "https://invalid.example/",
       });
     if (msg.action === "status")
       return sender.tab?.id === state.tabId ? (state.token ?? null) : null;

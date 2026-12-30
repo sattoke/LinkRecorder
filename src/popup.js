@@ -89,7 +89,7 @@ async function run(action, extra = {}, onSuccess) {
       format: $("format").value,
       ...extra,
     });
-    if (next.error) {
+    if (next.error && !next.links) {
       if (next.error === "stale") {
         state = await chrome.runtime.sendMessage({ action: "view" });
         past.length = future.length = 0;
@@ -153,10 +153,13 @@ $("settings").onclick = () => chrome.runtime.openOptionsPage();
 const inPopup = chrome.extension.getViews({ type: "popup" }).includes(window);
 document.body.classList.toggle("panel", !inPopup);
 $("panel").hidden = !inPopup;
+let windowId;
+chrome.windows.getCurrent().then((current) => {
+  windowId = current.id;
+});
 $("panel").onclick = async () => {
   try {
-    const current = await chrome.windows.getCurrent();
-    await chrome.sidePanel.open({ windowId: current.id });
+    await chrome.sidePanel.open({ windowId });
     window.close();
   } catch {
     $("notice").textContent = t("unexpected");

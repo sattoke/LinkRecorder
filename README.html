@@ -108,62 +108,163 @@ padding: 0 5px;
 <nav id="TOC" role="doc-toc">
 <ul>
 <li><a href="#linkrecorder"><span class="toc-section-number">1</span>
-LinkRecorder</a></li>
-<li><a href="#インストール"><span class="toc-section-number">2</span>
+LinkRecorder</a>
+<ul>
+<li><a href="#インストール"><span class="toc-section-number">1.1</span>
 インストール</a></li>
-<li><a href="#使い方"><span class="toc-section-number">3</span>
-使い方</a></li>
-<li><a href="#記録範囲と注意点"><span class="toc-section-number">4</span> 記録範囲と注意点</a></li>
-<li><a href="#開発"><span class="toc-section-number">5</span>
-開発</a></li>
-<li><a href="#リソース"><span class="toc-section-number">6</span>
+<li><a href="#最初の記録"><span class="toc-section-number">1.2</span>
+最初の記録</a></li>
+<li><a href="#編集とサイドパネル"><span class="toc-section-number">1.3</span> 編集とサイドパネル</a></li>
+<li><a href="#キーボード操作"><span class="toc-section-number">1.4</span> キーボード操作</a></li>
+<li><a href="#設定"><span class="toc-section-number">1.5</span> 設定</a>
+<ul>
+<li><a href="#記録方法"><span class="toc-section-number">1.5.1</span>
+記録方法</a></li>
+<li><a href="#出力形式"><span class="toc-section-number">1.5.2</span>
+出力形式</a></li>
+<li><a href="#urlの整理"><span class="toc-section-number">1.5.3</span>
+URLの整理</a></li>
+</ul></li>
+<li><a href="#記録範囲と制限"><span class="toc-section-number">1.6</span> 記録範囲と制限</a></li>
+<li><a href="#開発と検証"><span class="toc-section-number">1.7</span>
+開発と検証</a></li>
+</ul></li>
+<li><a href="#リソース"><span class="toc-section-number">2</span>
 リソース</a></li>
 </ul>
 </nav>
 <h1 data-number="1" id="linkrecorder"><span class="header-section-number">1</span> LinkRecorder</h1>
-<p>Chromeでクリックしたリンクを順番に記録し、Markdown形式のパンくずリストなどをクリップボードにコピーする拡張機能です。</p>
-<h1 data-number="2" id="インストール"><span class="header-section-number">2</span> インストール</h1>
-<p>Chrome 116以降を使用してください。</p>
+<p>Chromeでクリックしたリンクを順番に記録し、Markdownのパンくずリストなどにしてコピーできます。ページの操作手順をまとめたり、調査経路を共有したりするときに使えます。画面はChromeの表示言語に応じて日本語または英語になります。</p>
+<h2 data-number="1.1" id="インストール"><span class="header-section-number">1.1</span> インストール</h2>
 <ol type="1">
-<li><a href="https://github.com/sattoke/LinkRecorder">リポジトリ</a>をクローンするか、ZIPをダウンロードして展開します。</li>
+<li>Chrome 116以降で、配布ZIPを展開します。<a href="https://github.com/sattoke/LinkRecorder">リポジトリ</a>のクローンからも読み込めます。</li>
 <li><code>chrome://extensions/</code> で「デベロッパー
 モード」を有効にします。</li>
-<li>「パッケージ化されていない拡張機能を読み込む」で、manifest.jsonのあるフォルダを指定します。</li>
-<li>すでに開いている対象ページは再読み込みしてください。更新時も拡張機能と対象ページの両方を再読み込みします。</li>
+<li>「パッケージ化されていない拡張機能を読み込む」で、manifest.jsonがあるフォルダを指定します。</li>
+<li>すでに開いているWebページは再読み込みします。更新時は拡張機能と対象ページを再読み込みしてください。更新前に必要な記録をコピーしてください。</li>
 </ol>
-<h1 data-number="3" id="使い方"><span class="header-section-number">3</span> 使い方</h1>
+<h2 data-number="1.2" id="最初の記録"><span class="header-section-number">1.2</span> 最初の記録</h2>
 <ol type="1">
-<li>HTTPまたはHTTPSのページで右クリックし、LinkRecorderから「Start
-recording」を選びます。「Start recording with current
-page」なら現在のタイトルとURLも先頭に追加します。新しい記録を開始すると前回の内容が消えます。</li>
-<li>同じタブでリンクをクリックします。アイコンに記録件数が表示されます。</li>
-<li>「Stop
-recording」で停止してコピーします。空の記録ではクリップボードを変更しません。</li>
+<li>HTTPまたはHTTPSのページで右クリックし、LinkRecorderの「記録開始」を選びます。「現在のページを含めて開始」を選ぶとタイトルとURLが先頭に入ります。新しい記録を開始すると前回の内容は消えます。</li>
+<li>同じタブでリンクをクリックします。アイコンのバッジは最初にREC、その後は件数を表示します。別タブで開くリンクもクリック元で記録しますが、別タブでの操作は追跡しません。</li>
+<li>「停止してコピー」を選びます。空の記録ではクリップボードを変更しません。記録タブを閉じた場合はコピーせずに停止します。ERRが出た場合は拡張機能アイコンから詳細を確認し、必要に応じて再コピーしてください。</li>
 </ol>
 <p>出力例</p>
 <div class="sourceCode" id="cb1"><pre class="sourceCode markdown"><code class="sourceCode markdown"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co">[</span><span class="ot">製品一覧</span><span class="co">](https://example.com/products/)</span> &gt; <span class="co">[</span><span class="ot">製品A</span><span class="co">](https://example.com/products/a/)</span></span></code></pre></div>
-<p>拡張機能アイコンからプレビューを開き、記録の開始・停止、一時停止と再開、最後の1件の取り消し、再コピー、停止後の削除ができます。形式はMarkdownのパンくずリスト、番号付きリスト、URL一覧から選択できます。コピーに失敗して「ERR」が表示されたら、プレビューから「Copy」で再試行するか、テキストを選択してコピーしてください。</p>
-<h1 data-number="4" id="記録範囲と注意点"><span class="header-section-number">4</span> 記録範囲と注意点</h1>
+<h2 data-number="1.3" id="編集とサイドパネル"><span class="header-section-number">1.3</span> 編集とサイドパネル</h2>
+<p>アイコンを押すと、記録を開始したタブの番号と開始時のタイトル、リンク一覧、出力プレビューを確認できます。「記録タブを表示」で対象に戻ります。「サイドパネル」で開けば、Webページを操作しながらリストの更新を確認できます。</p>
 <ul>
-<li>一度に記録できるのは1タブです。別タブで開くリンクもクリック元で記録しますが、移動先の別タブは追跡しません。記録元のタブを閉じるとコピーせずに停止します。</li>
-<li>記録するのはHTTP・HTTPSリンクのクリックです。戻る・進む、アドレスバー入力、リダイレクト後のURL、中クリックは対象外です。拡張機能を実行できないページや、サイトがクリック処理を遮る場合は記録できません。</li>
-<li>URLのクエリやフラグメントも含みます。共有前に個人情報などが含まれていないか確認してください。</li>
+<li>リンク名をクリックすると名前とURLを変更できます。「リンク追加」で手動追加、×で削除、矢印またはドラッグで並べ替えます。</li>
+<li>「元に戻す」「やり直す」は画面を開いている間の編集に使えます。外部からの更新や画面を閉じる操作で編集履歴は消えます。編集履歴がなければ「元に戻す」で最後の1件を取り消します。</li>
+<li>記録中も「一時停止」「再開」「コピー」が使えます。停止後に「全削除」で記録を消去できます。</li>
+<li>別の画面で記録が更新された場合、古い内容での上書きを防ぐために編集を拒否します。最新の一覧を確認して再度編集してください。</li>
+</ul>
+<h2 data-number="1.4" id="キーボード操作"><span class="header-section-number">1.4</span> キーボード操作</h2>
+<table>
+<thead>
+<tr class="header">
+<th>割り当て候補</th>
+<th>操作</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Alt + Shift + R</td>
+<td>記録の開始、または停止してコピー</td>
+</tr>
+<tr class="even">
+<td>Alt + Shift + P</td>
+<td>一時停止・再開</td>
+</tr>
+<tr class="odd">
+<td>Alt + Shift + C</td>
+<td>コピー</td>
+</tr>
+<tr class="even">
+<td>Alt + Shift + Z</td>
+<td>最後のリンクを削除</td>
+</tr>
+</tbody>
+</table>
+<p>Chromeの環境や他の機能との競合により未割り当てになることがあります。設定画面に実際の割り当てを表示します。
+<code>chrome://extensions/shortcuts</code>
+で割り当てを確認・変更できます。</p>
+<h2 data-number="1.5" id="設定"><span class="header-section-number">1.5</span> 設定</h2>
+<h3 data-number="1.5.1" id="記録方法"><span class="header-section-number">1.5.1</span> 記録方法</h3>
+<p>初期状態ではクリック履歴をそのまま残します。以下の設定は次回の記録開始から反映されます。</p>
+<ul>
+<li>「戻る操作でパンくずリストを整理」を有効にすると、記録済みの移動元に戻った際、そのページから先の経路を削除します。例えば、製品一覧からAに進み、一覧に戻ってBに進むと「製品一覧
+&gt; B」となります。「進む」で削除済みの枝は復元しません。</li>
+<li>中クリックの記録と、同じページ内のアンカーの除外を個別に選べます。</li>
+</ul>
+<h3 data-number="1.5.2" id="出力形式"><span class="header-section-number">1.5.2</span> 出力形式</h3>
+<p>リスト下の選択欄で、Markdownのパンくずリスト、番号付きリスト、HTMLリンク、表計算用のTSV、カスタムテキスト、URL一覧を切り替えます。形式と設定はブラウザを終了しても保持します。</p>
+<p>パンくずリストとカスタムテキストの区切りを設定できます。カスタムはプレーンテキストとして展開します。例えばテンプレートを
+<code>{index}. {text} ({domain})</code> にし、区切りを「 →
+」にできます。</p>
+<table>
+<thead>
+<tr class="header">
+<th>変数</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>{index}</code></td>
+<td>1から始まる番号</td>
+</tr>
+<tr class="even">
+<td><code>{text}</code></td>
+<td>リンクの名前</td>
+</tr>
+<tr class="odd">
+<td><code>{url}</code></td>
+<td>出力用URL</td>
+</tr>
+<tr class="even">
+<td><code>{title}</code></td>
+<td>クリック元のページタイトル。取得できなければリンク名</td>
+</tr>
+<tr class="odd">
+<td><code>{domain}</code></td>
+<td>リンク先のホスト名</td>
+</tr>
+</tbody>
+</table>
+<h3 data-number="1.5.3" id="urlの整理"><span class="header-section-number">1.5.3</span> URLの整理</h3>
+<p>設定で <code>utm_*</code>、<code>gclid</code> と
+<code>fbclid</code>、フラグメント、指定したクエリ名を出力時だけ削除できます。初期設定はすべて無効です。機能に必要なパラメータを削るとリンク先が変わる場合があります。認証情報らしい文字列を含むURLには画面に注意を表示します。自動コピーは止まりません。共有前にリンク名やタイトルも確認してください。</p>
+<h2 data-number="1.6" id="記録範囲と制限"><span class="header-section-number">1.6</span> 記録範囲と制限</h2>
+<ul>
+<li>HTTP・HTTPSのリンクが対象です。アドレスバーへの入力、自動転送、閉じたShadow
+DOM、Chromeが拡張機能の実行を制限するページは対象外です。</li>
+<li>サイト側で標準のクリックを取り消した場合、約500ミリ秒以内のURL変更を確認します。遷移が遅いサイトや特殊なルーターでは誤検出や取りこぼしがあり得ます。記録するのはクリック元のリンク先です。</li>
+<li>戻る操作はメインフレームの履歴項目を照合します。履歴項目を取得できない場合はURLで照合するため、同一URLを繰り返し訪れた経路などで一致しない場合があります。</li>
+<li>名前とクリック元のタイトルは各2,048文字までです。記録サイズの目安が2
+MiBを超える場合や、クリック先URLが32,768文字を超える場合は一時停止します。既存の記録をコピーし、不要な項目を整理してください。</li>
 <li><a href="PrivacyPolicy.md">プライバシーポリシー</a></li>
 </ul>
-<h1 data-number="5" id="開発"><span class="header-section-number">5</span> 開発</h1>
+<h2 data-number="1.7" id="開発と検証"><span class="header-section-number">1.7</span> 開発と検証</h2>
+<p>Node.js
+22、npm、make、zipを使用します。拡張機能の実行時にnpmの依存関係は不要です。</p>
+<div class="sourceCode" id="cb2"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="ex">npm</span> ci</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="ex">npm</span> run lint</span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="ex">npm</span> run check</span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a><span class="ex">npm</span> test</span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a><span class="ex">npx</span> playwright install <span class="at">--with-deps</span> chromium <span class="at">--no-shell</span></span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a><span class="ex">npm</span> run browser</span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a><span class="fu">make</span> package</span></code></pre></div>
+<p>ブラウザテストは一時プロファイルで動作し、テスト用の文字列をクリップボードに書き込みます。右クリックメニューからの開始はWorker側で模擬しています。実際のメニュー、キー割り当て、サイドパネルの開閉はChromeでも確認してください。</p>
 <ul>
-<li><code>make test</code> で自動テストを実行します（Node.js
-20以降を推奨）。</li>
-<li>ブラウザテストはPlaywrightとChrome for
-Testingを用意し、<code>node --test tests/browser.cjs</code>
-を実行します。テスト用の文字列でクリップボードを上書きします。</li>
 <li><code>make</code>
-でVERSIONとテンプレートからmanifest.jsonを、README.mdからREADME.htmlを生成します（Pandocが必要）。</li>
-<li><code>make format</code> でPrettierを実行します。</li>
+はVERSIONとテンプレートからmanifest.jsonを、README.mdからREADME.htmlを生成します。HTML生成にはPandocが必要です。</li>
+<li><code>make format</code> でソースとテストを整形します。</li>
 <li><code>make package</code>
-でテスト後に配布用ZIPを作成します（zipが必要）。</li>
+はテスト後に配布ZIPをdistに作成します。GitHub
+Actionsはpushとプルリクエストで各種チェックとブラウザテストを実行し、ZIPを成果物として保存します。</li>
 </ul>
-<h1 data-number="6" id="リソース"><span class="header-section-number">6</span> リソース</h1>
+<h1 data-number="2" id="リソース"><span class="header-section-number">2</span> リソース</h1>
 <ul>
 <li>アイコンは下記の <a href="https://icon-rainbow.com/">icon
 rainbow</a> の素材を使用。

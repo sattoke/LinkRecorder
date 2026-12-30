@@ -169,5 +169,14 @@
   },
   "jump": {
     "message": "記録タブを表示"
+  },
+  "keys": {
+    "message": "キーボードショートカット"
+  },
+  "assign": {
+    "message": "Chromeで割り当てを変更"
+  },
+  "unbound": {
+    "message": "未割り当て"
   }
 }

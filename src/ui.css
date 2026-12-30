@@ -1,0 +1,131 @@
+:root {
+  font: 13px/1.45 system-ui;
+  color: #243449;
+  --accent: #914611;
+  --line: #d6dde6;
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  width: 410px;
+  padding: 14px;
+  background: #fafbfd;
+}
+header,
+section,
+li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+header {
+  font-size: 15px;
+}
+section {
+  margin: 10px 0;
+}
+#status,
+#copy,
+#clear {
+  margin-left: auto;
+}
+#status {
+  font-size: 12px;
+  color: #805126;
+  font-weight: 600;
+}
+#notice {
+  color: #a72d19;
+  overflow-wrap: anywhere;
+}
+#notice:empty,
+#source:empty {
+  display: none;
+}
+#source,
+small {
+  display: block;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: #52637a;
+}
+button,
+input,
+select,
+textarea,
+dialog {
+  font: inherit;
+  color: inherit;
+  background: white;
+  padding: 6px 9px;
+  border-radius: 7px;
+  border: 1px solid var(--line);
+}
+button:enabled {
+  cursor: pointer;
+}
+button:enabled:hover {
+  border-color: var(--accent);
+  background: #fff2e6;
+  color: #793913;
+}
+button:disabled {
+  opacity: 0.48;
+}
+.primary {
+  background: var(--accent);
+  color: white;
+  border-color: transparent;
+}
+input,
+textarea {
+  width: 100%;
+}
+textarea {
+  resize: vertical;
+  font: 12px/1.55 monospace;
+}
+ol {
+  padding: 0;
+  max-height: 220px;
+  overflow: auto;
+  margin: 0;
+}
+li {
+  flex-wrap: nowrap;
+  gap: 3px;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--line);
+}
+li button {
+  padding: 4px 7px;
+}
+li button:first-child {
+  min-width: 0;
+  flex: 1;
+  text-align: left;
+  border: none;
+  background: transparent;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+li.over {
+  border-top: 2px solid var(--accent);
+}
+dialog {
+  width: 90%;
+  max-width: 400px;
+  padding: 16px;
+}
+dialog::backdrop {
+  background: #23324655;
+}
+label {
+  display: block;
+  margin-bottom: 10px;
+}

@@ -46,8 +46,19 @@ test("Immediate navigation after worker shutdown, clipboard and popup", async (t
     expected,
     { timeout: 5000 },
   );
+  await ui.click("#add");
+  await ui.fill("#label", "Third");
+  await ui.fill("#url", "https://example.org/three");
+  await ui.click("#edit .primary");
+  await ui.waitForSelector("li:nth-child(3)");
+  await ui.click("#undo");
+  await ui.waitForSelector("#redo:enabled");
+  await ui.click("#redo");
+  await ui.waitForSelector("li:nth-child(3)");
+  await ui.click("li:nth-child(3) button:last-child");
+  await ui.waitForSelector("li:nth-child(3)", { state: "detached" });
   await ui.click("#stop");
-  await ui.getByText(/Copied/).waitFor({ timeout: 5000 });
+  await ui.getByText(/Copied|コピーしました/).waitFor({ timeout: 5000 });
   await ctx.grantPermissions(["clipboard-read"], { origin });
   await p.bringToFront();
   assert.equal(

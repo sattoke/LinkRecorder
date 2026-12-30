@@ -8,7 +8,11 @@ importScripts(
 const popup = chrome.runtime.getURL("src/popup.html");
 const page = chrome.runtime.getURL("src/copy.html");
 async function report(error) {
-  const message = error.message === "reload" ? "reload" : "capacity";
+  const message = ["reload", "capacity", "invalid", "stale"].includes(
+    error.message,
+  )
+    ? error.message
+    : "unexpected";
   await chrome.action.setBadgeText({ text: "ERR" });
   await session.set({ notice: message });
   return { error: message };
@@ -34,7 +38,17 @@ async function control(state, msg) {
       active: true,
       currentWindow: true,
     });
-    await change(state, msg.action, tab, msg.format);
+    if (msg.action === "edit") {
+      if (msg.revision !== state.revision) throw Error("stale");
+      const links = msg.links.map((l) => {
+        const item = linkInfo(l.text, l.url);
+        if (!item) throw Error("invalid");
+        return { ...item, title: l.title };
+      });
+      delete state.result;
+      await replaceLinks(state, links);
+      await display(state);
+    } else await change(state, msg.action, tab, msg.format);
   }
   const saved = await session.get("notice");
   state = await loadState();

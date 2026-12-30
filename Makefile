@@ -34,4 +34,4 @@ test:
 	node --test tests/*.test.js
 
 package: $(MANIFEST_DST) test
-	zip -FS -r LinkRecorder-$$(cat VERSION).zip manifest.json src icons LICENSE PrivacyPolicy.md
+	zip -FS -r LinkRecorder-$$(cat VERSION).zip manifest.json src _locales icons LICENSE PrivacyPolicy.md

@@ -1,47 +1,147 @@
-const select = document.querySelector("select");
-const statusLine = document.querySelector("p");
-const button = (id) => document.getElementById(id);
-async function run(action) {
-  const state = await chrome.runtime.sendMessage({
-    action,
-    format: select.value,
-  });
-  if (state.error) {
-    statusLine.textContent =
-      state.error === "reload"
-        ? "Reload this page before recording."
-        : "Storage full. Copy your links.";
-    return;
+let state,
+  editing,
+  drag,
+  busy = false;
+const past = [],
+  future = [];
+function row(link, i) {
+  const li = document.createElement("li");
+  li.draggable = true;
+  li.ondragstart = () => {
+    drag = i;
+  };
+  li.ondragover = (e) => {
+    e.preventDefault();
+    li.classList.add("over");
+  };
+  li.ondragleave = () => li.classList.remove("over");
+  li.ondrop = (e) => {
+    e.preventDefault();
+    li.classList.remove("over");
+    if (Number.isInteger(drag)) move(i);
+  };
+  li.ondragend = () => {
+    drag = null;
+  };
+  function move(to, from = drag) {
+    if (from === to) return;
+    const links = state.links.slice();
+    links.splice(to, 0, ...links.splice(from, 1));
+    edit(links);
   }
+  function button(name, label, onclick, disabled = false) {
+    const b = document.createElement("button");
+    b.title = t(name);
+    b.textContent = label;
+    b.onclick = onclick;
+    b.disabled = disabled;
+    li.append(b);
+    return b;
+  }
+  const title = button("edit", i + 1 + ". " + link.text, () => openEditor(i));
+  const url = document.createElement("small");
+  url.textContent = link.url;
+  title.append(url);
+  button("up", "↑", () => move(i - 1, i), i === 0);
+  button("down", "↓", () => move(i + 1, i), i === state.count - 1);
+  button("remove", "×", () => edit(state.links.filter((_, n) => n !== i)));
+  return li;
+}
+function render() {
   const active = state.tabId != null;
-  const count = state.links.length;
-  select.value = state.format;
-  document.querySelector("textarea").value = state.preview;
-  statusLine.textContent = [
-    state.notice === "reload"
-      ? "Reload the page."
-      : state.notice
-        ? "Storage full. Copy your links."
-        : "",
-    state.source,
-    active ? (state.paused ? "Paused" : "Recording") : "Stopped",
-    count + " links",
-    state.result === "OK"
-      ? "Copied"
-      : state.result === "ERR"
-        ? "Copy failed. Try again."
-        : "",
+  $("status").textContent = [
+    t(active ? (state.paused ? "paused" : "recording") : "stopped"),
+    state.count,
+    state.result === "OK" ? t("copied") : "",
+  ]
+    .filter((x) => x !== "")
+    .join(" · ");
+  $("notice").textContent = [
+    state.notice ? t(state.notice) : "",
+    state.result === "ERR" ? t("failed") : "",
+    state.unsaved ? t("unsaved") + " " + state.unsaved.url : "",
   ]
     .filter(Boolean)
     .join(" · ");
-  button("current").hidden = button("start").hidden = active;
-  button("pause").hidden = button("stop").hidden = !active;
-  button("pause").textContent = state.paused ? "Resume" : "Pause";
-  button("undo").disabled = button("copy").disabled = !count;
-  button("clear").disabled = active || !count;
+  $("source").textContent = active
+    ? t("target") + " #" + state.tabId + " · " + state.source
+    : "";
+  $("source").title = $("source").textContent;
+  $("format").value = state.format;
+  $("preview").value = state.preview;
+  $("items").replaceChildren(...state.links.map(row));
+  $("start").hidden = $("current").hidden = active;
+  $("pause").hidden = $("stop").hidden = !active;
+  $("pause").textContent = t(state.paused ? "resume" : "pause");
+  $("copy").disabled = !state.count;
+  $("clear").disabled = active || (!state.count && !state.unsaved);
+  $("undo").disabled = !past.length && !state.count;
+  $("redo").disabled = !future.length;
 }
-document
-  .querySelectorAll("button")
-  .forEach((b) => (b.onclick = () => run(b.id)));
-select.onchange = () => run("format");
+async function run(action, extra = {}, onSuccess) {
+  if (busy) return;
+  busy = true;
+  try {
+    const next = await chrome.runtime.sendMessage({
+      action,
+      format: $("format").value,
+      ...extra,
+    });
+    if (next.error) {
+      if (next.error === "stale") {
+        state = await chrome.runtime.sendMessage({ action: "view" });
+        past.length = future.length = 0;
+        render();
+      }
+      $("notice").textContent = t(next.error);
+      return;
+    }
+    if (["start", "current", "clear"].includes(action))
+      past.length = future.length = 0;
+    onSuccess?.();
+    state = next;
+    render();
+  } catch {
+    $("notice").textContent = t("unexpected");
+  } finally {
+    busy = false;
+  }
+}
+function edit(links, direction = "edit") {
+  run("edit", { links, revision: state.revision }, () => {
+    if (direction === "undo") {
+      past.pop();
+      future.push(state.links);
+    } else {
+      past.push(state.links);
+      if (past.length > 30) past.shift();
+      if (direction === "redo") future.pop();
+      else future.length = 0;
+    }
+  });
+}
+function openEditor(i) {
+  editing = i;
+  $("label").value = state.links[i]?.text || "";
+  $("url").value = state.links[i]?.url || "";
+  $("editor").showModal();
+}
+$("edit").onsubmit = (e) => {
+  e.preventDefault();
+  const links = state.links.slice();
+  links[editing] = {
+    ...links[editing],
+    text: $("label").value,
+    url: $("url").value,
+  };
+  $("editor").close();
+  edit(links);
+};
+$("cancel").onclick = () => $("editor").close();
+$("add").onclick = () => openEditor(state.count);
+$("undo").onclick = () => edit(past.at(-1) || state.links.slice(0, -1), "undo");
+$("redo").onclick = () => edit(future.at(-1), "redo");
+for (const id of ["start", "current", "stop", "pause", "clear", "copy"])
+  $(id).onclick = () => run(id);
+$("format").onchange = () => run("format");
 run("view");

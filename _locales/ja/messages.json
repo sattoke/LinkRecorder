@@ -1,0 +1,107 @@
+{
+  "description": {
+    "message": "クリックしたリンクを記録し、たどった経路をコピーできます。"
+  },
+  "start": {
+    "message": "記録開始"
+  },
+  "current": {
+    "message": "現在のページを含めて開始"
+  },
+  "stop": {
+    "message": "停止してコピー"
+  },
+  "pause": {
+    "message": "一時停止"
+  },
+  "resume": {
+    "message": "再開"
+  },
+  "recording": {
+    "message": "記録中"
+  },
+  "paused": {
+    "message": "一時停止中"
+  },
+  "stopped": {
+    "message": "停止中"
+  },
+  "copied": {
+    "message": "コピーしました"
+  },
+  "failed": {
+    "message": "コピーできませんでした。再試行してください。"
+  },
+  "capacity": {
+    "message": "保存容量の上限です。コピーして記録を整理してください。"
+  },
+  "reload": {
+    "message": "記録できるWebページを再読み込みしてお試しください。"
+  },
+  "stale": {
+    "message": "記録が更新されました。再度お試しください。"
+  },
+  "invalid": {
+    "message": "HTTPまたはHTTPSのURLを入力してください。"
+  },
+  "unexpected": {
+    "message": "操作に失敗しました。画面を開き直してください。"
+  },
+  "trail": {
+    "message": "パンくずリスト"
+  },
+  "list": {
+    "message": "番号付きリスト"
+  },
+  "urls": {
+    "message": "URL一覧"
+  },
+  "copy": {
+    "message": "コピー"
+  },
+  "clear": {
+    "message": "全削除"
+  },
+  "undo": {
+    "message": "元に戻す"
+  },
+  "redo": {
+    "message": "やり直す"
+  },
+  "add": {
+    "message": "リンク追加"
+  },
+  "save": {
+    "message": "保存"
+  },
+  "cancel": {
+    "message": "キャンセル"
+  },
+  "edit": {
+    "message": "編集"
+  },
+  "remove": {
+    "message": "削除"
+  },
+  "up": {
+    "message": "上へ"
+  },
+  "down": {
+    "message": "下へ"
+  },
+  "label": {
+    "message": "リンク名"
+  },
+  "preview": {
+    "message": "プレビュー"
+  },
+  "format": {
+    "message": "出力形式"
+  },
+  "target": {
+    "message": "記録対象タブ"
+  },
+  "unsaved": {
+    "message": "出力に含まれなかったリンク"
+  }
+}

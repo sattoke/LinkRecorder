@@ -1,0 +1,107 @@
+{
+  "description": {
+    "message": "Record clicked links and copy your path."
+  },
+  "start": {
+    "message": "Start recording"
+  },
+  "current": {
+    "message": "Start with current page"
+  },
+  "stop": {
+    "message": "Stop and copy"
+  },
+  "pause": {
+    "message": "Pause"
+  },
+  "resume": {
+    "message": "Resume"
+  },
+  "recording": {
+    "message": "Recording"
+  },
+  "paused": {
+    "message": "Paused"
+  },
+  "stopped": {
+    "message": "Stopped"
+  },
+  "copied": {
+    "message": "Copied"
+  },
+  "failed": {
+    "message": "Copy failed. Try again."
+  },
+  "capacity": {
+    "message": "Storage limit reached. Copy your links and free space."
+  },
+  "reload": {
+    "message": "Reload an accessible web page and try again."
+  },
+  "stale": {
+    "message": "Recording changed. Refresh and retry."
+  },
+  "invalid": {
+    "message": "Enter a valid HTTP or HTTPS URL."
+  },
+  "unexpected": {
+    "message": "Operation failed. Reopen LinkRecorder and try again."
+  },
+  "trail": {
+    "message": "Markdown trail"
+  },
+  "list": {
+    "message": "Numbered list"
+  },
+  "urls": {
+    "message": "URLs"
+  },
+  "copy": {
+    "message": "Copy"
+  },
+  "clear": {
+    "message": "Clear"
+  },
+  "undo": {
+    "message": "Undo"
+  },
+  "redo": {
+    "message": "Redo"
+  },
+  "add": {
+    "message": "Add link"
+  },
+  "save": {
+    "message": "Save"
+  },
+  "cancel": {
+    "message": "Cancel"
+  },
+  "edit": {
+    "message": "Edit"
+  },
+  "remove": {
+    "message": "Delete"
+  },
+  "up": {
+    "message": "Move up"
+  },
+  "down": {
+    "message": "Move down"
+  },
+  "label": {
+    "message": "Link text"
+  },
+  "preview": {
+    "message": "Preview"
+  },
+  "format": {
+    "message": "Output format"
+  },
+  "target": {
+    "message": "Recording tab"
+  },
+  "unsaved": {
+    "message": "Not included in export"
+  }
+}

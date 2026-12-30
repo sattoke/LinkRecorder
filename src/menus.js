@@ -26,7 +26,11 @@ chrome.runtime.onInstalled.addListener(() =>
   enqueue(async (state) => {
     await chrome.contextMenus.removeAll();
     for (const [id, title] of Object.entries(menus))
-      chrome.contextMenus.create({ id, title, contexts: ["all"] });
+      chrome.contextMenus.create({
+        id,
+        title: chrome.i18n.getMessage(id) || title,
+        contexts: ["all"],
+      });
     await display(state);
   }),
 );

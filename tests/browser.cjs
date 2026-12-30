@@ -66,3 +66,59 @@ test("Immediate navigation after worker shutdown, clipboard and popup", async (t
     expected,
   );
 });
+test("SPA, shadow links, Back, and settings", async (t) => {
+  const dir = path.resolve(__dirname, "..");
+  const ctx = await chromium.launchPersistentContext("", {
+    channel: "chromium",
+    headless: true,
+    args: ["--disable-extensions-except=" + dir, "--load-extension=" + dir],
+  });
+  t.after(() => ctx.close());
+  const worker =
+    ctx.serviceWorkers()[0] || (await ctx.waitForEvent("serviceworker"));
+  const ui = await ctx.newPage();
+  await ui.goto(worker.url().replace("background.js", "options.html"));
+  await ui.check('[name="path"]');
+  await ui.check('[name="utm"]');
+  await ui.click("button");
+  await ui.waitForSelector("#status:not(:empty)");
+  await ctx.route("https://example.org/**", (r) =>
+    r.fulfill({
+      contentType: "text/html",
+      body: '<title>Home</title><div id="mount"></div>',
+    }),
+  );
+  const tab = await ctx.newPage();
+  await tab.goto("https://example.org/");
+  await tab.evaluate(() => {
+    const root = document
+      .querySelector("#mount")
+      .attachShadow({ mode: "open" });
+    root.innerHTML = '<a href="/two?utm_a=4">Route</a>';
+    root.addEventListener("click", (e) => {
+      e.preventDefault();
+      history.pushState({}, "", e.target.href);
+    });
+  });
+  await worker.evaluate(async () => {
+    const [tab] = await chrome.tabs.query({
+      active: true,
+      currentWindow: true,
+    });
+    await enqueue((state) => change(state, "start", tab));
+  });
+  await tab.click("a");
+  await ui.goto(worker.url().replace("background.js", "popup.html"));
+  const preview = async (expected) =>
+    ui.waitForFunction(
+      (text) => document.querySelector("#preview").value === text,
+      expected,
+      { timeout: 5000 },
+    );
+  await preview("[Route](https://example.org/two)");
+  await tab.goBack();
+  await worker.evaluate(() => pending);
+  await ui.reload();
+  await ui.waitForSelector("#copy:disabled", { timeout: 5000 });
+  await preview("");
+});

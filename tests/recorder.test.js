@@ -100,6 +100,16 @@ function startBrowser() {
   return {
     restart,
     copies,
+    local,
+    emit: async (event) =>
+      changed(
+        {
+          "click:x": {
+            newValue: { ...event, token: (await context.loadState()).token },
+          },
+        },
+        "session",
+      ),
     data,
     disconnect() {
       chrome.tabs.sendMessage = async () => false;
@@ -244,4 +254,18 @@ test("Export filtering preserves other fields, escapes HTML and flags secrets", 
     '<a href="https://example.org/?q=a%20b">=a&lt;b</a>',
   );
   assert.ok(formatLinks(links, "tsv", opts).startsWith("1\t'=a<b\t"));
+});
+test("Back trims only path mode and respects click options", async () => {
+  const b = startBrowser();
+  b.local.settings = { path: true, anchors: true, middle: true };
+  await b.menu("current");
+  const item = { url: tab.url, text: "first", from: "home" };
+  await b.emit({ ...item, anchor: true });
+  await b.emit(item);
+  await b.emit({ ...item, from: "first", text: "second", middle: true });
+  assert.equal((await b.inspect()).count, 3);
+  await b.emit({ backTo: "first" });
+  assert.equal((await b.inspect()).count, 2);
+  await b.emit({ backTo: "home" });
+  assert.equal((await b.inspect()).count, 1);
 });

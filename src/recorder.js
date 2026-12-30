@@ -14,9 +14,22 @@ async function signal(tabId, token) {
 }
 async function record(state, msg) {
   if (!state.token || state.token !== msg.token) return;
+  if (msg.backTo) {
+    if (!state.path) return;
+    const links = await readLinks(state);
+    const index = links.findIndex((l) => l.from === msg.backTo);
+    if (index >= 0) {
+      delete state.result;
+      await replaceLinks(state, links.slice(0, index));
+      await display(state);
+    }
+    return;
+  }
+  if ((msg.middle && !state.middle) || (msg.anchor && state.anchors)) return;
   const entry = linkInfo(msg.text, msg.url);
   if (entry && msg.title) entry.title = msg.title;
   if (!entry) return;
+  if (state.path && msg.from) entry.from = msg.from;
   try {
     const bytes = state.bytes + sizeOf(entry);
     if (msg.full || bytes > MAX_BYTES || entry.url.length > 32768)
@@ -51,6 +64,7 @@ async function change(state, action, tab, format) {
     case "current": {
       if (active) return;
       const token = crypto.randomUUID();
+      const { settings = {} } = await chrome.storage.local.get("settings");
       await signal(tab.id, token);
       const info = linkInfo(tab.title, tab.url);
       if (info) info.title = info.text;
@@ -60,6 +74,9 @@ async function change(state, action, tab, format) {
       }
       state = {
         count: state.count,
+        path: !!settings.path,
+        middle: !!settings.middle,
+        anchors: !!settings.anchors,
         tabId: tab.id,
         source: info?.text || String(tab.id),
         token,

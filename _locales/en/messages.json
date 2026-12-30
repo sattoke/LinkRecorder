@@ -142,5 +142,17 @@
   },
   "clean": {
     "message": "URL cleanup on export"
+  },
+  "navigation": {
+    "message": "Recording (next session)"
+  },
+  "path": {
+    "message": "Trim the path on Back"
+  },
+  "middle": {
+    "message": "Include middle clicks"
+  },
+  "anchors": {
+    "message": "Skip same-page anchors"
   }
 }

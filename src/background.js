@@ -43,7 +43,7 @@ async function control(state, msg) {
       const links = msg.links.map((l) => {
         const item = linkInfo(l.text, l.url);
         if (!item) throw Error("invalid");
-        return { ...item, title: l.title };
+        return { ...item, title: l.title, from: l.from };
       });
       delete state.result;
       await replaceLinks(state, links);

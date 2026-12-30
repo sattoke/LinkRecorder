@@ -142,5 +142,17 @@
   },
   "clean": {
     "message": "出力時のURL整理"
+  },
+  "navigation": {
+    "message": "記録方法（次回開始時から）"
+  },
+  "path": {
+    "message": "戻る操作でパンくずリストを整理"
+  },
+  "middle": {
+    "message": "中クリックを記録"
+  },
+  "anchors": {
+    "message": "同じページ内のアンカーを除外"
   }
 }

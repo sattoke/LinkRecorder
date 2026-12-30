@@ -7,7 +7,10 @@ async function run(action) {
     format: select.value,
   });
   if (state.error) {
-    statusLine.textContent = state.error;
+    statusLine.textContent =
+      state.error === "reload"
+        ? "Reload this page before recording."
+        : "Storage full. Copy your links.";
     return;
   }
   const active = state.tabId != null;
@@ -15,6 +18,12 @@ async function run(action) {
   select.value = state.format;
   document.querySelector("textarea").value = state.preview;
   statusLine.textContent = [
+    state.notice === "reload"
+      ? "Reload the page."
+      : state.notice
+        ? "Storage full. Copy your links."
+        : "",
+    state.source,
     active ? (state.paused ? "Paused" : "Recording") : "Stopped",
     count + " links",
     state.result === "OK"

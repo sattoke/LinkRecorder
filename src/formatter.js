@@ -9,7 +9,8 @@ function linkInfo(text, url) {
   if (!["http:", "https:"].includes(dest.protocol)) return null;
   return {
     text:
-      (typeof text === "string" && text.replace(/\s+/g, " ").trim()) ||
+      (typeof text === "string" &&
+        text.slice(0, 2048).replace(/\s+/g, " ").trim()) ||
       dest.href,
     url: dest.href,
   };
@@ -19,7 +20,7 @@ function formatLinks(links, format = "trail") {
   return links
     .map(({ text, url }, i) => {
       if (format === "urls") return url;
-      const escaped = text.replace(/[\\[\]*_`<>~&]/g, "\\$&");
+      const escaped = text.slice(0, 2048).replace(/[\\[\]*_`<>~&]/g, "\\$&");
       const dest = url.replace(/&/g, "&amp;");
       return (
         (format === "list" ? i + 1 + ". " : "") +

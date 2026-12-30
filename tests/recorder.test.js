@@ -7,7 +7,10 @@ const source = (name) =>
   fs.readFileSync(__dirname + "/../src/" + name + ".js", "utf8");
 const tab = { id: 1, url: "https://example.org/", title: "Home" };
 function startBrowser() {
+  const data = {},
+    local = {};
   let state,
+    context,
     listener,
     changed,
     menu,
@@ -22,13 +25,18 @@ function startBrowser() {
           changed = fn;
         },
       },
+      local: {
+        setAccessLevel: async () => {},
+        get: async () => local,
+        set: async (d) => Object.assign(local, d),
+      },
       session: {
         setAccessLevel: async () => {},
-        remove: async () => {},
-        get: async () => ({ state: structuredClone(state) }),
-        set: async (data) => {
-          state = structuredClone(data.state);
+        remove: async (ids) => {
+          for (const id of [ids].flat()) delete data[id];
         },
+        get: async () => structuredClone(data),
+        set: async (d) => Object.assign(data, structuredClone(d)),
       },
     },
     action: { setBadgeText() {}, setBadgeBackgroundColor() {} },
@@ -38,7 +46,7 @@ function startBrowser() {
           removed = fn;
         },
       },
-      sendMessage: async () => {},
+      sendMessage: async () => true,
       query: async () => [tab],
     },
     contextMenus: {
@@ -70,21 +78,38 @@ function startBrowser() {
     },
   };
   function restart() {
-    const ctx = vm.createContext({
+    const ctx = (context = vm.createContext({
+      TextEncoder,
+      TextDecoder,
+      btoa,
+      atob,
       chrome,
       URL,
       crypto: webcrypto,
       console,
       importScripts() {},
-    });
-    vm.runInContext(source("formatter") + "\n" + source("background"), ctx);
+    }));
+    vm.runInContext(
+      ["formatter", "storage", "menus", "recorder", "clipboard", "background"]
+        .map(source)
+        .join("\n"),
+      ctx,
+    );
   }
   restart();
   return {
     restart,
     copies,
-    get state() {
-      return state;
+    data,
+    disconnect() {
+      chrome.tabs.sendMessage = async () => false;
+    },
+    async inspect() {
+      state = await context.loadState();
+      return structuredClone({
+        ...state,
+        links: await context.readLinks(state),
+      });
     },
     fail() {
       success = false;
@@ -110,9 +135,9 @@ function startBrowser() {
 test("Only the selected tab can record during an active session", async () => {
   const b = startBrowser();
   await b.record("before");
-  assert.equal(b.state, undefined);
+  assert.equal((await b.inspect()).count, 0);
   await b.menu("start");
-  const old = b.state.token;
+  const old = (await b.inspect()).token;
   await b.record("other", 2);
   await b.record("one");
   await b.popup("pause");
@@ -122,7 +147,7 @@ test("Only the selected tab can record during an active session", async () => {
   await b.menu("stop");
   await b.record("after", 1, old);
   assert.deepEqual(
-    b.state.links.map((x) => x.text),
+    (await b.inspect()).links.map((x) => x.text),
     ["one"],
   );
   assert.deepEqual(b.copies, ["[one](https://example.org/)"]);
@@ -135,10 +160,10 @@ test("Worker restart and concurrent clicks preserve order", async () => {
   await b.popup("undo");
   await b.close();
   assert.deepEqual(
-    b.state.links.map((x) => x.text),
+    (await b.inspect()).links.map((x) => x.text),
     ["Home", "one", "two"],
   );
-  assert.equal(b.state.tabId, undefined);
+  assert.equal((await b.inspect()).tabId, undefined);
   assert.equal(b.copies.length, 0);
 });
 test("Empty recording leaves clipboard intact and failed copy preserves links", async () => {
@@ -149,10 +174,10 @@ test("Empty recording leaves clipboard intact and failed copy preserves links", 
   b.fail();
   await b.menu("current");
   await b.menu("stop");
-  assert.equal(b.state.result, "ERR");
-  assert.equal(b.state.links.length, 1);
+  assert.equal((await b.inspect()).result, "ERR");
+  assert.equal((await b.inspect()).links.length, 1);
   await b.popup("clear");
-  assert.deepEqual(b.state.links, []);
+  assert.deepEqual((await b.inspect()).links, []);
 });
 test("Markdown escaping, whitespace and alternate formats", () => {
   const { linkInfo, formatLinks } = vm.runInNewContext(
@@ -169,4 +194,23 @@ test("Markdown escaping, whitespace and alternate formats", () => {
   assert.equal(linkInfo("", tab.url).text, tab.url);
   for (const url of ["mailto:a@example.org", "invalid", "javascript:void(0)"])
     assert.equal(linkInfo("x", url), null);
+});
+test("A missing content script leaves the previous recording intact", async () => {
+  const b = startBrowser();
+  await b.menu("current");
+  await b.menu("stop");
+  b.disconnect();
+  assert.equal((await b.popup("start")).error, "reload");
+  assert.equal((await b.inspect()).links[0].text, "Home");
+});
+test("Session rows contain no plaintext history or session token", async () => {
+  const b = startBrowser();
+  await b.menu("current");
+  await b.record("Sensitive");
+  const saved = JSON.stringify(b.data);
+  assert.ok(
+    !saved.includes("Sensitive") &&
+      !saved.includes("example.org") &&
+      !saved.includes((await b.inspect()).token),
+  );
 });

@@ -1,0 +1,115 @@
+async function signal(tabId, token) {
+  if (token) {
+    const ready = await chrome.tabs
+      .sendMessage(tabId, { action: "probe" }, { frameId: 0 })
+      .catch(() => false);
+    if (!ready) throw Error("reload");
+    await session.setAccessLevel({
+      accessLevel: "TRUSTED_AND_UNTRUSTED_CONTEXTS",
+    });
+  }
+  await chrome.tabs.sendMessage(tabId, { action: "state", token }).catch(() => {
+    if (token) throw Error("reload");
+  });
+}
+async function record(state, msg) {
+  if (!state.token || state.token !== msg.token) return;
+  const entry = linkInfo(msg.text, msg.url);
+  if (!entry) return;
+  try {
+    const bytes = state.bytes + sizeOf(entry);
+    if (msg.full || bytes > MAX_BYTES || entry.url.length > 32768)
+      throw Error("capacity");
+    const next = {
+      ...state,
+      count: state.count + 1,
+      bytes,
+      result: null,
+      error: null,
+    };
+    await save(next, { [slot(state.count)]: entry });
+    Object.assign(state, next);
+    await chrome.action.setBadgeText({ text: String(next.count) });
+  } catch {
+    state.paused = true;
+    state.token = null;
+    state.error = "capacity";
+    if (!msg.full) state.unsaved = entry;
+    await session.setAccessLevel({ accessLevel: "TRUSTED_CONTEXTS" });
+    await signal(state.tabId, null);
+    await save(state);
+    await display(state);
+  }
+}
+async function change(state, action, tab, format) {
+  const active = state.tabId != null;
+  delete state.result;
+  delete state.error;
+  switch (action) {
+    case "start":
+    case "current": {
+      if (active) return;
+      const token = crypto.randomUUID();
+      await signal(tab.id, token);
+      const info = linkInfo(tab.title, tab.url);
+      if (action === "current" && !info) {
+        await signal(tab.id, null);
+        throw Error("reload");
+      }
+      state = {
+        count: state.count,
+        tabId: tab.id,
+        source: info?.text || String(tab.id),
+        token,
+        format: state.format,
+      };
+      await replaceLinks(state, action === "current" ? [info] : []);
+      break;
+    }
+    case "pause":
+      if (!active) return;
+      state.paused = !state.paused;
+      state.token = state.paused ? null : crypto.randomUUID();
+      if (state.paused)
+        await session.setAccessLevel({ accessLevel: "TRUSTED_CONTEXTS" });
+      await signal(state.tabId, state.token);
+      await save(state);
+      break;
+    case "stop":
+    case "closed":
+    case "copy":
+      if (action !== "copy") {
+        if (!active) return;
+        if (action === "stop") await signal(state.tabId, null);
+        await session.setAccessLevel({ accessLevel: "TRUSTED_CONTEXTS" });
+        delete state.tabId;
+        delete state.source;
+        delete state.token;
+        delete state.paused;
+        await save(state);
+      }
+      if (action !== "closed" && state.count) {
+        state.result = (await copy(state)) ? "OK" : "ERR";
+        await save(state);
+      }
+      break;
+    case "undo":
+      await replaceLinks(state, (await readLinks(state)).slice(0, -1));
+      break;
+    case "clear":
+      if (!active) {
+        delete state.unsaved;
+        await replaceLinks(state, []);
+      }
+      break;
+    case "format":
+      if (["trail", "list", "urls"].includes(format)) {
+        state.format = format;
+        await save(state);
+      }
+      break;
+    default:
+      return;
+  }
+  await display(state);
+}

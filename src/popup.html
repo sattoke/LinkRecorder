@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <title>LinkRecorder</title>
+  <style>
+    body {
+      width: 340px;
+      margin: 16px;
+      font: 14px system-ui;
+      color: #253040;
+    }
+    header,
+    section {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    button,
+    select,
+    textarea {
+      font: inherit;
+      border: 1px solid #ccd4dc;
+      border-radius: 6px;
+      padding: 7px;
+      background: white;
+    }
+    button:enabled {
+      cursor: pointer;
+    }
+    button:enabled:hover {
+      background: #fff0df;
+    }
+    #start,
+    #stop,
+    #copy {
+      background: #964c08;
+      color: white;
+      border-color: transparent;
+    }
+    button:disabled {
+      opacity: 0.5;
+    }
+    textarea {
+      width: 100%;
+      box-sizing: border-box;
+      margin: 12px 0;
+      resize: vertical;
+      font: 13px/1.5 monospace;
+    }
+  </style>
+  <header>
+    <strong>LinkRecorder</strong>
+    <select aria-label="Output format">
+      <option value="trail">Markdown trail</option>
+      <option value="list">Numbered list</option>
+      <option value="urls">URLs</option>
+    </select>
+  </header>
+  <p role="status"></p>
+  <section>
+    <button id="start">Start</button
+    ><button id="current">Start with current page</button
+    ><button id="pause">Pause</button><button id="stop">Stop &amp; copy</button>
+  </section>
+  <textarea
+    readonly
+    aria-label="Preview"
+    rows="6"
+    placeholder="Recorded links appear here"
+  ></textarea>
+  <section>
+    <button id="undo">Undo last</button><button id="clear">Clear</button
+    ><button id="copy">Copy</button>
+  </section>
+  <script src="popup.js"></script>
+</html>

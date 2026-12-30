@@ -1,39 +1,35 @@
-document.addEventListener("click", function (event) {
-  const closestLink = event.target.closest("a");
-  if (closestLink) {
-    const textContent = closestLink.textContent.trim();
-    const url = closestLink.href;
-    sendMessageToBackground({ action: "recordLink", textContent, url });
-  }
+let token;
+chrome.runtime.onMessage.addListener((message) => {
+  if (message.action === "state") token = message.token;
 });
-
-function sendMessageToBackground(message) {
-  chrome.runtime.sendMessage(message);
-}
-
-function normalizeWhitespace(text) {
-  // テキストコンテントに大量の空白文字(改行も含む)が
-  // 含まれている場合があるので
-  // 連続する空白文字を1つのスペースに置き換える
-  return text.replace(/[\s]+/g, " ");
-}
-
-chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
-  if (message.action === "copyToClipboard") {
-    const linkInfoStringArray = message.linkInfoArray.map(
-      (info) => `[${normalizeWhitespace(info.textContent)}](${info.url})`,
-    );
-    // ひとまずデリミタを " > " 固定でリンク情報を結合する
-    const clipboardText = linkInfoStringArray.join(" > ");
-    copyToClipboard(clipboardText);
+async function refresh() {
+  try {
+    token = await chrome.runtime.sendMessage({ action: "status" });
+  } catch {
+    token = null;
   }
-});
-
-function copyToClipboard(text) {
-  const copyTextarea = document.createElement("textarea");
-  copyTextarea.value = text;
-  document.body.appendChild(copyTextarea);
-  copyTextarea.select();
-  document.execCommand("copy");
-  document.body.removeChild(copyTextarea);
 }
+window.addEventListener("pageshow", (event) => {
+  if (event.persisted) refresh();
+});
+window.addEventListener("pagehide", () => {
+  token = null;
+});
+refresh();
+
+document.addEventListener("click", (event) => {
+  if (!token || !event.isTrusted || event.defaultPrevented) return;
+  const link = event.target.closest?.("a[href]");
+  if (!link || typeof link.href !== "string") return;
+  const text =
+    link.textContent.trim() ||
+    link.getAttribute("aria-label") ||
+    link.querySelector("img")?.alt ||
+    link.title;
+  // A navigation can close the message channel before a sleeping worker starts.
+  // A distinct session key keeps each click available across that transition.
+  const key = "click:" + crypto.getRandomValues(new Uint32Array(4)).join("-");
+  chrome.storage.session
+    .set({ [key]: { token, text, url: link.href } })
+    .catch(console.error);
+});

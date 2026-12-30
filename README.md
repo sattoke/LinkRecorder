@@ -1,32 +1,44 @@
 # LinkRecorder
 
-LinkRecorderは、ユーザのページ遷移を記録した後に、Markdown形式のパンくずリストをクリップボードにコピーするChrome拡張機能である。
+Chromeでクリックしたリンクを順番に記録し、Markdown形式のパンくずリストなどをクリップボードにコピーする拡張機能です。
 
-# 拡張機能のインストール方法
+# インストール
 
-chrome ウェブストアからインストールする方法と、GitHubにあるコードからインストールする方法の2種類がある。
-後者は開発者向けの方法のため、通常はchrome ウェブストアからインストールすること(インストールが簡単)。
+Chrome 116以降を使用してください。
 
-## chrome ウェブストアからインストール (一般利用者向け：通常はこちらを利用すること)
+1. [リポジトリ](https://github.com/sattoke/LinkRecorder)をクローンするか、ZIPをダウンロードして展開します。
+2. `chrome://extensions/` で「デベロッパー モード」を有効にします。
+3. 「パッケージ化されていない拡張機能を読み込む」で、manifest.jsonのあるフォルダを指定します。
+4. すでに開いている対象ページは再読み込みしてください。更新時も拡張機能と対象ページの両方を再読み込みします。
 
-[TBD] [chrome ウェブストア](https://chrome.google.com/webstore/detail/xxxxxxxxxx) にアクセスし、「Chromeに追加」ボタンをクリックする。
+# 使い方
 
-## GitHubにあるコードからインストール (開発者向け)
+1. HTTPまたはHTTPSのページで右クリックし、LinkRecorderから「Start recording」を選びます。「Start recording with current page」なら現在のタイトルとURLも先頭に追加します。新しい記録を開始すると前回の内容が消えます。
+2. 同じタブでリンクをクリックします。アイコンに記録件数が表示されます。
+3. 「Stop recording」で停止してコピーします。空の記録ではクリップボードを変更しません。
 
-1. https://github.com/sattoke/LinkRecorder をgitでcloneするか、当該URLの「Code」ボタンをクリックすると出てくる「Download ZIP」でダウンロードし、ZIPを適当なところに展開する。
-1. Chromeのアドレスバーに `chrome://extensions/` と入力するか、Chromeのメニュー（ケバブメニュー）から、「設定」→「拡張機能」と選択することで拡張機能の管理画面を開く
-1. 「パッケージ化されていない拡張機能を読み込む」ボタンをクリックし、出てくるダイアログでローカルにcloneまたはダウンロードして展開したLinkRecorderのフォルダ(manifest.jsonが含まれるフォルダ)を指定する。
-1. 正常にインストールされれば拡張機能の管理画面に「LinkRecorder」が表示される。
+出力例
 
-# 初期設定
+```markdown
+[製品一覧](https://example.com/products/) > [製品A](https://example.com/products/a/)
+```
 
-現段階では初期設定は不要である。
+拡張機能アイコンからプレビューを開き、記録の開始・停止、一時停止と再開、最後の1件の取り消し、再コピー、停止後の削除ができます。形式はMarkdownのパンくずリスト、番号付きリスト、URL一覧から選択できます。コピーに失敗して「ERR」が表示されたら、プレビューから「Copy」で再試行するか、テキストを選択してコピーしてください。
 
-# 使用方法
+# 記録範囲と注意点
 
-1. 任意のページで右クリックすると出てくる「LinkRecorder」メニューのサブメニューから、「Start recording」または「Start recording with current page」をクリックするとリンクの記録が開始する。
-1. 通常通りリンクをクリックして任意のページへの遷移を繰り返す。
-1. 任意のページで右クリックすると出てくる「LinkRecorder」メニューのサブメニューから、「Stop recording」をクリックするとリンクの記録が終了し、それと共にクリップボードにMarkdown形式のパンくずリストがクリップボードにコピーされる。本拡張機能におけるパンくずリストは `[リンク元におけるA要素のテキストコンテント1](https://example.com/link1) > [リンク元におけるA要素のテキストコンテント2](https://example.com/link2)` のような形式である。
+- 一度に記録できるのは1タブです。別タブで開くリンクもクリック元で記録しますが、移動先の別タブは追跡しません。記録元のタブを閉じるとコピーせずに停止します。
+- 記録するのはHTTP・HTTPSリンクのクリックです。戻る・進む、アドレスバー入力、リダイレクト後のURL、中クリックは対象外です。拡張機能を実行できないページや、サイトがクリック処理を遮る場合は記録できません。
+- URLのクエリやフラグメントも含みます。共有前に個人情報などが含まれていないか確認してください。
+- [プライバシーポリシー](PrivacyPolicy.md)
+
+# 開発
+
+- `make test` で自動テストを実行します（Node.js 20以降を推奨）。
+- ブラウザテストはPlaywrightとChrome for Testingを用意し、`node --test tests/browser.cjs` を実行します。テスト用の文字列でクリップボードを上書きします。
+- `make` でVERSIONとテンプレートからmanifest.jsonを、README.mdからREADME.htmlを生成します（Pandocが必要）。
+- `make format` でPrettierを実行します。
+- `make package` でテスト後に配布用ZIPを作成します（zipが必要）。
 
 # リソース
 

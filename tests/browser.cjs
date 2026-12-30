@@ -1,0 +1,57 @@
+const { chromium } = require("playwright");
+const assert = require("node:assert/strict");
+const { test } = require("node:test");
+const path = require("node:path");
+
+test("Immediate navigation after worker shutdown, clipboard and popup", async (t) => {
+  const dir = path.resolve(__dirname, "..");
+  const ctx = await chromium.launchPersistentContext("", {
+    channel: "chromium",
+    headless: true,
+    args: ["--disable-extensions-except=" + dir, "--load-extension=" + dir],
+  });
+  t.after(() => ctx.close());
+  const worker =
+    ctx.serviceWorkers()[0] || (await ctx.waitForEvent("serviceworker"));
+  const origin = "https://example.org";
+  await ctx.route(origin + "/**", (r) =>
+    r.fulfill({
+      contentType: "text/html",
+      body: '<title>Home</title><a href="/two">Two</a>',
+    }),
+  );
+  const p = await ctx.newPage();
+  await p.goto(origin);
+  // Simulate the menu action with the metadata granted by activeTab.
+  await worker.evaluate(async (url) => {
+    const [tab] = await chrome.tabs.query({
+      active: true,
+      currentWindow: true,
+    });
+    await enqueue((state) =>
+      change(state, "current", { ...tab, url, title: "Home" }),
+    );
+  }, origin + "/");
+  const cdp = await ctx.newCDPSession(p);
+  await cdp.send("ServiceWorker.enable");
+  await cdp.send("ServiceWorker.stopAllWorkers");
+  await p.click("a");
+  await p.waitForURL(origin + "/two");
+  const ui = await ctx.newPage();
+  await ui.goto(worker.url().replace("background.js", "popup.html"));
+  const expected =
+    "[Home](https://example.org/) > [Two](https://example.org/two)";
+  await ui.waitForFunction(
+    (text) => document.querySelector("textarea").value === text,
+    expected,
+    { timeout: 5000 },
+  );
+  await ui.click("#stop");
+  await ui.getByText(/Copied/).waitFor({ timeout: 5000 });
+  await ctx.grantPermissions(["clipboard-read"], { origin });
+  await p.bringToFront();
+  assert.equal(
+    await p.evaluate(() => navigator.clipboard.readText()),
+    expected,
+  );
+});

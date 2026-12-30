@@ -147,3 +147,24 @@ fieldset {
   padding: 16px;
   margin: 15px 0;
 }
+body.panel {
+  width: 100%;
+  min-width: 0;
+  max-width: 820px;
+  margin: auto;
+}
+.panel ol {
+  max-height: calc(100vh - 380px);
+  min-height: 100px;
+}
+.panel textarea {
+  min-height: 100px;
+}
+header strong {
+  letter-spacing: -0.3px;
+}
+#jump {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

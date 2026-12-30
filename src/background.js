@@ -91,3 +91,16 @@ chrome.storage.onChanged.addListener((changes, area) => {
     }
   }).catch(report);
 });
+chrome.commands.onCommand.addListener((command, tab) =>
+  enqueue(async (state) => {
+    const actions = {
+      toggle: state.tabId == null ? "start" : "stop",
+      togglePause: "pause",
+      copy: "copy",
+      last: "undo",
+    };
+    if (!actions[command]) return;
+    await session.remove("notice");
+    await change(state, actions[command], tab);
+  }).catch(report),
+);

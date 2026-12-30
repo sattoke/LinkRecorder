@@ -38,6 +38,7 @@ test("Immediate navigation after worker shutdown, clipboard and popup", async (t
   await p.click("a");
   await p.waitForURL(origin + "/two");
   const ui = await ctx.newPage();
+  ui.on("pageerror", (e) => console.log("UI:", e.message));
   await ui.goto(worker.url().replace("background.js", "popup.html"));
   const expected =
     "[Home](https://example.org/) > [Two](https://example.org/two)";
@@ -77,6 +78,7 @@ test("SPA, shadow links, Back, and settings", async (t) => {
   const worker =
     ctx.serviceWorkers()[0] || (await ctx.waitForEvent("serviceworker"));
   const ui = await ctx.newPage();
+  ui.on("pageerror", (e) => console.log("UI:", e.message));
   await ui.goto(worker.url().replace("background.js", "options.html"));
   await ui.check('[name="path"]');
   await ui.check('[name="utm"]');
@@ -118,7 +120,6 @@ test("SPA, shadow links, Back, and settings", async (t) => {
   await preview("[Route](https://example.org/two)");
   await tab.goBack();
   await worker.evaluate(() => pending);
-  await ui.reload();
   await ui.waitForSelector("#copy:disabled", { timeout: 5000 });
   await preview("");
 });

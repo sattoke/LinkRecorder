@@ -67,6 +67,7 @@ function render() {
   $("source").textContent = active
     ? t("target") + " #" + state.tabId + " · " + state.source
     : "";
+  $("jump").hidden = !active;
   $("source").title = $("source").textContent;
   $("format").value = state.format;
   $("preview").value = state.preview;
@@ -98,6 +99,8 @@ async function run(action, extra = {}, onSuccess) {
       return;
     }
     if (["start", "current", "clear"].includes(action))
+      past.length = future.length = 0;
+    if (action === "view" && state?.revision !== next.revision)
       past.length = future.length = 0;
     onSuccess?.();
     state = next;
@@ -147,3 +150,43 @@ for (const id of ["start", "current", "stop", "pause", "clear", "copy"])
 $("format").onchange = () => run("format");
 run("view");
 $("settings").onclick = () => chrome.runtime.openOptionsPage();
+const inPopup = chrome.extension.getViews({ type: "popup" }).includes(window);
+document.body.classList.toggle("panel", !inPopup);
+$("panel").hidden = !inPopup;
+$("panel").onclick = async () => {
+  try {
+    const current = await chrome.windows.getCurrent();
+    await chrome.sidePanel.open({ windowId: current.id });
+    window.close();
+  } catch {
+    $("notice").textContent = t("unexpected");
+  }
+};
+$("jump").onclick = async () => {
+  try {
+    const tab = await chrome.tabs.update(state.tabId, { active: true });
+    await chrome.windows.update(tab.windowId, { focused: true });
+  } catch {
+    run("view");
+  }
+};
+let refreshTimer;
+function scheduleRefresh() {
+  clearTimeout(refreshTimer);
+  refreshTimer = setTimeout(() => {
+    if ($("editor").open) return;
+    if (busy) {
+      scheduleRefresh();
+      return;
+    }
+    run("view");
+  }, 100);
+}
+chrome.storage.onChanged.addListener((changes, area) => {
+  if (
+    (area === "session" && ("state" in changes || "notice" in changes)) ||
+    (area === "local" && "settings" in changes)
+  )
+    scheduleRefresh();
+});
+$("editor").addEventListener("close", scheduleRefresh);

@@ -57,6 +57,7 @@ function startBrowser() {
       },
       update() {},
     },
+    commands: { onCommand: event },
     runtime: {
       getURL: (path) => "extension/" + path,
       onInstalled: event,

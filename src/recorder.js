@@ -1,6 +1,7 @@
 async function signal(tabId, token) {
+  let ready;
   if (token) {
-    const ready = await chrome.tabs
+    ready = await chrome.tabs
       .sendMessage(tabId, { action: "probe" }, { frameId: 0 })
       .catch(() => false);
     if (!ready) throw Error("reload");
@@ -11,6 +12,7 @@ async function signal(tabId, token) {
   await chrome.tabs.sendMessage(tabId, { action: "state", token }).catch(() => {
     if (token) throw Error("reload");
   });
+  return ready;
 }
 async function record(state, msg) {
   if (!state.token || state.token !== msg.token) return;
@@ -65,8 +67,11 @@ async function change(state, action, tab, format) {
       if (active) return;
       const token = crypto.randomUUID();
       const { settings = {} } = await chrome.storage.local.get("settings");
-      await signal(tab.id, token);
-      const info = linkInfo(tab.title, tab.url);
+      const pageInfo = await signal(tab.id, token);
+      const info = linkInfo(
+        tab.title || pageInfo.title,
+        tab.url || pageInfo.url,
+      );
       if (info) info.title = info.text;
       if (action === "current" && !info) {
         await signal(tab.id, null);

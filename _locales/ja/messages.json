@@ -154,5 +154,20 @@
   },
   "anchors": {
     "message": "同じページ内のアンカーを除外"
+  },
+  "panel": {
+    "message": "サイドパネル"
+  },
+  "toggle": {
+    "message": "記録開始・停止"
+  },
+  "togglePause": {
+    "message": "一時停止・再開"
+  },
+  "last": {
+    "message": "最後のリンクを削除"
+  },
+  "jump": {
+    "message": "記録タブを表示"
   }
 }

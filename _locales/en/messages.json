@@ -154,5 +154,20 @@
   },
   "anchors": {
     "message": "Skip same-page anchors"
+  },
+  "panel": {
+    "message": "Side panel"
+  },
+  "toggle": {
+    "message": "Start or stop recording"
+  },
+  "togglePause": {
+    "message": "Pause or resume recording"
+  },
+  "last": {
+    "message": "Remove the last link"
+  },
+  "jump": {
+    "message": "Go to recording tab"
   }
 }

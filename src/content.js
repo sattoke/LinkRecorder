@@ -5,7 +5,8 @@ function activate(value) {
   token = value;
 }
 chrome.runtime.onMessage.addListener((message, sender, respond) => {
-  if (message.action === "probe") respond(true);
+  if (message.action === "probe")
+    respond({ title: document.title, url: location.href });
   if (message.action === "state") {
     activate(message.token);
     respond(true);

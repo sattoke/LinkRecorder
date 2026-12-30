@@ -114,19 +114,21 @@ LinkRecorder</a>
 インストール</a></li>
 <li><a href="#最初の記録"><span class="toc-section-number">1.2</span>
 最初の記録</a></li>
-<li><a href="#編集とサイドパネル"><span class="toc-section-number">1.3</span> 編集とサイドパネル</a></li>
-<li><a href="#キーボード操作"><span class="toc-section-number">1.4</span> キーボード操作</a></li>
-<li><a href="#設定"><span class="toc-section-number">1.5</span> 設定</a>
+<li><a href="#マニュアル用のメニュー操作"><span class="toc-section-number">1.3</span>
+マニュアル用のメニュー操作</a></li>
+<li><a href="#編集とサイドパネル"><span class="toc-section-number">1.4</span> 編集とサイドパネル</a></li>
+<li><a href="#キーボード操作"><span class="toc-section-number">1.5</span> キーボード操作</a></li>
+<li><a href="#設定"><span class="toc-section-number">1.6</span> 設定</a>
 <ul>
-<li><a href="#記録方法"><span class="toc-section-number">1.5.1</span>
+<li><a href="#記録方法"><span class="toc-section-number">1.6.1</span>
 記録方法</a></li>
-<li><a href="#出力形式"><span class="toc-section-number">1.5.2</span>
+<li><a href="#出力形式"><span class="toc-section-number">1.6.2</span>
 出力形式</a></li>
-<li><a href="#urlの整理"><span class="toc-section-number">1.5.3</span>
+<li><a href="#urlの整理"><span class="toc-section-number">1.6.3</span>
 URLの整理</a></li>
 </ul></li>
-<li><a href="#記録範囲と制限"><span class="toc-section-number">1.6</span> 記録範囲と制限</a></li>
-<li><a href="#開発と検証"><span class="toc-section-number">1.7</span>
+<li><a href="#記録範囲と制限"><span class="toc-section-number">1.7</span> 記録範囲と制限</a></li>
+<li><a href="#開発と検証"><span class="toc-section-number">1.8</span>
 開発と検証</a></li>
 </ul></li>
 <li><a href="#リソース"><span class="toc-section-number">2</span>
@@ -151,7 +153,12 @@ URLの整理</a></li>
 </ol>
 <p>出力例</p>
 <div class="sourceCode" id="cb1"><pre class="sourceCode markdown"><code class="sourceCode markdown"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co">[</span><span class="ot">製品一覧</span><span class="co">](https://example.com/products/)</span> &gt; <span class="co">[</span><span class="ot">製品A</span><span class="co">](https://example.com/products/a/)</span></span></code></pre></div>
-<h2 data-number="1.3" id="編集とサイドパネル"><span class="header-section-number">1.3</span> 編集とサイドパネル</h2>
+<h2 data-number="1.3" id="マニュアル用のメニュー操作"><span class="header-section-number">1.3</span> マニュアル用のメニュー操作</h2>
+<p>メニューを開いたときはボタンの名前をURLなしの手順として記録します。例えば「資料・情報の利用」を開いて「サービス概要」を選ぶと、次のように出力されます。</p>
+<div class="sourceCode" id="cb2"><pre class="sourceCode markdown"><code class="sourceCode markdown"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>資料・情報の利用 &gt; <span class="co">[</span><span class="ot">サービス概要</span><span class="co">](https://www.ndl.go.jp/use)</span></span></code></pre></div>
+<p>メニューを閉じる操作は記録しません。同じ名前のボタンとリンクを続けて押した場合は両方を残します。メニュー名は編集でき、URL一覧では省略します。カスタム出力のメニュー項目では
+<code>{url}</code> と <code>{domain}</code> は空欄です。</p>
+<h2 data-number="1.4" id="編集とサイドパネル"><span class="header-section-number">1.4</span> 編集とサイドパネル</h2>
 <p>アイコンを押すと、記録を開始したタブの番号と開始時のタイトル、リンク一覧、出力プレビューを確認できます。「記録タブを表示」で対象に戻ります。「サイドパネル」で開けば、Webページを操作しながらリストの更新を確認できます。</p>
 <ul>
 <li>リンク名をクリックすると名前とURLを変更できます。「リンク追加」で手動追加、×で削除、矢印またはドラッグで並べ替えます。</li>
@@ -159,7 +166,7 @@ URLの整理</a></li>
 <li>記録中も「一時停止」「再開」「コピー」が使えます。停止後に「全削除」で記録を消去できます。</li>
 <li>別の画面で記録が更新された場合、古い内容での上書きを防ぐために編集を拒否します。最新の一覧を確認して再度編集してください。</li>
 </ul>
-<h2 data-number="1.4" id="キーボード操作"><span class="header-section-number">1.4</span> キーボード操作</h2>
+<h2 data-number="1.5" id="キーボード操作"><span class="header-section-number">1.5</span> キーボード操作</h2>
 <table>
 <thead>
 <tr class="header">
@@ -189,15 +196,15 @@ URLの整理</a></li>
 <p>Chromeの環境や他の機能との競合により未割り当てになることがあります。設定画面に実際の割り当てを表示します。
 <code>chrome://extensions/shortcuts</code>
 で割り当てを確認・変更できます。</p>
-<h2 data-number="1.5" id="設定"><span class="header-section-number">1.5</span> 設定</h2>
-<h3 data-number="1.5.1" id="記録方法"><span class="header-section-number">1.5.1</span> 記録方法</h3>
+<h2 data-number="1.6" id="設定"><span class="header-section-number">1.6</span> 設定</h2>
+<h3 data-number="1.6.1" id="記録方法"><span class="header-section-number">1.6.1</span> 記録方法</h3>
 <p>初期状態ではクリック履歴をそのまま残します。以下の設定は次回の記録開始から反映されます。</p>
 <ul>
 <li>「戻る操作でパンくずリストを整理」を有効にすると、記録済みの移動元に戻った際、そのページから先の経路を削除します。例えば、製品一覧からAに進み、一覧に戻ってBに進むと「製品一覧
 &gt; B」となります。「進む」で削除済みの枝は復元しません。</li>
 <li>中クリックの記録と、同じページ内のアンカーの除外を個別に選べます。</li>
 </ul>
-<h3 data-number="1.5.2" id="出力形式"><span class="header-section-number">1.5.2</span> 出力形式</h3>
+<h3 data-number="1.6.2" id="出力形式"><span class="header-section-number">1.6.2</span> 出力形式</h3>
 <p>リスト下の選択欄で、Markdownのパンくずリスト、番号付きリスト、HTMLリンク、表計算用のTSV、カスタムテキスト、URL一覧を切り替えます。形式と設定はブラウザを終了しても保持します。</p>
 <p>パンくずリストとカスタムテキストの区切りを設定できます。カスタムはプレーンテキストとして展開します。例えばテンプレートを
 <code>{index}. {text} ({domain})</code> にし、区切りを「 →
@@ -232,14 +239,17 @@ URLの整理</a></li>
 </tr>
 </tbody>
 </table>
-<h3 data-number="1.5.3" id="urlの整理"><span class="header-section-number">1.5.3</span> URLの整理</h3>
+<h3 data-number="1.6.3" id="urlの整理"><span class="header-section-number">1.6.3</span> URLの整理</h3>
 <p>設定で <code>utm_*</code>、<code>gclid</code> と
 <code>fbclid</code>、フラグメント、指定したクエリ名を出力時だけ削除できます。初期設定はすべて無効です。機能に必要なパラメータを削るとリンク先が変わる場合があります。認証情報らしい文字列を含むURLには画面に注意を表示します。自動コピーは止まりません。共有前にリンク名やタイトルも確認してください。</p>
-<h2 data-number="1.6" id="記録範囲と制限"><span class="header-section-number">1.6</span> 記録範囲と制限</h2>
+<h2 data-number="1.7" id="記録範囲と制限"><span class="header-section-number">1.7</span> 記録範囲と制限</h2>
 <ul>
 <li>HTTP・HTTPSのリンクが対象です。アドレスバーへの入力、自動転送、閉じたShadow
 DOM、Chromeが拡張機能の実行を制限するページは対象外です。</li>
-<li>メニューを開くだけの操作は記録しません。メニュー内のリンクでサイトが標準の移動を止めた場合、ブラウザの履歴変更などからリンク先への移動を確認します。待機は次のクリックまで、最長30秒です。リンク先と異なる経路へ移動するサイトなどでは記録できない場合があります。</li>
+<li>ボタンの <code>aria-expanded</code> または <code>details</code> の
+<code>open</code>
+がクリックから2秒以内に開いた状態に変わると記録します。これらの属性を使わない独自メニューや、マウスを重ねるだけで開くメニューは対象外です。</li>
+<li>メニュー内のリンクでサイトが標準の移動を止めた場合、ブラウザの履歴変更などからリンク先への移動を確認します。待機は次のクリックまで、最長30秒です。リンク先と異なる経路へ移動するサイトなどでは記録できない場合があります。</li>
 <li>URLを持たない <code>role=&quot;link&quot;</code>、<code>role=&quot;menuitem&quot;</code>
 の項目は、クリックから3秒以内に同じフレームで検出した移動先を使います。</li>
 <li>戻る操作はメインフレームの履歴項目を照合します。履歴項目を取得できない場合はURLで照合するため、同一URLを繰り返し訪れた経路などで一致しない場合があります。</li>
@@ -247,16 +257,16 @@ DOM、Chromeが拡張機能の実行を制限するページは対象外です�
 MiBを超える場合や、クリック先URLが32,768文字を超える場合は一時停止します。既存の記録をコピーし、不要な項目を整理してください。</li>
 <li><a href="PrivacyPolicy.md">プライバシーポリシー</a></li>
 </ul>
-<h2 data-number="1.7" id="開発と検証"><span class="header-section-number">1.7</span> 開発と検証</h2>
+<h2 data-number="1.8" id="開発と検証"><span class="header-section-number">1.8</span> 開発と検証</h2>
 <p>Node.js
 22、npm、make、zipを使用します。拡張機能の実行時にnpmの依存関係は不要です。</p>
-<div class="sourceCode" id="cb2"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="ex">npm</span> ci</span>
-<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="ex">npm</span> run lint</span>
-<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="ex">npm</span> run check</span>
-<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a><span class="ex">npm</span> test</span>
-<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a><span class="ex">npx</span> playwright install <span class="at">--with-deps</span> chromium <span class="at">--no-shell</span></span>
-<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a><span class="ex">npm</span> run browser</span>
-<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a><span class="fu">make</span> package</span></code></pre></div>
+<div class="sourceCode" id="cb3"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="ex">npm</span> ci</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="ex">npm</span> run lint</span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="ex">npm</span> run check</span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a><span class="ex">npm</span> test</span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a><span class="ex">npx</span> playwright install <span class="at">--with-deps</span> chromium <span class="at">--no-shell</span></span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a><span class="ex">npm</span> run browser</span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a><span class="fu">make</span> package</span></code></pre></div>
 <p>ブラウザテストは一時プロファイルで動作し、テスト用の文字列をクリップボードに書き込みます。右クリックメニューからの開始はWorker側で模擬しています。実際のメニュー、キー割り当て、サイドパネルの開閉はChromeでも確認してください。</p>
 <ul>
 <li><code>make</code>

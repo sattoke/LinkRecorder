@@ -41,7 +41,7 @@ async function record(state, msg) {
     return;
   }
   if ((msg.middle && !state.middle) || (msg.anchor && state.anchors)) return;
-  const entry = msg.full ? null : linkInfo(msg.text, msg.url);
+  const entry = msg.full ? null : linkInfo(msg.text, msg.url, msg.kind);
   if (entry && msg.title)
     entry.title = msg.title.slice(0, 2048).replace(/\s+/g, " ").trim();
   if (!entry && !msg.full) return;
@@ -125,7 +125,8 @@ async function change(state, action, tab, format) {
         await save(state);
       }
       if (action !== "closed" && state.count) {
-        state.result = (await copy(state)) ? "OK" : "ERR";
+        const copied = await copy(state);
+        state.result = copied === null ? null : copied ? "OK" : "ERR";
         await save(state);
       }
       break;

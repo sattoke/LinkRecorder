@@ -152,7 +152,7 @@ test("SPA, shadow links, Back, and settings", async (t) => {
   );
   await preview("");
 });
-test("Delayed menu routes survive DOM removal without recording openers or stale clicks", async (t) => {
+test("Menu openers precede delayed links and closing a menu adds no step", async (t) => {
   const dir = path.resolve(__dirname, "..");
   const ctx = await chromium.launchPersistentContext("", {
     channel: "chromium",
@@ -173,6 +173,10 @@ test("Delayed menu routes survive DOM removal without recording openers or stale
  <span role="menuitem" onclick="history.pushState({},'', '/other')">Other</span>
  <script>
  document.querySelector('button').onclick=()=>{
+ const button=document.querySelector("button");
+ const opening=button.getAttribute("aria-expanded")==="false";
+ button.setAttribute("aria-expanded",String(opening));
+ if(!opening){document.querySelector("#menu").replaceChildren();return;}
  const menu=document.querySelector('#menu');
  menu.innerHTML='<a href="/use"><span>サービス概要</span></a>';
  menu.firstChild.onclick=e=>{
@@ -192,6 +196,8 @@ test("Delayed menu routes survive DOM removal without recording openers or stale
     await enqueue((state) => change(state, "start", tab));
   });
   await tab.click("button");
+  await tab.click("button");
+  await tab.click("button");
   await tab.click("#menu span");
   await tab.waitForURL("https://example.org/use");
   await tab.click("text=cancel");
@@ -199,9 +205,23 @@ test("Delayed menu routes survive DOM removal without recording openers or stale
   await tab.click('[role="menuitem"]');
   const ui = await ctx.newPage();
   await ui.goto(worker.url().replace("background.js", "popup.html"));
-  await ui.waitForSelector("li:nth-child(2)", { timeout: 5000 });
+  await ui.waitForSelector("li:nth-child(4)", { timeout: 5000 });
   assert.equal(
     await ui.inputValue("#preview"),
-    "[サービス概要](https://example.org/use) > [Other](https://example.org/other)",
+    "資料・情報の利用 > 資料・情報の利用 > [サービス概要](https://example.org/use) > [Other](https://example.org/other)",
+  );
+
+  await ui.click("li:first-child button:first-child");
+  assert.equal(await ui.isVisible("#url"), false);
+  await ui.fill("#label", "メニュー");
+  await ui.click("#edit .primary");
+  await ui.waitForFunction(() =>
+    document.querySelector("#preview").value.startsWith("メニュー > "),
+  );
+  await ui.selectOption("#format", "urls");
+  await ui.waitForFunction(
+    () =>
+      document.querySelector("#preview").value ===
+      "https://example.org/use\nhttps://example.org/other",
   );
 });

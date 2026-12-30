@@ -307,3 +307,32 @@ test("Keyboard commands start, pause, resume, remove, copy and stop", async () =
   assert.deepEqual(b.copies, Array(2).fill("[one](https://example.org/)"));
   assert.equal((await b.inspect()).tabId, undefined);
 });
+test("A menu step is plain text in a manual and excluded from URL exports", async () => {
+  const b = startBrowser();
+  await b.menu("start");
+  await b.emit({ kind: "menu", text: " 資料・情報の利用 " });
+  await b.emit({ text: "サービス概要", url: "https://example.org/use" });
+  await b.menu("stop");
+  assert.equal(
+    b.copies[0],
+    "資料・情報の利用 > [サービス概要](https://example.org/use)",
+  );
+  const { formatLinks, sensitive } = vm.runInNewContext(
+    source("formatter") + "\n({formatLinks,sensitive})",
+    { URL },
+  );
+  const links = (await b.inspect()).links;
+  assert.equal(sensitive(links, {}), false);
+  assert.equal(formatLinks(links, "urls"), "https://example.org/use");
+  assert.equal(
+    formatLinks(links, "list"),
+    "1. 資料・情報の利用\n2. [サービス概要](https://example.org/use)",
+  );
+  assert.equal(formatLinks(links.slice(0, 1), "html"), "資料・情報の利用");
+  assert.equal(
+    formatLinks(links.slice(0, 1), "custom", {
+      template: "{text}{domain}{url}",
+    }),
+    "資料・情報の利用",
+  );
+});

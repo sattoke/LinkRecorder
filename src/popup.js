@@ -40,7 +40,7 @@ function row(link, i) {
   }
   const title = button("edit", i + 1 + ". " + link.text, () => openEditor(i));
   const url = document.createElement("small");
-  url.textContent = link.url;
+  url.textContent = link.kind === "menu" ? t("menuStep") : link.url;
   title.append(url);
   button("up", "↑", () => move(i - 1, i), i === 0);
   button("down", "↓", () => move(i + 1, i), i === state.count - 1);
@@ -60,7 +60,9 @@ function render() {
     state.notice ? t(state.notice) : "",
     state.sensitive ? t("sensitive") : "",
     state.result === "ERR" ? t("failed") : "",
-    state.unsaved ? t("unsaved") + " " + state.unsaved.url : "",
+    state.unsaved
+      ? t("unsaved") + " " + (state.unsaved.url || state.unsaved.text)
+      : "",
   ]
     .filter(Boolean)
     .join(" · ");
@@ -75,7 +77,7 @@ function render() {
   $("start").hidden = $("current").hidden = active;
   $("pause").hidden = $("stop").hidden = !active;
   $("pause").textContent = t(state.paused ? "resume" : "pause");
-  $("copy").disabled = !state.count;
+  $("copy").disabled = !state.preview;
   $("clear").disabled = active || (!state.count && !state.unsaved);
   $("undo").disabled = !past.length && !state.count;
   $("redo").disabled = !future.length;
@@ -126,6 +128,10 @@ function edit(links, direction = "edit") {
 }
 function openEditor(i) {
   editing = i;
+  const menu = state.links[i]?.kind === "menu";
+  $("url").disabled = menu;
+  $("url").closest("label").hidden = menu;
+  $("label").required = menu;
   $("label").value = state.links[i]?.text || "";
   $("url").value = state.links[i]?.url || "";
   $("editor").showModal();

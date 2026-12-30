@@ -1,4 +1,16 @@
 async function copy(state) {
+  let text;
+  try {
+    text = formatLinks(
+      await readLinks(state),
+      state.format,
+      (await chrome.storage.local.get("settings")).settings,
+    );
+  } catch (error) {
+    console.error(error);
+    return false;
+  }
+  if (!text) return null;
   try {
     if (!(await chrome.runtime.getContexts({ documentUrls: [page] })).length) {
       await chrome.offscreen.createDocument({
@@ -9,11 +21,7 @@ async function copy(state) {
     }
     return await chrome.runtime.sendMessage({
       action: "clipboard",
-      text: formatLinks(
-        await readLinks(state),
-        state.format,
-        (await chrome.storage.local.get("settings")).settings,
-      ),
+      text,
     });
   } catch (error) {
     console.error(error);

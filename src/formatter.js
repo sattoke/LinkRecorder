@@ -1,4 +1,10 @@
-function linkInfo(text, url) {
+function linkInfo(text, url, kind) {
+  if (kind === "menu") {
+    const label =
+      typeof text === "string" &&
+      text.slice(0, 2048).replace(/\s+/g, " ").trim();
+    return label ? { kind: "menu", text: label, url: "" } : null;
+  }
   if (typeof url !== "string") return null;
   let dest;
   try {
@@ -44,6 +50,7 @@ function cleanUrl(url, settings) {
 }
 function sensitive(links, settings) {
   return links.some((link) => {
+    if (link.kind === "menu") return false;
     const dest = new URL(cleanUrl(link.url, settings));
     return (
       dest.username ||
@@ -67,9 +74,11 @@ function formatLinks(links, format = "trail", settings = {}) {
     ? (settings.separator ?? " > ")
     : "\n";
   function line(link, i) {
-    const url = cleanUrl(link.url, settings);
+    const menu = link.kind === "menu";
+    const url = menu ? "" : cleanUrl(link.url, settings);
     const text = link.text === link.url ? url : link.text;
     if (format === "urls") return url;
+    if (menu && format === "html") return escapeHTML(text);
     if (format === "html")
       return '<a href="' + escapeHTML(url) + '">' + escapeHTML(text) + "</a>";
     if (format === "tsv")
@@ -80,7 +89,7 @@ function formatLinks(links, format = "trail", settings = {}) {
         url,
         title: link.title || text,
         index: i + 1,
-        domain: new URL(url).hostname,
+        domain: menu ? "" : new URL(url).hostname,
       };
       return (settings.template || "{text} ({url})").replace(
         /\{(text|url|title|index|domain)\}/g,
@@ -88,6 +97,7 @@ function formatLinks(links, format = "trail", settings = {}) {
       );
     }
     const escaped = text.replace(/[\\[\]*_`<>~&]/g, "\\$&");
+    if (menu) return (format === "list" ? i + 1 + ". " : "") + escaped;
     const dest = url.replace(/&/g, "&amp;");
     return (
       (format === "list" ? i + 1 + ". " : "") +
@@ -99,6 +109,7 @@ function formatLinks(links, format = "trail", settings = {}) {
     );
   }
   return links
+    .filter((link) => format !== "urls" || link.kind !== "menu")
     .map((link, i) => {
       const output = line(link, i);
       length += output.length + separator.length;

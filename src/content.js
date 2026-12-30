@@ -96,12 +96,57 @@ window.navigation?.addEventListener("navigate", (event) => {
 });
 window.addEventListener("hashchange", () => confirmNavigation(location.href));
 
+// Observe only the clicked control. A close or a click with no expansion
+// must not add a step, and a delayed expansion must not cross sessions.
+function observeMenu(button) {
+  const details = button.matches("summary") ? button.closest("details") : null;
+  const target = details || button;
+  const attribute = details ? "open" : "aria-expanded";
+  const expanded = () =>
+    details ? details.open : button.getAttribute(attribute) === "true";
+  if (expanded()) return;
+  const text = (
+    button.innerText?.trim() ||
+    button.getAttribute("aria-label") ||
+    button.title ||
+    ""
+  ).slice(0, 2048);
+  if (!text) return;
+  const version = generation;
+  const data = {
+    kind: "menu",
+    text,
+    title: document.title.slice(0, 2048),
+    from: window === window.top ? historyKey() : undefined,
+  };
+  const observer = new MutationObserver(() => {
+    if (!expanded()) return;
+    observer.disconnect();
+    clearTimeout(timer);
+    if (version === generation && token) submit(data);
+  });
+  const timer = setTimeout(() => observer.disconnect(), 2000);
+  observer.observe(target, { attributes: true, attributeFilter: [attribute] });
+}
+
 function capture(event) {
   if (!token || !event.isTrusted) return;
   discardPending();
   const middle = event.type === "auxclick";
   if (middle && event.button !== 1) return;
   const path = event.composedPath();
+  const control = path.find((node) =>
+    node.matches?.('button,[role="button"],[role="menuitem"],summary,a[href]'),
+  );
+  if (
+    !middle &&
+    control?.matches(
+      'summary,button[aria-expanded],[role="button"][aria-expanded],[role="menuitem"][aria-expanded],button[aria-haspopup="menu"],[role="button"][aria-haspopup="menu"]',
+    )
+  ) {
+    observeMenu(control);
+    return;
+  }
   const anchor = path.find((node) => node.matches?.("a[href]"));
   const link =
     anchor ||

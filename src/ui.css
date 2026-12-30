@@ -173,3 +173,7 @@ kbd {
   font-size: 13px;
   color: #805126;
 }
+
+[hidden] {
+  display: none !important;
+}

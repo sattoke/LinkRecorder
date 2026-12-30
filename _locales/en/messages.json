@@ -178,5 +178,8 @@
   },
   "unbound": {
     "message": "Unassigned"
+  },
+  "menuStep": {
+    "message": "Open menu"
   }
 }

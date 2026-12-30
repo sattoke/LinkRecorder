@@ -178,5 +178,8 @@
   },
   "unbound": {
     "message": "未割り当て"
+  },
+  "menuStep": {
+    "message": "メニューを開く"
   }
 }

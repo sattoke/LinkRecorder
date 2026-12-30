@@ -41,7 +41,7 @@ async function control(state, msg) {
     if (msg.action === "edit") {
       if (msg.revision !== state.revision) throw Error("stale");
       const links = msg.links.map((l) => {
-        const item = linkInfo(l.text, l.url);
+        const item = linkInfo(l.text, l.url, l.kind);
         if (!item) throw Error("invalid");
         return { ...item, title: l.title, from: l.from };
       });

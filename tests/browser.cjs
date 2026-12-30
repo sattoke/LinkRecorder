@@ -152,3 +152,56 @@ test("SPA, shadow links, Back, and settings", async (t) => {
   );
   await preview("");
 });
+test("Delayed menu routes survive DOM removal without recording openers or stale clicks", async (t) => {
+  const dir = path.resolve(__dirname, "..");
+  const ctx = await chromium.launchPersistentContext("", {
+    channel: "chromium",
+    headless: true,
+    args: ["--disable-extensions-except=" + dir, "--load-extension=" + dir],
+  });
+  t.after(() => ctx.close());
+  const worker =
+    ctx.serviceWorkers()[0] || (await ctx.waitForEvent("serviceworker"));
+  const tab = await ctx.newPage();
+  await ctx.route("https://example.org/**", (r) =>
+    r.fulfill({
+      contentType: "text/html; charset=utf-8",
+      body: `
+ <button aria-expanded="false">資料・情報の利用</button>
+ <div id="menu"></div>
+ <a href="/cancel" onclick="event.preventDefault()">cancel</a>
+ <span role="menuitem" onclick="history.pushState({},'', '/other')">Other</span>
+ <script>
+ document.querySelector('button').onclick=()=>{
+ const menu=document.querySelector('#menu');
+ menu.innerHTML='<a href="/use"><span>サービス概要</span></a>';
+ menu.firstChild.onclick=e=>{
+ e.preventDefault();menu.replaceChildren();
+ setTimeout(()=>history.pushState({},'', '/use'),900);
+ };
+ };
+ </script>`,
+    }),
+  );
+  await tab.goto("https://example.org/");
+  await worker.evaluate(async () => {
+    const [tab] = await chrome.tabs.query({
+      active: true,
+      currentWindow: true,
+    });
+    await enqueue((state) => change(state, "start", tab));
+  });
+  await tab.click("button");
+  await tab.click("#menu span");
+  await tab.waitForURL("https://example.org/use");
+  await tab.click("text=cancel");
+  await tab.evaluate(() => history.pushState({}, "", "/unrelated"));
+  await tab.click('[role="menuitem"]');
+  const ui = await ctx.newPage();
+  await ui.goto(worker.url().replace("background.js", "popup.html"));
+  await ui.waitForSelector("li:nth-child(2)", { timeout: 5000 });
+  assert.equal(
+    await ui.inputValue("#preview"),
+    "[サービス概要](https://example.org/use) > [Other](https://example.org/other)",
+  );
+});

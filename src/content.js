@@ -1,7 +1,9 @@
 let token;
 let generation = 0;
+let pendingLink;
 function activate(value) {
   generation++;
+  discardPending();
   token = value;
 }
 chrome.runtime.onMessage.addListener((message, sender, respond) => {
@@ -44,60 +46,102 @@ window.addEventListener("pageshow", (event) => {
   if (event.persisted) refresh(true);
 });
 window.addEventListener("pagehide", () => activate(null));
-window.navigation?.addEventListener("currententrychange", (event) => {
-  if (event.navigationType === "traverse") traverse();
-});
 refresh(performance.getEntriesByType("navigation")[0]?.type === "back_forward");
 
-// Capture the original label before a router replaces the clicked element.
+// A router may remove the menu immediately, then wait for data before
+// changing history. Keep only the latest click, never its DOM or event.
+function discardPending() {
+  clearTimeout(pendingLink?.timer);
+  pendingLink = null;
+}
+function confirmNavigation(url) {
+  if (!pendingLink || url === pendingLink.before) return;
+  const { data, before } = pendingLink;
+  discardPending();
+  if (!/^https?:/i.test(url)) return;
+  if (data.url) {
+    const expected = new URL(data.url),
+      actual = new URL(url);
+    if (
+      expected.origin !== actual.origin ||
+      expected.pathname.replace(/\/$/, "") !==
+        actual.pathname.replace(/\/$/, "")
+    )
+      return;
+    if (
+      expected.pathname === new URL(before).pathname &&
+      expected.href !== actual.href
+    )
+      return;
+  } else {
+    data.url = url;
+    data.anchor =
+      url.includes("#") && url.split("#")[0] === before.split("#")[0];
+  }
+  submit(data);
+}
+window.navigation?.addEventListener("currententrychange", (event) => {
+  if (event.navigationType === "traverse") {
+    discardPending();
+    traverse();
+  } else confirmNavigation(location.href);
+});
+window.navigation?.addEventListener("navigate", (event) => {
+  if (
+    !event.destination.sameDocument &&
+    event.navigationType !== "traverse" &&
+    !event.downloadRequest
+  )
+    confirmNavigation(event.destination.url);
+});
+window.addEventListener("hashchange", () => confirmNavigation(location.href));
+
 function capture(event) {
   if (!token || !event.isTrusted) return;
+  discardPending();
   const middle = event.type === "auxclick";
   if (middle && event.button !== 1) return;
-  const link = event.composedPath().find((node) => node.matches?.("a[href]"));
-  if (!link || typeof link.href !== "string" || !/^https?:/i.test(link.href))
-    return;
+  const path = event.composedPath();
+  const anchor = path.find((node) => node.matches?.("a[href]"));
+  const link =
+    anchor ||
+    path.find((node) => node.matches?.('[role="link"],[role="menuitem"]'));
+  if (!link) return;
+  const url = anchor?.href;
+  if (anchor && (typeof url !== "string" || !/^https?:/i.test(url))) return;
   const text =
     link.textContent.trim() ||
     link.getAttribute("aria-label") ||
     link.querySelector("img")?.alt ||
-    link.title;
+    link.title ||
+    "";
   const before = location.href;
   const data = {
-    url: link.href,
+    url,
     text: text.slice(0, 2048),
     title: document.title.slice(0, 2048),
     middle,
     anchor:
-      link.href.includes("#") &&
-      link.href.split("#")[0] === before.split("#")[0],
+      !!url && url.includes("#") && url.split("#")[0] === before.split("#")[0],
     from: window === window.top ? historyKey() : undefined,
   };
-  const version = generation;
-  let done = false;
+  pendingLink = {
+    data,
+    before,
+    timer: setTimeout(discardPending, url ? 30000 : 3000),
+  };
   function finish() {
-    if (done || version !== generation) return;
-    done = true;
     window.removeEventListener(event.type, finish);
-    if (!event.defaultPrevented || location.href !== before) {
+    if (pendingLink?.data !== data) return;
+    if (url && !event.defaultPrevented) {
+      discardPending();
       submit(data);
-      return;
+    } else if (location.href !== before) {
+      confirmNavigation(location.href);
     }
-    // A router can call preventDefault and push a history entry asynchronously.
-    let attempts = 0;
-    const wait = setInterval(() => {
-      if (
-        version !== generation ||
-        ++attempts >= 20 ||
-        location.href !== before
-      ) {
-        clearInterval(wait);
-        if (version === generation && location.href !== before) submit(data);
-      }
-    }, 25);
   }
   window.addEventListener(event.type, finish, { once: true });
   setTimeout(finish, 0);
 }
-document.addEventListener("click", capture, true);
-document.addEventListener("auxclick", capture, true);
+window.addEventListener("click", capture, true);
+window.addEventListener("auxclick", capture, true);

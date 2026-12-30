@@ -1,0 +1,49 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>LinkRecorder</title>
+    <link rel="stylesheet" href="ui.css" />
+  </head>
+  <body class="options">
+    <header>
+      <img src="../icons/link_recorder_32.png" width="30" alt="" /><strong
+        >LinkRecorder</strong
+      ><span data-msg="settings"></span>
+    </header>
+    <form id="settings">
+      <label
+        ><span data-msg="separator"></span
+        ><input name="separator" maxlength="64"
+      /></label>
+      <label
+        ><span data-msg="template"></span
+        ><textarea name="template" rows="3" maxlength="512" required></textarea
+        ><code>{index} {text} {url} {title} {domain}</code></label
+      >
+      <fieldset>
+        <legend data-msg="clean"></legend>
+        <label
+          ><input type="checkbox" name="utm" /><span data-msg="utm"></span
+        ></label>
+        <label
+          ><input type="checkbox" name="ads" /><span data-msg="ads"></span
+        ></label>
+        <label
+          ><input type="checkbox" name="fragment" /><span
+            data-msg="fragment"
+          ></span
+        ></label>
+        <label
+          ><span data-msg="params"></span><input name="params" maxlength="512"
+        /></label>
+      </fieldset>
+      <section>
+        <button class="primary" data-msg="save"></button
+        ><span role="status" id="status"></span>
+      </section>
+    </form>
+    <script src="ui.js"></script>
+    <script src="options.js"></script>
+  </body>
+</html>

@@ -53,12 +53,14 @@ async function control(state, msg) {
   const saved = await session.get("notice");
   state = await loadState();
   const links = await readLinks(state);
+  const { settings = {} } = await chrome.storage.local.get("settings");
   return {
     ...state,
     token: undefined,
     notice: saved.notice || state.error,
     links,
-    preview: formatLinks(links, state.format),
+    sensitive: sensitive(links, settings),
+    preview: formatLinks(links, state.format, settings),
   };
 }
 chrome.runtime.onMessage.addListener((msg, sender, respond) => {

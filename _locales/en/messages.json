@@ -103,5 +103,44 @@
   },
   "unsaved": {
     "message": "Not included in export"
+  },
+  "settings": {
+    "message": "Settings"
+  },
+  "separator": {
+    "message": "Trail separator"
+  },
+  "custom": {
+    "message": "Custom text"
+  },
+  "template": {
+    "message": "Text template"
+  },
+  "html": {
+    "message": "HTML links"
+  },
+  "tsv": {
+    "message": "Spreadsheet (TSV)"
+  },
+  "utm": {
+    "message": "Remove utm_*"
+  },
+  "ads": {
+    "message": "Remove gclid and fbclid"
+  },
+  "fragment": {
+    "message": "Remove fragment"
+  },
+  "params": {
+    "message": "Other parameters to remove (comma separated)"
+  },
+  "sensitive": {
+    "message": "Check for credentials in exported URLs before sharing."
+  },
+  "saved": {
+    "message": "Settings saved"
+  },
+  "clean": {
+    "message": "URL cleanup on export"
   }
 }

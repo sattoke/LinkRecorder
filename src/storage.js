@@ -99,5 +99,9 @@ async function loadState() {
   const { state } = await session.get("state");
   return state
     ? openRow(state, "state")
-    : { count: 0, bytes: 0, format: "trail" };
+    : {
+        count: 0,
+        bytes: 0,
+        format: (await chrome.storage.local.get("format")).format || "trail",
+      };
 }

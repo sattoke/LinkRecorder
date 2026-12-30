@@ -214,3 +214,34 @@ test("Session rows contain no plaintext history or session token", async () => {
       !saved.includes((await b.inspect()).token),
   );
 });
+test("Export filtering preserves other fields, escapes HTML and flags secrets", () => {
+  const { formatLinks, sensitive } = vm.runInNewContext(
+    source("formatter") + "\n({formatLinks,sensitive})",
+    { URL, URLSearchParams },
+  );
+  const links = [
+    {
+      text: "=a<b",
+      url: "https://example.org/?utm_a=3&q=a%20b&token=abc&gclid=x#t",
+      title: "Page",
+    },
+  ];
+  const opts = {
+    utm: true,
+    ads: true,
+    params: "token",
+    fragment: true,
+    template: "{index} {domain} {title} {url}",
+  };
+  assert.equal(sensitive(links, {}), true);
+  assert.equal(sensitive(links, opts), false);
+  assert.equal(
+    formatLinks(links, "custom", opts),
+    "1 example.org Page https://example.org/?q=a%20b",
+  );
+  assert.equal(
+    formatLinks(links, "html", opts),
+    '<a href="https://example.org/?q=a%20b">=a&lt;b</a>',
+  );
+  assert.ok(formatLinks(links, "tsv", opts).startsWith("1\t'=a<b\t"));
+});

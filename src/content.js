@@ -31,7 +31,14 @@ document.addEventListener(
       link.title;
     const key = "click:" + crypto.getRandomValues(new Uint32Array(4)).join("-");
     chrome.storage.session
-      .set({ [key]: { token, text: text.slice(0, 2048), url: link.href } })
+      .set({
+        [key]: {
+          token,
+          title: document.title.slice(0, 2048),
+          text: text.slice(0, 2048),
+          url: link.href,
+        },
+      })
       .catch(() => chrome.runtime.sendMessage({ action: "full", token }));
   },
   true,

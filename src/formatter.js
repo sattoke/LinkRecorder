@@ -16,20 +16,94 @@ function linkInfo(text, url) {
   };
 }
 
-function formatLinks(links, format = "trail") {
-  return links
-    .map(({ text, url }, i) => {
-      if (format === "urls") return url;
-      const escaped = text.slice(0, 2048).replace(/[\\[\]*_`<>~&]/g, "\\$&");
-      const dest = url.replace(/&/g, "&amp;");
-      return (
-        (format === "list" ? i + 1 + ". " : "") +
-        "[" +
-        escaped +
-        "](" +
-        (/[()]/.test(dest) ? "<" + dest + ">" : dest) +
-        ")"
+const formats = ["trail", "list", "urls", "html", "tsv", "custom"];
+function cleanUrl(url, settings) {
+  const dest = new URL(url);
+  const names =
+    settings.params
+      ?.split(",")
+      .map((s) => s.trim())
+      .filter(Boolean) || [];
+  if (settings.fragment) dest.hash = "";
+  if (settings.utm || settings.ads || names.length) {
+    // Leave the encoding and order of all retained query fields unchanged.
+    const keep = dest.search
+      .slice(1)
+      .split("&")
+      .filter((field) => {
+        const key = new URLSearchParams(field).keys().next().value || "";
+        return !(
+          (settings.utm && /^utm_/i.test(key)) ||
+          (settings.ads && /^(gclid|fbclid)$/i.test(key)) ||
+          names.includes(key)
+        );
+      });
+    dest.search = keep.join("&");
+  }
+  return dest.href;
+}
+function sensitive(links, settings) {
+  return links.some((link) => {
+    const dest = new URL(cleanUrl(link.url, settings));
+    return (
+      dest.username ||
+      dest.password ||
+      /(?:^|[?&#])(?:access_token|token|code|api[_-]?key|auth|password|secret|session(?:id)?|signature)=/i.test(
+        dest.search + dest.hash,
+      )
+    );
+  });
+}
+function escapeHTML(value) {
+  return value
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+function formatLinks(links, format = "trail", settings = {}) {
+  let length = 0;
+  const separator = ["trail", "custom"].includes(format)
+    ? (settings.separator ?? " > ")
+    : "\n";
+  function line(link, i) {
+    const url = cleanUrl(link.url, settings);
+    const text = link.text === link.url ? url : link.text;
+    if (format === "urls") return url;
+    if (format === "html")
+      return '<a href="' + escapeHTML(url) + '">' + escapeHTML(text) + "</a>";
+    if (format === "tsv")
+      return [i + 1, /^[=+@-]/.test(text) ? "'" + text : text, url].join("\t");
+    if (format === "custom") {
+      const values = {
+        text,
+        url,
+        title: link.title || text,
+        index: i + 1,
+        domain: new URL(url).hostname,
+      };
+      return (settings.template || "{text} ({url})").replace(
+        /\{(text|url|title|index|domain)\}/g,
+        (_, name) => values[name],
       );
+    }
+    const escaped = text.replace(/[\\[\]*_`<>~&]/g, "\\$&");
+    const dest = url.replace(/&/g, "&amp;");
+    return (
+      (format === "list" ? i + 1 + ". " : "") +
+      "[" +
+      escaped +
+      "](" +
+      (/[()]/.test(dest) ? "<" + dest + ">" : dest) +
+      ")"
+    );
+  }
+  return links
+    .map((link, i) => {
+      const output = line(link, i);
+      length += output.length + separator.length;
+      if (length > 8 * 1024 * 1024) throw Error("capacity");
+      return output;
     })
-    .join(format === "trail" ? " > " : "\n");
+    .join(separator);
 }

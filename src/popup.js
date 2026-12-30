@@ -58,6 +58,7 @@ function render() {
     .join(" · ");
   $("notice").textContent = [
     state.notice ? t(state.notice) : "",
+    state.sensitive ? t("sensitive") : "",
     state.result === "ERR" ? t("failed") : "",
     state.unsaved ? t("unsaved") + " " + state.unsaved.url : "",
   ]
@@ -145,3 +146,4 @@ for (const id of ["start", "current", "stop", "pause", "clear", "copy"])
   $(id).onclick = () => run(id);
 $("format").onchange = () => run("format");
 run("view");
+$("settings").onclick = () => chrome.runtime.openOptionsPage();

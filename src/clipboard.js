@@ -9,7 +9,11 @@ async function copy(state) {
     }
     return await chrome.runtime.sendMessage({
       action: "clipboard",
-      text: formatLinks(await readLinks(state), state.format),
+      text: formatLinks(
+        await readLinks(state),
+        state.format,
+        (await chrome.storage.local.get("settings")).settings,
+      ),
     });
   } catch (error) {
     console.error(error);

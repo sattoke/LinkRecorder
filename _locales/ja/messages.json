@@ -103,5 +103,44 @@
   },
   "unsaved": {
     "message": "出力に含まれなかったリンク"
+  },
+  "settings": {
+    "message": "設定"
+  },
+  "separator": {
+    "message": "パンくずリストの区切り"
+  },
+  "custom": {
+    "message": "カスタムテキスト"
+  },
+  "template": {
+    "message": "テキストのテンプレート"
+  },
+  "html": {
+    "message": "HTMLリンク"
+  },
+  "tsv": {
+    "message": "表計算用（TSV）"
+  },
+  "utm": {
+    "message": "utm_* を削除"
+  },
+  "ads": {
+    "message": "gclid・fbclid を削除"
+  },
+  "fragment": {
+    "message": "フラグメントを削除"
+  },
+  "params": {
+    "message": "削除する他のパラメータ（カンマ区切り）"
+  },
+  "sensitive": {
+    "message": "共有前に出力URLの認証情報を確認してください。"
+  },
+  "saved": {
+    "message": "設定を保存しました"
+  },
+  "clean": {
+    "message": "出力時のURL整理"
   }
 }

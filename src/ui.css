@@ -129,3 +129,21 @@ label {
   display: block;
   margin-bottom: 10px;
 }
+body.options {
+  width: min(100%, 560px);
+  margin: 30px auto;
+  font-size: 15px;
+}
+.options header {
+  margin-bottom: 22px;
+}
+.options input[type="checkbox"] {
+  width: auto;
+  margin-right: 8px;
+}
+fieldset {
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  padding: 16px;
+  margin: 15px 0;
+}

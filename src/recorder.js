@@ -15,6 +15,7 @@ async function signal(tabId, token) {
 async function record(state, msg) {
   if (!state.token || state.token !== msg.token) return;
   const entry = linkInfo(msg.text, msg.url);
+  if (entry && msg.title) entry.title = msg.title;
   if (!entry) return;
   try {
     const bytes = state.bytes + sizeOf(entry);
@@ -52,6 +53,7 @@ async function change(state, action, tab, format) {
       const token = crypto.randomUUID();
       await signal(tab.id, token);
       const info = linkInfo(tab.title, tab.url);
+      if (info) info.title = info.text;
       if (action === "current" && !info) {
         await signal(tab.id, null);
         throw Error("reload");
@@ -103,8 +105,9 @@ async function change(state, action, tab, format) {
       }
       break;
     case "format":
-      if (["trail", "list", "urls"].includes(format)) {
+      if (formats.includes(format)) {
         state.format = format;
+        await chrome.storage.local.set({ format });
         await save(state);
       }
       break;

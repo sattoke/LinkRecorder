@@ -22,7 +22,7 @@ function linkInfo(text, url, kind) {
   };
 }
 
-const formats = ["trail", "list", "urls", "html", "tsv", "custom"];
+const formats = ["trail", "rich", "list", "urls", "html", "tsv", "custom"];
 function cleanUrl(url, settings) {
   const dest = new URL(url);
   const names =
@@ -70,17 +70,24 @@ function escapeHTML(value) {
 }
 function formatLinks(links, format = "trail", settings = {}) {
   let length = 0;
-  const separator = ["trail", "custom"].includes(format)
-    ? (settings.separator ?? " > ")
-    : "\n";
+  const delimiter = settings.separator ?? " > ";
+  const separator =
+    format === "rich"
+      ? escapeHTML(delimiter)
+      : ["trail", "custom", "plain"].includes(format)
+        ? delimiter
+        : "\n";
   function line(link, i) {
     const menu = link.kind === "menu";
     const url = menu ? "" : cleanUrl(link.url, settings);
     const text = link.text === link.url ? url : link.text;
     if (format === "urls") return url;
-    if (menu && format === "html") return escapeHTML(text);
-    if (format === "html")
+    if (format === "plain")
+      return menu || text === url ? text : text + " (" + url + ")";
+    if (format === "html" || format === "rich") {
+      if (menu) return escapeHTML(text);
       return '<a href="' + escapeHTML(url) + '">' + escapeHTML(text) + "</a>";
+    }
     if (format === "tsv")
       return [i + 1, /^[=+@-]/.test(text) ? "'" + text : text, url].join("\t");
     if (format === "custom") {

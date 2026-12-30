@@ -117,7 +117,7 @@
     "message": "テキストのテンプレート"
   },
   "html": {
-    "message": "HTMLリンク"
+    "message": "HTMLソース"
   },
   "tsv": {
     "message": "表計算用（TSV）"
@@ -181,5 +181,8 @@
   },
   "menuStep": {
     "message": "メニューを開く"
+  },
+  "rich": {
+    "message": "リッチテキスト（Teamsなど）"
   }
 }

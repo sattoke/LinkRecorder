@@ -117,7 +117,7 @@
     "message": "Text template"
   },
   "html": {
-    "message": "HTML links"
+    "message": "HTML source"
   },
   "tsv": {
     "message": "Spreadsheet (TSV)"
@@ -181,5 +181,8 @@
   },
   "menuStep": {
     "message": "Open menu"
+  },
+  "rich": {
+    "message": "Rich text (Teams, etc.)"
   }
 }

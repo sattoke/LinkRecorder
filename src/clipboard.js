@@ -1,11 +1,11 @@
 async function copy(state) {
-  let text;
+  let text, html;
   try {
-    text = formatLinks(
-      await readLinks(state),
-      state.format,
-      (await chrome.storage.local.get("settings")).settings,
-    );
+    const links = await readLinks(state);
+    const { settings = {} } = await chrome.storage.local.get("settings");
+    const rich = state.format === "rich";
+    text = formatLinks(links, rich ? "plain" : state.format, settings);
+    if (rich) html = formatLinks(links, "rich", settings);
   } catch (error) {
     console.error(error);
     return false;
@@ -22,6 +22,7 @@ async function copy(state) {
     return await chrome.runtime.sendMessage({
       action: "clipboard",
       text,
+      html,
     });
   } catch (error) {
     console.error(error);

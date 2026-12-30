@@ -177,3 +177,22 @@ kbd {
 [hidden] {
   display: none !important;
 }
+#richPreview {
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  padding: 10px;
+  background: white;
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+  min-height: 80px;
+  max-height: 200px;
+  overflow: auto;
+}
+#richPreview a {
+  color: #125ba5;
+}
+#format {
+  min-width: 0;
+  max-width: 100%;
+}

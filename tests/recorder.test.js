@@ -336,3 +336,22 @@ test("A menu step is plain text in a manual and excluded from URL exports", asyn
     "資料・情報の利用",
   );
 });
+test("Rich text escapes labels and separators, respects cleanup and has a plain alternative", () => {
+  const { formatLinks } = vm.runInNewContext(
+    source("formatter") + "\n({formatLinks})",
+    { URL, URLSearchParams },
+  );
+  const links = [
+    { kind: "menu", text: "A & B", url: "" },
+    { text: '<img src="x">', url: "https://example.org/?a=2&utm_source=3&c=4" },
+  ];
+  const opts = { separator: " < > ", utm: true };
+  assert.equal(
+    formatLinks(links, "rich", opts),
+    'A &amp; B &lt; &gt; <a href="https://example.org/?a=2&amp;c=4">&lt;img src=&quot;x&quot;&gt;</a>',
+  );
+  assert.equal(
+    formatLinks(links, "plain", opts),
+    'A & B < > <img src="x"> (https://example.org/?a=2&c=4)',
+  );
+});

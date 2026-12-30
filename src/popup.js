@@ -72,7 +72,28 @@ function render() {
   $("jump").hidden = !active;
   $("source").title = $("source").textContent;
   $("format").value = state.format;
-  $("preview").value = state.preview;
+  const rich = state.format === "rich";
+  $("preview").hidden = rich;
+  $("preview").value = rich ? "" : state.preview;
+  const box = $("richPreview");
+  box.hidden = !rich;
+  box.replaceChildren();
+  if (rich) {
+    // The formatter emits escaped text and HTTP(S) anchors only.
+    const doc = new DOMParser().parseFromString(state.preview, "text/html");
+    for (const node of doc.body.childNodes) {
+      if (node.nodeName !== "A") {
+        box.append(node.textContent);
+        continue;
+      }
+      const a = document.createElement("a");
+      a.href = node.href;
+      a.target = "_blank";
+      a.rel = "noopener noreferrer";
+      a.textContent = node.textContent;
+      box.append(a);
+    }
+  }
   $("items").replaceChildren(...state.links.map(row));
   $("start").hidden = $("current").hidden = active;
   $("pause").hidden = $("stop").hidden = !active;

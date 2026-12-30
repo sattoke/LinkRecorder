@@ -224,4 +224,36 @@ test("Menu openers precede delayed links and closing a menu adds no step", async
       document.querySelector("#preview").value ===
       "https://example.org/use\nhttps://example.org/other",
   );
+
+  await ui.selectOption("#format", "rich");
+  await ui.waitForSelector("#richPreview a:nth-of-type(2)");
+  await ui.click("#stop");
+  await ui.getByText(/Copied|コピーしました/).waitFor({ timeout: 5000 });
+  await tab.bringToFront();
+  await tab.evaluate(() => {
+    document.body.innerHTML =
+      '<div contenteditable="true" id="editor"></div><textarea></textarea>';
+  });
+  await tab.focus("#editor");
+  await tab.keyboard.press("ControlOrMeta+v");
+  await tab.waitForSelector("#editor a", { timeout: 5000 });
+  assert.equal(
+    await tab.innerText("#editor"),
+    "メニュー > 資料・情報の利用 > サービス概要 > Other",
+  );
+  assert.deepEqual(
+    await tab
+      .locator("#editor a")
+      .evaluateAll((nodes) => nodes.map((a) => [a.textContent, a.href])),
+    [
+      ["サービス概要", "https://example.org/use"],
+      ["Other", "https://example.org/other"],
+    ],
+  );
+  await tab.focus("textarea");
+  await tab.keyboard.press("ControlOrMeta+v");
+  assert.equal(
+    await tab.inputValue("textarea"),
+    "メニュー > 資料・情報の利用 > サービス概要 (https://example.org/use) > Other (https://example.org/other)",
+  );
 });

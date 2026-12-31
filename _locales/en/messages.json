@@ -379,5 +379,8 @@
   },
   "archiveFull": {
     "message": "Cannot save. Check local storage space."
+  },
+  "downloadFile": {
+    "message": "Save file"
   }
 }

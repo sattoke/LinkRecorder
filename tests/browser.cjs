@@ -443,3 +443,45 @@ test("Manual instructions, inclusion and saved presets", async (t) => {
     () => document.querySelector("#preset").options.length === 4,
   );
 });
+test("Save and restore an editable recording, then download the preview", async (t) => {
+  const dir = path.resolve(__dirname, "..");
+  const ctx = await chromium.launchPersistentContext("", {
+    channel: "chromium",
+    headless: true,
+    args: ["--disable-extensions-except=" + dir, "--load-extension=" + dir],
+    acceptDownloads: true,
+  });
+  t.after(() => ctx.close());
+  const worker =
+    ctx.serviceWorkers()[0] || (await ctx.waitForEvent("serviceworker"));
+  const ui = await ctx.newPage();
+  ui.setDefaultTimeout(7000);
+  await ui.goto(worker.url().replace("background.js", "popup.html"));
+  await ui.waitForSelector("#start:enabled");
+  await ui.click("#add");
+  await ui.fill("#label", "資料");
+  await ui.fill("#url", "https://example.org/");
+  await ui.click("#edit .primary");
+  await ui.click("#archives summary");
+  await ui.fill("#archiveName", "Draft");
+  await ui.click("#archiveSave");
+  await ui.waitForSelector("#archiveLoad:enabled");
+  await ui.click("#clear");
+  await ui.waitForSelector("#items li", { state: "detached" });
+  await ui.reload();
+  await ui.click("#archives summary");
+  await ui.click("#archiveLoad");
+  await ui.waitForSelector("#items li");
+  const [download] = await Promise.all([
+    ui.waitForEvent("download"),
+    ui.click("#downloadFile"),
+  ]);
+  assert.match(download.suggestedFilename(), /\.md$/);
+  assert.equal(
+    require("node:fs").readFileSync(await download.path(), "utf8"),
+    "[資料](https://example.org/)",
+  );
+  ui.once("dialog", (dialog) => dialog.accept());
+  await ui.click("#archiveDelete");
+  await ui.waitForSelector("#archiveLoad:disabled");
+});

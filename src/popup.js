@@ -222,7 +222,7 @@ function render() {
     : "stopped";
   $("pause").hidden = $("stop").hidden = !active;
   decorate($("pause"), state.paused ? "resume" : "pause");
-  $("copy").disabled = !state.preview;
+  $("downloadFile").disabled = $("copy").disabled = !state.preview;
   $("clear").disabled = active || (!state.count && !state.unsaved);
   $("undo").disabled = !past.length && !state.count;
   $("redo").disabled = !future.length;
@@ -450,3 +450,35 @@ chrome.storage.onChanged.addListener((changes, area) => {
 $("editor").addEventListener("close", scheduleRefresh);
 
 $("targets").onchange = $("jump").onclick;
+
+$("downloadFile").onclick = () => {
+  if (!state?.preview) return;
+  const formats = {
+    plain: ["txt", "text/plain"],
+    markdown: ["md", "text/markdown"],
+    rich: ["html", "text/html"],
+    html: ["html", "text/html"],
+    csv: ["csv", "text/csv"],
+    tsv: ["tsv", "text/tab-separated-values"],
+    json: ["json", "application/json"],
+  };
+  const [ext, type] = formats[state.format];
+  let content = state.preview;
+  if (ext === "html")
+    content =
+      '<!doctype html><html><head><meta charset="utf-8"><meta name="referrer" content="no-referrer"><title>LinkRecorder</title><style>body{max-width:64rem;margin:2rem auto;padding:1rem;font:1rem/1.6 system-ui;overflow-wrap:anywhere}table{border-collapse:collapse}th,td{padding:.4rem;border:1px solid #abb}</style></head><body>' +
+      content +
+      "</body></html>";
+  if (ext === "csv" || ext === "tsv") content = "\uFEFF" + content;
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(
+    new Blob([content], { type: type + ";charset=utf-8" }),
+  );
+  a.download =
+    "LinkRecorder-" +
+    new Date().toISOString().slice(0, 19).replaceAll(":", "-") +
+    "." +
+    ext;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 30000);
+};

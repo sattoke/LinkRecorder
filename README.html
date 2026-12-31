@@ -117,19 +117,22 @@ LinkRecorder</a>
 <li><a href="#マニュアル用のメニュー操作"><span class="toc-section-number">1.3</span>
 マニュアル用のメニュー操作</a></li>
 <li><a href="#編集とサイドパネル"><span class="toc-section-number">1.4</span> 編集とサイドパネル</a></li>
-<li><a href="#キーボード操作"><span class="toc-section-number">1.5</span> キーボード操作</a></li>
-<li><a href="#設定"><span class="toc-section-number">1.6</span> 設定</a>
+<li><a href="#ページやリンクの追加"><span class="toc-section-number">1.5</span> ページやリンクの追加</a></li>
+<li><a href="#保存した記録とファイル保存"><span class="toc-section-number">1.6</span>
+保存した記録とファイル保存</a></li>
+<li><a href="#キーボード操作"><span class="toc-section-number">1.7</span> キーボード操作</a></li>
+<li><a href="#設定"><span class="toc-section-number">1.8</span> 設定</a>
 <ul>
-<li><a href="#記録方法"><span class="toc-section-number">1.6.1</span>
+<li><a href="#記録方法"><span class="toc-section-number">1.8.1</span>
 記録方法</a></li>
-<li><a href="#出力内容と出力形式"><span class="toc-section-number">1.6.2</span> 出力内容と出力形式</a></li>
-<li><a href="#teamsなどにリンク付きで貼り付ける"><span class="toc-section-number">1.6.3</span>
+<li><a href="#出力内容と出力形式"><span class="toc-section-number">1.8.2</span> 出力内容と出力形式</a></li>
+<li><a href="#teamsなどにリンク付きで貼り付ける"><span class="toc-section-number">1.8.3</span>
 Teamsなどにリンク付きで貼り付ける</a></li>
-<li><a href="#urlの整理"><span class="toc-section-number">1.6.4</span>
+<li><a href="#urlの整理"><span class="toc-section-number">1.8.4</span>
 URLの整理</a></li>
 </ul></li>
-<li><a href="#記録範囲と制限"><span class="toc-section-number">1.7</span> 記録範囲と制限</a></li>
-<li><a href="#開発と検証"><span class="toc-section-number">1.8</span>
+<li><a href="#記録範囲と制限"><span class="toc-section-number">1.9</span> 記録範囲と制限</a></li>
+<li><a href="#開発と検証"><span class="toc-section-number">1.10</span>
 開発と検証</a></li>
 </ul></li>
 <li><a href="#アイコン"><span class="toc-section-number">2</span>
@@ -148,7 +151,7 @@ URLの整理</a></li>
 </ol>
 <h2 data-number="1.2" id="最初の記録"><span class="header-section-number">1.2</span> 最初の記録</h2>
 <ol type="1">
-<li>HTTPまたはHTTPSのページで拡張機能のアイコンを押し、「記録開始」を押します。「現在のページを含める」は初期状態でオンです。オフにすると次にクリックしたリンクから記録します。新しい記録を開始すると前回の内容は消えます。</li>
+<li>HTTPまたはHTTPSのページで拡張機能のアイコンを押し、「記録開始」を押します。「現在のページを含める」は初期状態でオンです。オフにすると次にクリックしたリンクから記録します。新しい記録を開始すると作業中の内容は置き換わります。残したい場合は先に「保存した記録」で保存してください。</li>
 <li>リンクをクリックします。アイコンのバッジは0件のときはREC、1件以上で件数を表示します。初期状態では記録対象タブから新しく開いたタブやウィンドウも再帰的に追跡します。</li>
 <li>「停止してコピー」を選びます。空の記録ではクリップボードを変更しません。記録対象タブをすべて閉じた場合はコピーせずに停止します。ERRが出た場合は拡張機能アイコンから詳細を確認し、必要に応じて再コピーしてください。</li>
 </ol>
@@ -171,7 +174,19 @@ URLの整理</a></li>
 <li>記録中も「一時停止」「再開」「コピー」が使えます。停止後に「全削除」で記録を消去できます。</li>
 <li>別の画面で記録が更新された場合、古い内容での上書きを防ぐために編集を拒否します。最新の一覧を確認して再度編集してください。</li>
 </ul>
-<h2 data-number="1.5" id="キーボード操作"><span class="header-section-number">1.5</span> キーボード操作</h2>
+<h2 data-number="1.5" id="ページやリンクの追加"><span class="header-section-number">1.5</span> ページやリンクの追加</h2>
+<p>「現在のページを追加」は表示中のHTTP・HTTPSページを末尾に追加します。リンクの右クリックメニューから「リンクを記録に追加」を選ぶと、リンクを開かずに追加できます。リンク名を取得できない場合はURLを使います。どちらも自動記録の開始や再開は行いません。対象外のタブから追加しても、そのタブは自動記録の対象に加わりません。</p>
+<h2 data-number="1.6" id="保存した記録とファイル保存"><span class="header-section-number">1.6</span> 保存した記録とファイル保存</h2>
+<ul>
+<li>「保存した記録」で記録名を入力し「名前を付けて保存」を押すと、チェックを外した項目や他のタブの分岐を含む全項目を端末内に保存します。URLの整理前の元データが含まれます。保存は毎回新しいコピーを作ります。</li>
+<li>記録を停止してから保存した記録を選んで「開く」を押すと、編集と再出力ができます。出力内容と形式を復元し、リンク表示やURL整理には現在の設定を使います。「全削除」は作業中の一覧だけに適用されます。保存したコピーは「保存した記録」の「削除」で個別に消せます。</li>
+<li>「ファイル保存」はプレビューに表示した内容をダウンロードします。Markdownは
+.md、プレーンテキストは
+.txt、リッチテキストとHTMLソースはブラウザで開ける .html
+になります。表やURL一覧では .csv、.tsv、.json
+も選べます。CSVとTSVにはUTF-8のBOMを付けます。</li>
+</ul>
+<h2 data-number="1.7" id="キーボード操作"><span class="header-section-number">1.7</span> キーボード操作</h2>
 <table>
 <thead>
 <tr class="header">
@@ -201,8 +216,8 @@ URLの整理</a></li>
 <p>Chromeの環境や他の機能との競合により未割り当てになることがあります。設定画面に実際の割り当てを表示します。
 <code>chrome://extensions/shortcuts</code>
 で割り当てを確認・変更できます。</p>
-<h2 data-number="1.6" id="設定"><span class="header-section-number">1.6</span> 設定</h2>
-<h3 data-number="1.6.1" id="記録方法"><span class="header-section-number">1.6.1</span> 記録方法</h3>
+<h2 data-number="1.8" id="設定"><span class="header-section-number">1.8</span> 設定</h2>
+<h3 data-number="1.8.1" id="記録方法"><span class="header-section-number">1.8.1</span> 記録方法</h3>
 <p>初期状態ではクリック履歴をそのまま残します。以下の設定は次回の記録開始から反映されます。</p>
 <ul>
 <li><p>対象が複数ある場合はタブ選択欄から切り替えられます。対象タブが残っていれば親を閉じても記録を続けます。手動で開いたタブや開き元が分からないタブは対象外です。「記録開始タブだけを対象にする」で追跡を限定できます。</p></li>
@@ -211,7 +226,7 @@ URLの整理</a></li>
 &gt; B」となります。「進む」で削除済みの枝は復元しません。</p></li>
 <li><p>中クリックの記録と、同じページ内のアンカーの除外を個別に選べます。</p></li>
 </ul>
-<h3 data-number="1.6.2" id="出力内容と出力形式"><span class="header-section-number">1.6.2</span> 出力内容と出力形式</h3>
+<h3 data-number="1.8.2" id="出力内容と出力形式"><span class="header-section-number">1.8.2</span> 出力内容と出力形式</h3>
 <p>ポップアップまたはサイドパネルの「出力内容」で構造を、「出力形式」で表現方法を選びます。記録停止後にも変更できます。選択した組み合わせを保持し、対応しない形式は選択できないようにしています。選択を維持できない場合はMarkdownに切り替わります。</p>
 <table>
 <colgroup>
@@ -272,7 +287,7 @@ URLの整理</a></li>
 </tr>
 </tbody>
 </table>
-<h3 data-number="1.6.3" id="teamsなどにリンク付きで貼り付ける"><span class="header-section-number">1.6.3</span>
+<h3 data-number="1.8.3" id="teamsなどにリンク付きで貼り付ける"><span class="header-section-number">1.8.3</span>
 Teamsなどにリンク付きで貼り付ける</h3>
 <ol type="1">
 <li>アイコンまたはサイドパネルから出力内容に「パンくずリスト」、出力形式に「リッチテキスト」を選びます。記録停止後でも形式を変更できます。</li>
@@ -281,10 +296,10 @@ Teamsなどにリンク付きで貼り付ける</h3>
 </ol>
 <p>リンク付きのHTMLと、URLを併記したプレーンテキストを同時にコピーします。書式に対応した入力欄では「資料・情報の利用
 &gt; <a href="https://www.ndl.go.jp/use">サービス概要</a>」のように、メニュー名は通常の文字、リンク名はクリックできる文字になります。貼り付け先が書式を取り除く場合は、リンク名の後にURLが表示されます。HTMLタグ自体が必要な場合は「HTMLソース」を選択してください。</p>
-<h3 data-number="1.6.4" id="urlの整理"><span class="header-section-number">1.6.4</span> URLの整理</h3>
+<h3 data-number="1.8.4" id="urlの整理"><span class="header-section-number">1.8.4</span> URLの整理</h3>
 <p>設定で <code>utm_*</code>、<code>gclid</code> と
 <code>fbclid</code>、フラグメント、指定したクエリ名を出力時だけ削除できます。初期設定はすべて無効です。機能に必要なパラメータを削るとリンク先が変わる場合があります。認証情報らしい文字列を含むURLには画面に注意を表示します。自動コピーは止まりません。共有前にリンク名やタイトルも確認してください。</p>
-<h2 data-number="1.7" id="記録範囲と制限"><span class="header-section-number">1.7</span> 記録範囲と制限</h2>
+<h2 data-number="1.9" id="記録範囲と制限"><span class="header-section-number">1.9</span> 記録範囲と制限</h2>
 <ul>
 <li>HTTP・HTTPSのリンクが対象です。アドレスバーへの入力、自動転送、閉じたShadow
 DOM、Chromeが拡張機能の実行を制限するページは対象外です。</li>
@@ -299,7 +314,7 @@ DOM、Chromeが拡張機能の実行を制限するページは対象外です�
 MiBを超える場合や、クリック先URLが32,768文字を超える場合は一時停止します。既存の記録をコピーし、不要な項目を整理してください。</li>
 <li><a href="PrivacyPolicy.md">プライバシーポリシー</a></li>
 </ul>
-<h2 data-number="1.8" id="開発と検証"><span class="header-section-number">1.8</span> 開発と検証</h2>
+<h2 data-number="1.10" id="開発と検証"><span class="header-section-number">1.10</span> 開発と検証</h2>
 <p>Node.js
 22、npm、make、zipを使用します。拡張機能の実行時にnpmの依存関係は不要です。</p>
 <div class="sourceCode" id="cb3"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="ex">npm</span> ci</span>

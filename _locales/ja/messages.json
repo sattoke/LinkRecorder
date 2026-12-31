@@ -379,5 +379,8 @@
   },
   "archiveFull": {
     "message": "保存できません。ローカルの空き容量を確認してください。"
+  },
+  "downloadFile": {
+    "message": "ファイル保存"
   }
 }

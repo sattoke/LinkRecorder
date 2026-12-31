@@ -70,6 +70,18 @@ function render() {
   $("source").textContent = active
     ? t("target") + " #" + state.tabId + " · " + state.source
     : "";
+  $("targets").hidden = state.tabs.length < 2;
+  $("targets").replaceChildren(
+    ...state.tabs.map(
+      (tab) =>
+        new Option(
+          "#" + tab.id + " · " + tab.name,
+          tab.id,
+          false,
+          tab.id === state.tabId,
+        ),
+    ),
+  );
   $("jump").hidden = !active;
   $("source").title = $("source").textContent;
   $("format").value = state.format;
@@ -261,7 +273,10 @@ setupPanel().catch(() => {
 });
 $("jump").onclick = async () => {
   try {
-    const tab = await chrome.tabs.update(state.tabId, { active: true });
+    const tab = await chrome.tabs.update(
+      Number($("targets").value) || state.tabId,
+      { active: true },
+    );
     await chrome.windows.update(tab.windowId, { focused: true });
   } catch {
     run("view");
@@ -293,3 +308,5 @@ chrome.storage.onChanged.addListener((changes, area) => {
     scheduleRefresh();
 });
 $("editor").addEventListener("close", scheduleRefresh);
+
+$("targets").onchange = $("jump").onclick;

@@ -208,5 +208,14 @@
   },
   "panelError": {
     "message": "Could not open the side panel. Try the Side panel button."
+  },
+  "singleTab": {
+    "message": "Record only the starting tab"
+  },
+  "followHint": {
+    "message": "By default, tabs opened from a recorded tab are included."
+  },
+  "tabsLabel": {
+    "message": "Recorded tabs"
   }
 }

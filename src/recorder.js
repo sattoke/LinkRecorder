@@ -28,16 +28,11 @@ async function signal(tabId, token) {
   return ready;
 }
 async function record(state, msg) {
-  if (!state.token || state.token !== msg.token) return;
+  if (!msg.token || !state.token) return;
+  const branch = Object.values(state.tabs).find((t) => t.token === msg.token);
+  if (!branch) return;
   if (msg.backTo) {
-    if (!state.path) return;
-    const links = await readLinks(state);
-    const index = links.findIndex((l) => l.from === msg.backTo);
-    if (index >= 0) {
-      delete state.result;
-      await replaceLinks(state, links.slice(0, index));
-      await display(state);
-    }
+    if (state.path) await trimBranch(state, branch, msg.backTo);
     return;
   }
   if ((msg.middle && !state.middle) || (msg.anchor && state.anchors)) return;
@@ -45,6 +40,25 @@ async function record(state, msg) {
   if (entry && msg.title)
     entry.title = msg.title.slice(0, 2048).replace(/\s+/g, " ").trim();
   if (!entry && !msg.full) return;
+  if (entry) {
+    const pending = branch.pendingChild;
+    delete branch.pendingChild;
+    if (
+      pending &&
+      pending.url === entry.url &&
+      Date.now() - pending.time < 2500
+    ) {
+      const rows = await readLinks(state);
+      const destination = rows.find((l) => l.id === pending.id);
+      if (destination) {
+        Object.assign(destination, entry);
+        await replaceLinks(state, rows);
+        return;
+      }
+    }
+    entry.id = crypto.randomUUID();
+    entry.parent = branch.head;
+  }
   if (entry && state.path && msg.from) entry.from = msg.from;
   try {
     const bytes = state.bytes + (entry ? sizeOf(entry) : 0);
@@ -57,6 +71,15 @@ async function record(state, msg) {
       result: null,
       error: null,
     };
+    branch.head = entry.id;
+    branch.recent = msg.synthetic
+      ? null
+      : {
+          time: Date.now(),
+          id: entry.id,
+          parent: entry.parent,
+          url: entry.url,
+        };
     await save(next, { [slot(state.count)]: entry });
     Object.assign(state, next);
     await chrome.action.setBadgeText({ text: String(next.count) });
@@ -66,7 +89,7 @@ async function record(state, msg) {
     state.error = "capacity";
     if (!msg.full) state.unsaved = { ...entry, url: entry.url.slice(0, 65536) };
     await session.setAccessLevel({ accessLevel: "TRUSTED_CONTEXTS" });
-    await signal(state.tabId, null);
+    await broadcast(state, false);
     await save(state);
     await display(state);
   }
@@ -91,7 +114,16 @@ async function change(state, action, tab, format) {
         await signal(tab.id, null);
         throw Error("reload");
       }
+      if (info) info.id = crypto.randomUUID();
       state = {
+        follow: !settings.singleTab,
+        tabs: {
+          [tab.id]: {
+            token,
+            name: info?.text || String(tab.id),
+            head: action === "current" ? info.id : null,
+          },
+        },
         count: state.count,
         path: !!settings.path,
         middle: !!settings.middle,
@@ -107,8 +139,7 @@ async function change(state, action, tab, format) {
     case "pause":
       if (!active) return;
       state.paused = !state.paused;
-      state.token = state.paused ? null : crypto.randomUUID();
-      await signal(state.tabId, state.token);
+      await broadcast(state, !state.paused);
       await save(state);
       break;
     case "stop":
@@ -116,7 +147,9 @@ async function change(state, action, tab, format) {
     case "copy":
       if (action !== "copy") {
         if (!active) return;
-        if (action === "stop") await signal(state.tabId, null);
+        state.finalHead = state.tabs[state.tabId].head;
+        await broadcast(state, false);
+        delete state.tabs;
         await session.setAccessLevel({ accessLevel: "TRUSTED_CONTEXTS" });
         delete state.tabId;
         delete state.source;
@@ -131,11 +164,21 @@ async function change(state, action, tab, format) {
       }
       break;
     case "undo":
-      await replaceLinks(state, (await readLinks(state)).slice(0, -1));
+      {
+        const rows = await readLinks(state);
+        const last = rows.pop();
+        if (last) {
+          for (const target of Object.values(state.tabs || {}))
+            if (target.head === last.id) target.head = last.parent;
+          if (state.finalHead === last.id) state.finalHead = last.parent;
+        }
+        await replaceLinks(state, rows);
+      }
       break;
     case "clear":
       if (!active) {
         delete state.unsaved;
+        delete state.finalHead;
         await replaceLinks(state, []);
       }
       break;

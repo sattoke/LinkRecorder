@@ -1,6 +1,7 @@
 importScripts(
   "formatter.js",
   "storage.js",
+  "branches.js",
   "menus.js",
   "clipboard.js",
   "recorder.js",
@@ -41,11 +42,15 @@ chrome.contextMenus.onClicked.addListener((info, tab) => {
     });
   }).catch(report);
 });
-chrome.tabs.onRemoved.addListener((id) => {
-  return enqueue((state) =>
-    id === state.tabId ? change(state, "closed") : undefined,
-  );
-});
+chrome.tabs.onRemoved.addListener((id) =>
+  enqueue((state) => removeTarget(state, id)),
+);
+chrome.tabs.onActivated.addListener(({ tabId }) =>
+  enqueue((state) => setTarget(state, tabId)),
+);
+chrome.webNavigation.onCreatedNavigationTarget.addListener((details) =>
+  enqueue((state) => followTarget(state, details)).catch(report),
+);
 async function control(state, msg) {
   if (msg.action !== "view") {
     await session.remove("notice");
@@ -58,8 +63,32 @@ async function control(state, msg) {
       const links = msg.links.map((l) => {
         const item = linkInfo(l.text, l.url, l.kind);
         if (!item) throw Error("invalid");
-        return { ...item, title: l.title, from: l.from };
+        return {
+          ...item,
+          title: l.title,
+          from: l.from,
+          id: l.id || crypto.randomUUID(),
+          parent: l.parent,
+        };
       });
+      const previous = await readLinks(state);
+      const old = new Map(previous.map((l) => [l.id, l.parent]));
+      const kept = new Set(links.map((l) => l.id));
+      function nearest(id) {
+        while (id && !kept.has(id)) id = old.get(id);
+        return id;
+      }
+      for (const l of links) l.parent = nearest(l.parent);
+      for (const target of Object.values(state.tabs || {}))
+        target.head = nearest(target.head);
+      state.finalHead = nearest(state.finalHead);
+      const added = links.at(-1);
+      if (added && !old.has(added.id) && !added.parent) {
+        const target = state.tabs?.[state.tabId];
+        added.parent = target?.head ?? state.finalHead;
+        if (target) target.head = added.id;
+        else state.finalHead = added.id;
+      }
       delete state.result;
       await replaceLinks(state, links);
       await display(state);
@@ -71,13 +100,18 @@ async function control(state, msg) {
   let preview = "";
   const { settings = {} } = await chrome.storage.local.get("settings");
   try {
-    preview = formatLinks(links, state.format, settings);
+    preview = formatLinks(outputRows(state, links), state.format, settings);
   } catch {
     saved.notice = "capacity";
   }
   return {
     ...state,
     token: undefined,
+    tabs: Object.entries(state.tabs || {}).map(([id, t]) => ({
+      id: Number(id),
+      name: t.name,
+    })),
+    source: state.tabs?.[state.tabId]?.name,
     notice: saved.notice || state.error,
     links,
     sensitive: sensitive(links, settings),
@@ -88,13 +122,13 @@ chrome.runtime.onMessage.addListener((msg, sender, respond) => {
   if (msg.action === "clipboard") return;
   enqueue((state) => {
     if (sender.url === popup) return control(state, msg);
-    if (msg.action === "full" && sender.tab?.id === state.tabId)
+    if (msg.action === "full" && state.tabs?.[sender.tab?.id])
       return record(state, {
         ...msg,
         full: true,
       });
     if (msg.action === "status")
-      return sender.tab?.id === state.tabId ? (state.token ?? null) : null;
+      return state.tabs?.[sender.tab?.id]?.token ?? null;
   }).then(respond, async (error) => respond(await report(error)));
   return true;
 });

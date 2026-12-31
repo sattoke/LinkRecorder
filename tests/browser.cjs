@@ -303,3 +303,43 @@ test("Start preference persists in the narrow layout and controls what the butto
       );
   }
 });
+test("An ordinary target=_blank child records after its opener closes", async (t) => {
+  const dir = path.resolve(__dirname, "..");
+  const ctx = await chromium.launchPersistentContext("", {
+    channel: "chromium",
+    headless: true,
+    args: ["--disable-extensions-except=" + dir, "--load-extension=" + dir],
+  });
+  t.after(() => ctx.close());
+  const worker =
+    ctx.serviceWorkers()[0] || (await ctx.waitForEvent("serviceworker"));
+  await ctx.route("https://example.org/**", (r) =>
+    r.fulfill({
+      contentType: "text/html",
+      body: r.request().url().endsWith("/")
+        ? '<a target="_blank" href="/child">Child</a>'
+        : '<a href="/next">Next</a>',
+    }),
+  );
+  const p = await ctx.newPage();
+  await p.goto("https://example.org/");
+  await worker.evaluate(async () => {
+    const [tab] = await chrome.tabs.query({
+      active: true,
+      currentWindow: true,
+    });
+    await enqueue((s) => change(s, "start", tab));
+  });
+  const [child] = await Promise.all([ctx.waitForEvent("page"), p.click("a")]);
+  await child.waitForLoadState();
+  await p.close();
+  await child.click("a");
+  await child.waitForURL("https://example.org/next");
+  const ui = await ctx.newPage();
+  await ui.goto(worker.url().replace("background.js", "popup.html"));
+  await ui.waitForSelector("li:nth-child(2)", { timeout: 5000 });
+  assert.equal(
+    await ui.inputValue("#preview"),
+    "[Child](https://example.org/child) > [Next](https://example.org/next)",
+  );
+});

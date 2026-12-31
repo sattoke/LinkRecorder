@@ -455,3 +455,7 @@ li button:first-child:hover {
 main:has(#panelTip:not([hidden])) #empty {
   display: none;
 }
+#targets {
+  width: 100%;
+  margin-block: 6px;
+}

@@ -1,7 +1,7 @@
 async function copy(state) {
   let text, html;
   try {
-    const links = await readLinks(state);
+    const links = outputRows(state, await readLinks(state));
     const { settings = {} } = await chrome.storage.local.get("settings");
     const rich = state.format === "rich";
     text = formatLinks(links, rich ? "plain" : state.format, settings);

@@ -208,5 +208,14 @@
   },
   "panelError": {
     "message": "サイドパネルを開けませんでした。「サイドパネル」ボタンから再度お試しください。"
+  },
+  "singleTab": {
+    "message": "記録開始タブだけを対象にする"
+  },
+  "followHint": {
+    "message": "通常は記録対象から開いたタブも追跡します。"
+  },
+  "tabsLabel": {
+    "message": "記録対象タブ"
   }
 }

@@ -16,6 +16,8 @@ function startBrowser() {
     command,
     menu,
     removed,
+    created,
+    activated,
     success = true;
   const copies = [],
     panels = [];
@@ -43,7 +45,20 @@ function startBrowser() {
     },
     sidePanel: { open: async (opt) => panels.push(opt) },
     action: { setBadgeText() {}, setBadgeBackgroundColor() {} },
+    webNavigation: {
+      onCreatedNavigationTarget: {
+        addListener(fn) {
+          created = fn;
+        },
+      },
+    },
     tabs: {
+      get: async (id) => ({ id, active: true }),
+      onActivated: {
+        addListener(fn) {
+          activated = fn;
+        },
+      },
       onRemoved: {
         addListener(fn) {
           removed = fn;
@@ -100,7 +115,15 @@ function startBrowser() {
       importScripts() {},
     }));
     vm.runInContext(
-      ["formatter", "storage", "menus", "recorder", "clipboard", "background"]
+      [
+        "formatter",
+        "storage",
+        "branches",
+        "menus",
+        "recorder",
+        "clipboard",
+        "background",
+      ]
         .map(source)
         .join("\n"),
       ctx,
@@ -137,7 +160,9 @@ function startBrowser() {
       success = false;
     },
     menu: (id) => menu({ menuItemId: id }, tab),
-    close: () => removed(1),
+    close: (id = 1) => removed(id),
+    child: (sourceTabId, tabId, url) => created({ sourceTabId, tabId, url }),
+    activate: (tabId) => activated({ tabId }),
     popup: (action) =>
       new Promise((resolve) =>
         listener({ action }, { url: "extension/src/popup.html" }, resolve),
@@ -384,4 +409,46 @@ test("Side panel auto-open is opt-in and only applies to starts", async () => {
   await b.menu("current");
   await b.menu("stop");
   assert.equal(b.panels.length, 2);
+});
+test("Child and grandchild paths stay separate across pauses and tab closes", async () => {
+  const b = startBrowser();
+  b.local.settings = { path: true };
+  await b.menu("current");
+  await b.emit({ url: "https://example.org/a", text: "A" });
+  await b.child(1, 2, "https://example.org/a");
+  await b.child(2, 3, "https://example.org/b");
+  await b.record("leaf", 3);
+  await b.record("ignored", 99);
+  assert.equal((await b.inspect()).count, 4);
+  await b.activate(1);
+  assert.equal((await b.popup("view")).preview, "[Home](https://example.org/)");
+  await b.popup("pause");
+  await b.record("paused", 3);
+  await b.child(1, 4, tab.url);
+  await b.popup("pause");
+  await b.record("ignored", 4);
+  await b.close();
+  await b.close(2);
+  await b.record("end", 3);
+  assert.equal((await b.inspect()).count, 5);
+  assert.match((await b.popup("view")).preview, /Home.*A.*leaf.*end/);
+  await b.close(3);
+  assert.equal((await b.inspect()).tabId, undefined);
+});
+test("Single-tab setting ignores children; an early tab event merges its matching click", async () => {
+  const b = startBrowser();
+  b.local.settings = { singleTab: true };
+  await b.menu("start");
+  await b.child(1, 2, tab.url);
+  await b.record("other", 2);
+  assert.equal((await b.inspect()).count, 0);
+  await b.menu("stop");
+  b.local.settings = {};
+  await b.menu("start");
+  await b.child(1, 3, tab.url);
+  await b.record("label", 1);
+  assert.deepEqual(
+    (await b.inspect()).links.map((l) => l.text),
+    ["label"],
+  );
 });

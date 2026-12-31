@@ -54,7 +54,8 @@ test("Immediate navigation after worker shutdown, clipboard and popup", async (t
   await ui.fill("#url", "https://example.org/three");
   await ui.click("#edit .primary");
   await ui.waitForSelector("li:nth-child(3)");
-  await ui.click("li:nth-child(3) button:nth-child(2)");
+  await ui.click("li:nth-child(3) .moreItem");
+  await ui.click("#up");
   await ui.waitForFunction(() =>
     document.querySelector("li:nth-child(2)").textContent.includes("Third"),
   );
@@ -67,7 +68,8 @@ test("Immediate navigation after worker shutdown, clipboard and popup", async (t
   await ui.waitForSelector("li:nth-child(3)", { state: "detached" });
   await ui.click("#redo");
   await ui.waitForSelector("li:nth-child(3)");
-  await ui.click("li:nth-child(3) button:last-child");
+  await ui.click("li:nth-child(3) .moreItem");
+  await ui.click("#remove");
   await ui.waitForSelector("li:nth-child(3)", { state: "detached" });
   await ui.click("#stop");
   await ui.getByText(/Copied|コピーしました/).waitFor({ timeout: 5000 });
@@ -472,6 +474,7 @@ test("Save and restore an editable recording, then download the preview", async 
   await ui.click("#archives summary");
   await ui.click("#archiveLoad");
   await ui.waitForSelector("#items li");
+  await ui.click("#copyOptions");
   const [download] = await Promise.all([
     ui.waitForEvent("download"),
     ui.click("#downloadFile"),
@@ -579,7 +582,8 @@ test("Insert and duplicate items, undo, quick copy, reopen a link and continue",
   await ui.selectOption("#format", "rich");
   await ui.waitForSelector("#richPreview small");
   assert.equal(await ui.innerText("#richPreview small"), "※ Use <here>");
-  await ui.selectOption("#quickCopy", "quickUrls");
+  await ui.click("#copyOptions");
+  await ui.click("[data-quick=quickUrls]");
   await ui.getByText(/Copied|コピーしました/).waitFor();
   assert.equal(await ui.inputValue("#structure"), "steps");
   assert.equal(await ui.inputValue("#format"), "rich");
@@ -598,4 +602,96 @@ test("Insert and duplicate items, undo, quick copy, reopen a link and continue",
   await page.click("a");
   await ui.waitForSelector("#items li:nth-child(3)");
   assert.equal(await ui.locator("#items li").count(), 3);
+});
+test("Panel keeps controls visible, follows the latest item and respects a scrolled list and theme", async (t) => {
+  const dir = path.resolve(__dirname, "..");
+  const ctx = await chromium.launchPersistentContext("", {
+    channel: "chromium",
+    headless: true,
+    viewport: { width: 320, height: 760 },
+    args: ["--disable-extensions-except=" + dir, "--load-extension=" + dir],
+  });
+  t.after(() => ctx.close());
+  ctx.setDefaultTimeout(7000);
+  const worker =
+    ctx.serviceWorkers()[0] || (await ctx.waitForEvent("serviceworker"));
+  const panel = await ctx.newPage();
+  await panel.goto(worker.url().replace("background.js", "popup.html"));
+  await panel.waitForSelector("#start:enabled");
+  await panel.emulateMedia({ colorScheme: "dark" });
+  await panel.waitForSelector("html.dark");
+  const opts = await ctx.newPage();
+  await opts.goto(worker.url().replace("background.js", "options.html"));
+  await opts.waitForSelector("#settings:not([inert])");
+  await opts.selectOption("#theme", "light");
+  await opts.click("#settings button");
+  await panel.waitForSelector('html[data-theme="light"]:not(.dark)');
+  await opts.reload();
+  await opts.waitForSelector("#settings:not([inert])");
+  assert.equal(await opts.inputValue("#theme"), "light");
+  await panel.bringToFront();
+  async function append(n) {
+    await panel.evaluate(async (count) => {
+      const view = await chrome.runtime.sendMessage({ action: "view" });
+      const links = [
+        ...view.links,
+        ...Array.from({ length: count }, (_, i) => ({
+          text: "Link " + i,
+          url: "https://example.org/long/path/" + i,
+        })),
+      ];
+      await chrome.runtime.sendMessage({
+        action: "edit",
+        revision: view.revision,
+        links,
+      });
+    }, n);
+  }
+  await append(24);
+  await panel.waitForSelector("#items li:nth-child(24)");
+  const layout = () =>
+    panel.evaluate(() => {
+      const list = document.querySelector("#items");
+      return {
+        top: list.scrollTop,
+        gap: list.scrollHeight - list.clientHeight - list.scrollTop,
+        copy: document.querySelector("#copy").getBoundingClientRect().bottom,
+        start: document.querySelector("#start").getBoundingClientRect().top,
+        width: document.documentElement.scrollWidth,
+        height: document.documentElement.scrollHeight,
+      };
+    });
+  const first = await layout();
+  assert.ok(first.top > 0 && first.gap <= 1);
+  assert.ok(
+    first.start >= 0 &&
+      first.copy <= 760 &&
+      first.width <= 320 &&
+      first.height <= 760,
+  );
+  await panel.locator("#items").evaluate((list) => {
+    list.scrollTop = 0;
+  });
+  await append(1);
+  await panel.waitForSelector("#items li:nth-child(25)");
+  assert.equal((await layout()).top, 0);
+  assert.equal((await layout()).copy, first.copy);
+  assert.equal(
+    await panel.locator("#items li:first-child .host").innerText(),
+    "example.org",
+  );
+  assert.match(
+    await panel
+      .locator("#items li:first-child button:first-child")
+      .getAttribute("title"),
+    /long\/path\/0/,
+  );
+  await panel.locator("#items").evaluate((list) => {
+    list.scrollTop = list.scrollHeight;
+  });
+  await append(1);
+  await panel.waitForSelector("#items li:nth-child(26)");
+  assert.ok((await layout()).gap <= 1);
+  await panel.click("#previewBox summary");
+  assert.equal(await panel.isVisible("#preview"), false);
 });

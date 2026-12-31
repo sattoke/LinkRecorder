@@ -14,60 +14,67 @@
       ><button id="settings"></button>
     </header>
     <main inert>
-      <div class="summary">
-        <span id="status" role="status"></span>
-        <button id="jump" hidden></button>
-      </div>
-      <p id="notice" role="alert"></p>
-      <div id="source"></div>
-      <select id="targets" hidden data-label="tabsLabel"></select>
-      <section id="tracking" hidden>
-        <small id="scope"></small
-        ><button id="joinTab" data-msg="joinTab" data-label="joinTab"></button
-        ><button id="leaveTab" data-msg="leaveTab"></button>
-      </section>
-      <label id="includeRow"
-        ><input type="checkbox" id="includeCurrent" checked disabled /><span
-          data-msg="includeCurrent"
-        ></span
-      ></label>
-      <section id="actions">
-        <button class="primary" hidden id="continueRecording"></button
-        ><button id="start" class="primary" disabled></button>
-        <button id="pause" hidden></button
-        ><button class="primary" id="stop" hidden></button>
-      </section>
-      <aside id="panelTip" hidden aria-labelledby="panelTitle">
-        <button id="dismissPanel" data-label="dismissPanel">×</button>
-        <strong id="panelTitle" data-msg="panelTitle"></strong>
-        <p data-msg="panelHelp"></p>
-        <label
-          ><input type="checkbox" id="autoPanel" /><span
-            data-msg="autoPanel"
+      <div class="controls">
+        <div class="summary">
+          <span id="status" role="status"></span>
+          <button id="jump" hidden></button>
+        </div>
+        <p id="notice" role="alert"></p>
+        <div id="source"></div>
+        <select id="targets" hidden data-label="tabsLabel"></select>
+        <section id="tracking" hidden>
+          <small id="scope"></small
+          ><button id="joinTab" data-msg="joinTab" data-label="joinTab"></button
+          ><button id="leaveTab" data-msg="leaveTab"></button>
+        </section>
+        <label id="includeRow"
+          ><input type="checkbox" id="includeCurrent" checked disabled /><span
+            data-msg="includeCurrent"
           ></span
         ></label>
-        <button id="panelOpen" data-msg="panelOpen"></button>
-      </aside>
-      <section class="tools">
-        <button id="add"></button><button id="undo"></button
-        ><button id="redo"></button><button id="clear"></button>
-      </section>
+        <section id="actions">
+          <button class="primary" hidden id="continueRecording"></button
+          ><button id="start" class="primary" disabled></button>
+          <button id="pause" hidden></button
+          ><button class="primary" id="stop" hidden></button>
+        </section>
+        <aside id="panelTip" hidden aria-labelledby="panelTitle">
+          <button id="dismissPanel" data-label="dismissPanel">×</button>
+          <strong id="panelTitle" data-msg="panelTitle"></strong>
+          <p data-msg="panelHelp"></p>
+          <label
+            ><input type="checkbox" id="autoPanel" /><span
+              data-msg="autoPanel"
+            ></span
+          ></label>
+          <button id="panelOpen" data-msg="panelOpen"></button>
+        </aside>
+        <section class="tools">
+          <button id="add"></button><button id="appendPage"></button
+          ><button id="undo"></button><button id="redo"></button
+          ><button id="clear"></button>
+        </section>
+
+        <section id="bulk" hidden>
+          <span id="included"></span
+          ><button id="allRows" data-msg="allRows"></button
+          ><button id="noRows" data-msg="noRows"></button
+          ><button id="flipRows" data-msg="flipRows"></button>
+        </section>
+      </div>
       <div id="empty" data-msg="empty"></div>
-      <button id="appendPage" data-msg="appendPage"></button>
-      <section id="bulk" hidden>
-        <span id="included"></span
-        ><button id="allRows" data-msg="allRows"></button
-        ><button id="noRows" data-msg="noRows"></button
-        ><button id="flipRows" data-msg="flipRows"></button>
-      </section>
       <ol id="items"></ol>
       <dialog id="itemActions" aria-labelledby="itemName">
         <strong id="itemName"></strong>
         <button id="openLink" data-msg="openLink"></button
         ><button id="beforeItem" data-msg="beforeItem"></button
         ><button id="afterItem" data-msg="afterItem"></button
-        ><button id="duplicateItem" data-msg="duplicateItem"></button
-        ><button id="closeItem" data-msg="closeItem"></button>
+        ><button id="duplicateItem" data-msg="duplicateItem"></button>
+        <section>
+          <button id="up"></button><button id="down"></button
+          ><button id="remove"></button>
+        </section>
+        <button id="closeItem" data-msg="closeItem"></button>
       </dialog>
       <dialog id="editor">
         <form id="edit">
@@ -100,50 +107,72 @@
           ><span data-msg="format"></span
           ><select id="format"></select
         ></label>
-        <button id="copy" class="primary" data-msg="copy"></button
-        ><button id="downloadFile" data-msg="downloadFile"></button>
+        <div class="split">
+          <button id="copy" class="primary"></button
+          ><button
+            id="copyOptions"
+            class="primary"
+            aria-haspopup="dialog"
+          ></button>
+        </div>
       </section>
-      <select id="quickCopy" data-label="quickCopy"></select>
-      <details id="archives">
-        <summary data-msg="archives"></summary>
-        <small data-msg="archiveHint"></small>
-        <form id="archiveForm">
-          <label
-            ><span data-msg="archiveName"></span
-            ><input
-              id="archiveName"
-              required
-              maxlength="80"
-              pattern=".*\S.*" /></label
-          ><button id="archiveSave" data-msg="archiveSave"></button>
-        </form>
-        <section>
-          <select id="archive" data-label="archives"></select
-          ><button id="archiveLoad" data-msg="archiveLoad"></button
-          ><button id="archiveDelete" data-msg="archiveDelete"></button>
-        </section>
-      </details>
-      <details id="presets">
-        <summary data-msg="presets"></summary>
-        <section>
-          <select id="preset" data-label="presets"></select
-          ><button id="applyPreset" data-msg="applyPreset"></button
-          ><button id="deletePreset" data-msg="deletePreset"></button>
-        </section>
-        <form id="newPreset">
-          <label
-            ><span data-msg="presetName"></span
-            ><input
-              id="presetName"
-              maxlength="64"
-              required
-              pattern=".*\S.*" /></label
-          ><button id="savePreset" data-msg="savePreset"></button>
-        </form>
-        <small data-msg="presetHelp"></small>
-      </details>
-      <div id="richPreview" hidden data-label="preview"></div>
-      <textarea id="preview" readonly rows="3" data-label="preview"></textarea>
+      <dialog id="copyMenu" aria-labelledby="quickTitle">
+        <strong id="quickTitle" data-msg="quickCopy"></strong>
+        <div id="quickCopy"></div>
+        <button id="downloadFile" data-msg="downloadFile"></button
+        ><button id="closeCopy" data-msg="closeItem"></button>
+      </dialog>
+      <div class="extras">
+        <details id="previewBox">
+          <summary data-msg="preview"></summary>
+          <div id="richPreview" hidden data-label="preview"></div>
+          <textarea
+            id="preview"
+            readonly
+            rows="3"
+            data-label="preview"
+          ></textarea>
+        </details>
+        <details id="archives">
+          <summary data-msg="archives"></summary>
+          <small data-msg="archiveHint"></small>
+          <form id="archiveForm">
+            <label
+              ><span data-msg="archiveName"></span
+              ><input
+                id="archiveName"
+                required
+                maxlength="80"
+                pattern=".*\S.*" /></label
+            ><button id="archiveSave" data-msg="archiveSave"></button>
+          </form>
+          <section>
+            <select id="archive" data-label="archives"></select
+            ><button id="archiveLoad" data-msg="archiveLoad"></button
+            ><button id="archiveDelete" data-msg="archiveDelete"></button>
+          </section>
+        </details>
+        <details id="presets">
+          <summary data-msg="presets"></summary>
+          <section>
+            <select id="preset" data-label="presets"></select
+            ><button id="applyPreset" data-msg="applyPreset"></button
+            ><button id="deletePreset" data-msg="deletePreset"></button>
+          </section>
+          <form id="newPreset">
+            <label
+              ><span data-msg="presetName"></span
+              ><input
+                id="presetName"
+                maxlength="64"
+                required
+                pattern=".*\S.*" /></label
+            ><button id="savePreset" data-msg="savePreset"></button>
+          </form>
+          <small data-msg="presetHelp"></small>
+        </details>
+      </div>
+      <div id="toast" role="status" hidden></div>
     </main>
     <script src="output.js"></script>
     <script src="icons.js"></script>

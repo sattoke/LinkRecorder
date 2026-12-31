@@ -496,5 +496,20 @@
   },
   "helpText": {
     "message": "Webページで記録を開始し、リンクをたどって「停止してコピー」を押します。サイドパネルでは記録しながら手順を編集できます。ブラウザを閉じた後も残したい場合は「保存した記録」で名前を付けて保存してください。"
+  },
+  "tabCount": {
+    "message": "$1タブ"
+  },
+  "recordCount": {
+    "message": "$1件"
+  },
+  "copyOptions": {
+    "message": "コピー方法とファイル保存"
+  },
+  "savedFormats": {
+    "message": "保存したプリセット"
+  },
+  "selectionTools": {
+    "message": "出力対象の選択"
   }
 }

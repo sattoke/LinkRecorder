@@ -496,5 +496,20 @@
   },
   "helpText": {
     "message": "Start on a web page, follow links, then stop and copy. Open the side panel to edit steps while recording. Save a named copy to keep it after closing your browser."
+  },
+  "tabCount": {
+    "message": "Tabs $1"
+  },
+  "recordCount": {
+    "message": "Items $1"
+  },
+  "copyOptions": {
+    "message": "Copy options and file download"
+  },
+  "savedFormats": {
+    "message": "Saved presets"
+  },
+  "selectionTools": {
+    "message": "Select output items"
   }
 }

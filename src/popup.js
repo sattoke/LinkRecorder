@@ -15,8 +15,33 @@ const types = {
 };
 for (const [kind, key] of Object.entries(types))
   $("kind").add(new Option(t(key), kind));
+let lastItems = [],
+  lastResult,
+  toastTimer;
+function renderItems() {
+  const list = $("items");
+  if (JSON.stringify(lastItems) === JSON.stringify(state.links)) return;
+  const oldTop = list.scrollTop;
+  const follow = list.scrollHeight - list.clientHeight - oldTop < 16;
+  const previous = new Set(lastItems.map((l) => l.id));
+  const focused = document.activeElement;
+  const item = focused.closest("#items li");
+  const index = item ? [...item.children].indexOf(focused) : -1;
+  const rows = state.links.map(row);
+  list.replaceChildren(...rows);
+  if (item)
+    rows
+      .find((r) => r.dataset.id === item.dataset.id)
+      ?.children[index]?.focus({ preventScroll: true });
+  list.scrollTop = follow ? list.scrollHeight : oldTop;
+  if (lastItems.length || state.tabId != null)
+    for (const r of rows)
+      if (!previous.has(r.dataset.id)) r.classList.add("fresh");
+  lastItems = state.links;
+}
 function row(link, i) {
   const li = document.createElement("li");
+  li.dataset.id = link.id;
   li.draggable = true;
   li.ondragstart = () => {
     drag = i;
@@ -51,11 +76,25 @@ function row(link, i) {
     return b;
   }
   const title = button("edit", i + 1 + ". " + link.text, () => openEditor(i));
+  const label = document.createElement("span");
+  label.className = "rowText";
+  label.textContent = title.textContent;
+  title.replaceChildren(label);
   const url = document.createElement("small");
-  url.textContent = link.url || t(types[link.kind]);
+  title.title = [link.text, link.url, link.annotation]
+    .filter(Boolean)
+    .join("\n");
+  const host = document.createElement("span");
+  host.className = "host";
+  host.textContent = link.url ? new URL(link.url).host : t(types[link.kind]);
+  url.append(host);
+  url.prepend(makeIcon(link.kind || "link"));
+  if (link.annotation) {
+    const icon = makeIcon("annotation");
+    icon.setAttribute("class", "annotated");
+    url.append(icon);
+  }
   title.append(url);
-  button("up", "↑", () => move(i - 1, i), i === 0);
-  button("down", "↓", () => move(i + 1, i), i === state.count - 1);
   const check = document.createElement("input");
   check.type = "checkbox";
   check.title = t("includeEntry");
@@ -72,9 +111,25 @@ function row(link, i) {
     actionIndex = i;
     $("itemName").textContent = link.text;
     $("openLink").hidden = !link.url;
+    for (const [id, to] of [
+      ["up", i - 1],
+      ["down", i + 1],
+    ]) {
+      $(id).disabled = to < 0 || to >= state.count;
+      $(id).onclick = () => {
+        $("itemActions").close();
+        move(to, i);
+      };
+    }
+    $("remove").onclick = () => {
+      $("itemActions").close();
+      edit(state.links.filter((_, n) => n !== i));
+    };
     $("itemActions").showModal();
   }).className = "moreItem";
-  button("remove", "×", () => edit(state.links.filter((_, n) => n !== i)));
+  button("remove", "×", () =>
+    edit(state.links.filter((_, n) => n !== i)),
+  ).className = "hoverRemove";
   return li;
 }
 for (const id of ["allRows", "noRows", "flipRows"])
@@ -161,12 +216,7 @@ function render() {
   if ([...$("preset").options].some((o) => o.value === selected))
     $("preset").value = selected;
   $("preset").onchange();
-  $("quickCopy").replaceChildren(
-    new Option(t("quickCopy") + "…", ""),
-    ...Object.keys(quickFormats).map((id) => new Option(t(id), id)),
-    ...state.presets.map((p) => new Option(p.name, p.id)),
-  );
-  $("quickCopy").disabled = !state.count;
+  $("copyOptions").disabled = !state.count;
   $("bulk").hidden = !state.count;
   $("included").textContent =
     t("includedRows") +
@@ -177,11 +227,21 @@ function render() {
   const active = state.tabId != null;
   $("status").textContent = [
     t(active ? (state.paused ? "paused" : "recording") : "stopped"),
-    state.count,
-    state.result === "OK" ? t("copied") : "",
+    chrome.i18n.getMessage("recordCount", String(state.count)),
+    active ? chrome.i18n.getMessage("tabCount", String(state.tabs.length)) : "",
   ]
     .filter((x) => x !== "")
     .join(" · ");
+  if (state.result === "OK" && lastResult !== state.revision) {
+    clearTimeout(toastTimer);
+    $("toast").hidden = false;
+    $("toast").textContent = t("copied");
+    toastTimer = setTimeout(() => {
+      $("toast").hidden = true;
+    }, 2300);
+  }
+  if (state.result !== "OK") $("toast").hidden = true;
+  lastResult = state.revision;
   $("notice").textContent = [
     state.notice ? t(state.notice) : "",
     state.sensitive ? t("sensitive") : "",
@@ -197,9 +257,7 @@ function render() {
   ]
     .filter(Boolean)
     .join(" · ");
-  $("source").textContent = active
-    ? t("target") + " #" + state.tabId + " · " + state.source
-    : "";
+  $("source").textContent = active ? t("target") + " · " + state.source : "";
   $("targets").hidden = state.tabs.length < 2;
   $("targets").replaceChildren(
     ...state.tabs.map(
@@ -213,16 +271,22 @@ function render() {
     ),
   );
   const tracked = state.tabs.some((tab) => tab.id === state.currentId);
+  if (active && !tracked)
+    $("status").textContent =
+      t("outsideTab") +
+      " · " +
+      chrome.i18n.getMessage("tabCount", String(state.tabs.length));
   $("tracking").hidden = !active || (tracked && state.tabs.length === 1);
   $("joinTab").hidden = tracked || !state.follow;
   $("joinTab").title = t("joinHint");
   $("leaveTab").hidden = !tracked || state.tabs.length <= 1;
   $("scope").textContent = tracked
     ? ""
-    : t("outsideTab") + " · " + t(state.follow ? "joinHint" : "onlyStartHint");
+    : t(state.follow ? "joinHint" : "onlyStartHint");
   $("scope").hidden = tracked;
   $("jump").hidden = !active;
-  $("source").title = $("source").textContent;
+  $("source").hidden = state.tabs.length > 1;
+  $("source").title = "#" + state.tabId + " · " + state.source;
   $("structure").value = state.structure;
   updateFormats(state.structure, state.format);
   const rich = state.format === "rich";
@@ -239,7 +303,8 @@ function render() {
     }
     box.replaceChildren(...doc.body.childNodes);
   }
-  $("items").replaceChildren(...state.links.map(row));
+  $("previewBox").hidden = !state.count;
+
   $("start").hidden = $("includeRow").hidden = active;
   const canContinue = !active && state.count > 0;
   $("continueRecording").hidden = !canContinue;
@@ -249,17 +314,21 @@ function render() {
     canContinue ? "includeNew" : "includeCurrent",
   );
   $("empty").hidden = state.count > 0;
-  $("status").dataset.mode = active
-    ? state.paused
-      ? "paused"
-      : "recording"
-    : "stopped";
+  $("status").dataset.mode =
+    active && !tracked
+      ? "outside"
+      : active
+        ? state.paused
+          ? "paused"
+          : "recording"
+        : "stopped";
   $("pause").hidden = $("stop").hidden = !active;
   decorate($("pause"), state.paused ? "resume" : "pause");
   $("downloadFile").disabled = $("copy").disabled = !state.preview;
   $("clear").disabled = active || (!state.count && !state.unsaved);
   $("undo").disabled = !past.length && !state.count;
   $("redo").disabled = !future.length;
+  renderItems();
 }
 // A passive refresh must not consume a user click while the worker is responding.
 let refreshDone;
@@ -422,8 +491,17 @@ $("undo").onclick = () =>
   );
 $("redo").onclick = () =>
   edit(future.at(-1).links, "redo", future.at(-1).heads);
-for (const id of ["settings", "jump"]) decorate($(id), id, true);
-for (const id of ["start", "stop", "copy", "add", "undo", "redo", "clear"])
+for (const id of [
+  "settings",
+  "jump",
+  "copyOptions",
+  "undo",
+  "redo",
+  "clear",
+  "appendPage",
+])
+  decorate($(id), id, true);
+for (const id of ["start", "stop", "copy", "add", "up", "down", "remove"])
   decorate($(id), id);
 decorate(document.querySelector("#edit .primary"), "save");
 const include = $("includeCurrent");
@@ -481,6 +559,7 @@ const initialView = run("view");
 $("settings").onclick = () => chrome.runtime.openOptionsPage();
 const inPopup = chrome.extension.getViews({ type: "popup" }).includes(window);
 document.body.classList.toggle("panel", !inPopup);
+$("previewBox").open = !inPopup;
 let windowId;
 async function setupPanel() {
   if (inPopup) {
@@ -569,6 +648,7 @@ $("targets").onchange = $("jump").onclick;
 
 $("downloadFile").onclick = () => {
   if (!state?.preview) return;
+  $("copyMenu").close();
   const formats = {
     plain: ["txt", "text/plain"],
     markdown: ["md", "text/markdown"],
@@ -616,9 +696,27 @@ function requestCopy(action, quick) {
     revision: state.revision,
   });
 }
-$("quickCopy").onchange = () => {
-  const id = $("quickCopy").value;
-  $("quickCopy").value = "";
-  if (id) requestCopy("copy", id);
+$("copyOptions").onclick = () => {
+  const menu = $("quickCopy");
+  menu.replaceChildren();
+  function addChoice(id, label) {
+    const choice = document.createElement("button");
+    choice.textContent = label;
+    choice.dataset.quick = id;
+    choice.onclick = () => {
+      $("copyMenu").close();
+      requestCopy("copy", id);
+    };
+    menu.append(choice);
+  }
+  for (const id of Object.keys(quickFormats)) addChoice(id, t(id));
+  if (state.presets.length) {
+    const group = document.createElement("strong");
+    group.textContent = t("savedFormats");
+    menu.append(group);
+    for (const p of state.presets) addChoice(p.id, p.name);
+  }
+  $("copyMenu").showModal();
 };
+$("closeCopy").onclick = () => $("copyMenu").close();
 for (const id of ["stop", "copy"]) $(id).onclick = () => requestCopy(id);

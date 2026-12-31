@@ -151,12 +151,7 @@ body.panel {
   max-width: 820px;
   margin: auto;
 }
-.panel ol {
-  max-height: max(140px, calc(100vh - 510px));
-}
-.panel textarea {
-  min-height: 100px;
-}
+
 header strong {
   letter-spacing: -0.3px;
 }
@@ -253,7 +248,7 @@ kbd {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin: 12px 0 8px;
+  margin: 5px 0;
   gap: 6px;
 }
 .recorder #status {
@@ -299,7 +294,7 @@ kbd {
   cursor: pointer;
 }
 #actions {
-  margin: 10px 0 16px;
+  margin: 6px 0;
   gap: 8px;
 }
 #actions button {
@@ -318,7 +313,7 @@ kbd {
 }
 .tools {
   display: grid;
-  grid-template-columns: repeat(4, auto);
+  grid-template-columns: 1fr repeat(4, auto);
   gap: 6px;
 }
 .tools button {
@@ -353,7 +348,7 @@ li button:first-child:hover {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 10px;
-  margin-top: 16px;
+  margin: 6px 0;
 }
 .output label {
   margin: 0;
@@ -390,36 +385,6 @@ li button:first-child:hover {
   display: list-item;
   padding: 0;
   border: 0;
-}
-@container (max-width:380px) {
-  .output {
-    grid-template-columns: 1fr;
-  }
-}
-@container (max-width:415px) {
-  .tools {
-    grid-template-columns: repeat(2, 1fr);
-  }
-  #actions button {
-    font-size: 16px;
-    padding-inline: 6px;
-  }
-
-  .recorder header {
-    gap: 4px;
-  }
-}
-@container (max-width:310px) {
-  #actions button {
-    flex-basis: 100%;
-  }
-  li {
-    flex-wrap: wrap;
-    justify-content: flex-end;
-  }
-  li button:first-child {
-    flex-basis: 100%;
-  }
 }
 .recorder header #panel,
 #panelOpen {
@@ -514,7 +479,7 @@ main:has(#panelTip:not([hidden])) #empty {
 }
 
 :is(#presets, #archives) {
-  margin: 10px 0;
+  margin: 0;
 }
 :is(#presets, #archives) summary {
   cursor: pointer;
@@ -631,8 +596,9 @@ summary {
 .dark .options form > section {
   background: #131b28;
 }
-.dark
-  :is(button, input, textarea, select, dialog, fieldset, #empty, #richPreview) {
+.dark :is(button, input, textarea, select, dialog, fieldset),
+.dark #empty,
+.dark #richPreview {
   background: #1e2a3d;
 }
 .dark :is(#status, small, #source, #empty, kbd) {
@@ -664,4 +630,371 @@ summary {
 .dark .recorder button.primary:enabled:hover {
   background: #3c6ac0;
   color: white;
+}
+
+/* Keep the primary controls in view while long lists and expanded details scroll independently. */
+body.recorder {
+  height: 596px;
+  display: flex;
+  flex-direction: column;
+  padding: 10px 14px;
+  gap: 4px;
+}
+body.panel {
+  height: 100dvh;
+  padding: 10px 12px;
+}
+.recorder header {
+  padding-bottom: 6px;
+}
+.recorder main {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+}
+.controls {
+  overflow: auto;
+  max-height: 50%;
+  flex: none;
+}
+.recorder:not(.panel) .controls {
+  max-height: 65%;
+}
+.controls section {
+  margin: 5px 0;
+}
+#notice {
+  margin: 5px 0;
+  font-size: 14px;
+}
+#scope {
+  white-space: normal;
+  font-size: 13px;
+}
+#targets {
+  margin: 0;
+}
+#tracking {
+  font-size: 14px;
+}
+#tracking button {
+  min-height: 32px;
+}
+#actions button {
+  min-height: 44px;
+  font-size: 16px;
+  padding-inline: 7px;
+  white-space: normal;
+}
+.tools button {
+  min-height: 36px;
+}
+#bulk {
+  gap: 4px;
+}
+#bulk button {
+  padding-inline: 5px;
+}
+#empty {
+  margin: auto 0;
+  flex: none;
+}
+#items {
+  overflow: auto;
+  min-height: 64px;
+  flex: 1;
+  max-height: none;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+#items:empty {
+  display: none;
+}
+#items li {
+  padding: 3px 0;
+}
+#items li:first-child {
+  border-top: 1px solid var(--line);
+}
+#items small {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-weight: 400;
+  font-size: 13px;
+  line-height: 20px;
+}
+#items small svg {
+  width: 15px;
+  height: 15px;
+  color: var(--accent);
+}
+#items .annotated {
+  margin-left: auto;
+}
+#items .moreItem,
+#items .hoverRemove {
+  background: transparent;
+  border-color: transparent;
+}
+#items .hoverRemove {
+  display: none;
+}
+#items li:hover .hoverRemove,
+#items li:focus-within .hoverRemove {
+  display: inline-flex;
+  order: 1;
+}
+#items li:hover .moreItem,
+#items li:focus-within .moreItem {
+  order: 2;
+}
+#items .moreItem:hover,
+#items .hoverRemove:hover {
+  border-color: var(--accent);
+}
+#itemActions section button {
+  flex: 1;
+  width: auto;
+  white-space: nowrap;
+}
+#remove {
+  color: #ba3327;
+}
+.dark #remove {
+  color: #ffaaa2;
+}
+.output {
+  flex: none;
+  border-top: 1px solid var(--line);
+  padding-top: 6px;
+  gap: 6px;
+  margin-top: auto;
+}
+.output select {
+  font-size: 15px;
+  min-height: 38px;
+  margin-top: 2px;
+  padding-inline: 4px;
+}
+.split {
+  display: flex;
+  grid-column: 1/-1;
+}
+.split #copy {
+  border-radius: 9px 0 0 9px;
+}
+.split #copyOptions {
+  border-radius: 0 9px 9px 0;
+  border-left: 1px solid #ffffff80;
+  min-width: 48px;
+}
+#copyMenu button {
+  width: 100%;
+  margin-top: 5px;
+  overflow-wrap: anywhere;
+}
+#quickCopy strong {
+  display: block;
+  margin-top: 12px;
+}
+.extras {
+  flex: none;
+  max-height: 27%;
+  overflow: auto;
+  scrollbar-width: thin;
+}
+.extras summary {
+  padding: 5px 2px;
+  font-size: 14px;
+  font-weight: 600;
+}
+.extras details {
+  border-top: 1px solid var(--line);
+}
+#preview,
+#richPreview {
+  height: 84px;
+  min-height: 60px;
+  display: block;
+  font-size: 14px;
+  resize: vertical;
+}
+#toast {
+  position: fixed;
+  bottom: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  border-radius: 18px;
+  background: #146144;
+  color: white;
+  font-weight: 600;
+  box-shadow: 0 3px 14px #0003;
+  padding: 7px 16px;
+  white-space: nowrap;
+  pointer-events: none;
+  z-index: 5;
+}
+@media (prefers-reduced-motion: no-preference) {
+  #items .fresh {
+    animation: added 1.4s ease-out;
+  }
+  @keyframes added {
+    from {
+      background: color-mix(in srgb, var(--accent) 22%, transparent);
+    }
+    to {
+      background: transparent;
+    }
+  }
+}
+@container (max-width:365px) {
+  #actions button {
+    font-size: 14px;
+    padding-inline: 4px;
+  }
+  #actions {
+    gap: 4px;
+  }
+  #actions button svg {
+    width: 17px;
+    height: 17px;
+  }
+  #bulk {
+    font-size: 12px;
+  }
+  .tools {
+    gap: 4px;
+  }
+
+  .recorder #status {
+    font-size: 14px;
+  }
+}
+@media (max-height: 640px) {
+  .panel .controls {
+    max-height: 42%;
+  }
+  .panel .extras {
+    max-height: 20%;
+  }
+}
+@media (max-height: 510px) {
+  body.panel {
+    height: auto;
+    min-height: 100dvh;
+  }
+  .panel #items {
+    max-height: 40vh;
+  }
+}
+
+.extras {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 8px;
+}
+.extras details {
+  min-width: 0;
+}
+.extras details[open],
+#previewBox {
+  grid-column: 1/-1;
+}
+#items li button:first-child {
+  background: transparent;
+}
+#items li button:first-child:hover {
+  color: var(--accent);
+}
+#items .rowText {
+  display: block;
+  text-overflow: ellipsis;
+  overflow: hidden;
+}
+#items .host {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.recorder:not(.panel) #items li button:first-child {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 35px;
+}
+.recorder:not(.panel) #items small {
+  order: -1;
+  flex: none;
+}
+.recorder:not(.panel) #items .host {
+  display: none;
+}
+.recorder:not(.panel) #items li {
+  padding: 1px 0;
+}
+.recorder:not(.panel) #items li button {
+  min-height: 35px;
+}
+.controls:has(+ #empty[hidden]) #panelTip {
+  display: none;
+}
+#panelTip {
+  margin: 4px 0;
+  padding: 8px 12px;
+}
+#panelTip p {
+  margin: 2px 0;
+}
+#panelTip label {
+  margin: 0;
+}
+#panelTip #panelOpen {
+  min-height: 34px;
+}
+#items .hoverRemove {
+  min-width: 28px;
+}
+#items .moreItem {
+  min-width: 32px;
+}
+#scope:empty {
+  display: none;
+}
+#status[data-mode="paused"] {
+  color: #935600;
+}
+.dark #status[data-mode="paused"] {
+  color: #ffcb79;
+}
+#status[data-mode="outside"]::before {
+  background: #68758a;
+}
+#status[data-mode="outside"] {
+  font-weight: 500;
+}
+#status[data-mode] {
+  flex-wrap: nowrap;
+}
+@container (max-width:340px) {
+  .extras summary {
+    font-size: 13px;
+  }
+}
+@media (min-height: 350px) and (max-height: 595px) {
+  body.recorder:not(.panel) {
+    height: 100dvh;
+  }
+  .recorder:not(.panel) .controls {
+    max-height: calc(100% - 153px);
+  }
+  .recorder:not(.panel) .controls:has(+ #empty[hidden]) {
+    max-height: calc(100% - 245px);
+  }
+  .recorder:not(.panel) .extras {
+    max-height: 74px;
+  }
+  .recorder:not(.panel) #panelTip p {
+    display: none;
+  }
 }

@@ -15,7 +15,7 @@ const rows = [
   { id: 3, text: "B", url: "https://example.org/b", parent: 1 },
   { id: 4, text: "C", url: "https://example.org/c", parent: 2 },
 ];
-test("All 34 supported output combinations produce content", () => {
+test("All 38 supported output combinations produce content", () => {
   let n = 0;
   for (const [structure, formats] of Object.entries(combinations)) {
     for (const format of formats) {
@@ -27,7 +27,7 @@ test("All 34 supported output combinations produce content", () => {
       if (structure === "urls") assert.doesNotMatch(text, /Menu/);
     }
   }
-  assert.equal(n, 34);
+  assert.equal(n, 38);
   assert.equal(selection("list", "csv").format, "markdown");
 });
 test("Tree follows parent links instead of interleaved click order", () => {
@@ -91,5 +91,18 @@ test("Custom placeholders and URL lists keep their meaning across display modes"
   assert.equal(
     formatLinks(links, "plain", { displayMode: "text" }, "urls"),
     "https://example.org/",
+  );
+});
+
+test("Instructions number actions and escape manual headings", () => {
+  const items = [
+    { text: "<Start>", kind: "heading", url: "" },
+    { ...rows[2], initial: true },
+    rows[0],
+    { text: "Enter a term", kind: "action", url: "" },
+  ];
+  assert.equal(
+    formatLinks(items, "rich", {}, "steps"),
+    '<h3>&lt;Start&gt;</h3><div>1. Open <a href="https://example.org/b">B</a>.</div><div>2. Open the Menu menu.</div><div>3. Enter a term</div>',
   );
 });

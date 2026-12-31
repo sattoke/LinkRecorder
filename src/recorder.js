@@ -115,7 +115,10 @@ async function change(state, action, tab, options) {
         await signal(tab.id, null);
         throw Error("reload");
       }
-      if (info) info.id = crypto.randomUUID();
+      if (info) {
+        info.id = crypto.randomUUID();
+        info.initial = true;
+      }
       state = {
         follow: !settings.singleTab,
         tabs: {

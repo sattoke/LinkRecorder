@@ -69,7 +69,7 @@
     "message": "やり直す"
   },
   "add": {
-    "message": "リンク追加"
+    "message": "追加"
   },
   "save": {
     "message": "保存"
@@ -265,5 +265,35 @@
   },
   "displayHint": {
     "message": "移動先のタイトルが取得できない場合はリンク名を使います。"
+  },
+  "entryKind": {
+    "message": "項目の種類"
+  },
+  "linkItem": {
+    "message": "リンク"
+  },
+  "actionItem": {
+    "message": "操作"
+  },
+  "noteItem": {
+    "message": "説明文"
+  },
+  "headingItem": {
+    "message": "見出し"
+  },
+  "dividerItem": {
+    "message": "区切り線"
+  },
+  "steps": {
+    "message": "操作手順"
+  },
+  "openStep": {
+    "message": "「$1」を開きます。"
+  },
+  "clickStep": {
+    "message": "「$1」をクリックします。"
+  },
+  "menuInstruction": {
+    "message": "「$1」メニューを開きます。"
   }
 }

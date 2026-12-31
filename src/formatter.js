@@ -1,9 +1,10 @@
 function linkInfo(text, url, kind) {
-  if (kind === "menu") {
+  if (kind === "divider") return { kind, text: "———", url: "" };
+  if (["menu", "action", "heading", "note"].includes(kind)) {
     const label =
       typeof text === "string" &&
       text.slice(0, 2048).replace(/\s+/g, " ").trim();
-    return label ? { kind: "menu", text: label, url: "" } : null;
+    return label ? { kind, text: label, url: "" } : null;
   }
   if (typeof url !== "string") return null;
   let dest;
@@ -195,6 +196,40 @@ function formatLinks(
       settings.displayMode === "both"
       ? text
       : text + " (" + url + ")";
+  }
+  if (structure === "steps") {
+    let number = 0;
+    return rows
+      .map((row) => {
+        const value = render(row);
+        if (row.kind === "heading")
+          return html
+            ? "<h3>" + value + "</h3>"
+            : markdown
+              ? "### " + value
+              : value;
+        if (row.kind === "divider")
+          return html ? "<hr>" : markdown ? "---" : value;
+        if (row.kind === "note") return html ? "<p>" + value + "</p>" : value;
+        const key =
+          row.kind === "menu"
+            ? "menuInstruction"
+            : row.initial
+              ? "openStep"
+              : "clickStep";
+        const instruction =
+          row.kind === "action"
+            ? value
+            : globalThis.chrome?.i18n?.getMessage(key, [value]) ||
+              {
+                menuInstruction: "Open the " + value + " menu.",
+                openStep: "Open " + value + ".",
+                clickStep: "Click " + value + ".",
+              }[key];
+        const line = ++number + ". " + instruction;
+        return bounded(html ? "<div>" + line + "</div>" : line);
+      })
+      .join(html ? "" : markdown ? "\n\n" : "\n");
   }
   if (structure === "tree")
     return renderTree(orderedTree(rows), html, render, bounded);

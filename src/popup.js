@@ -4,6 +4,16 @@ let state,
   busy = false;
 const past = [],
   future = [];
+const types = {
+  link: "linkItem",
+  menu: "menuStep",
+  action: "actionItem",
+  note: "noteItem",
+  heading: "headingItem",
+  divider: "dividerItem",
+};
+for (const [kind, key] of Object.entries(types))
+  $("kind").add(new Option(t(key), kind));
 function row(link, i) {
   const li = document.createElement("li");
   li.draggable = true;
@@ -41,7 +51,7 @@ function row(link, i) {
   }
   const title = button("edit", i + 1 + ". " + link.text, () => openEditor(i));
   const url = document.createElement("small");
-  url.textContent = link.kind === "menu" ? t("menuStep") : link.url;
+  url.textContent = link.url || t(types[link.kind]);
   title.append(url);
   button("up", "↑", () => move(i - 1, i), i === 0);
   button("down", "↓", () => move(i + 1, i), i === state.count - 1);
@@ -164,21 +174,26 @@ function edit(links, direction = "edit") {
 }
 function openEditor(i) {
   editing = i;
-  const menu = state.links[i]?.kind === "menu";
-  $("url").disabled = menu;
-  $("url").closest("label").hidden = menu;
-  $("label").required = menu;
+  $("kind").value = state.links[i]?.kind || "link";
+  $("kind").onchange();
   $("label").value = state.links[i]?.text || "";
   $("url").value = state.links[i]?.url || "";
   $("editor").showModal();
 }
+$("kind").onchange = () => {
+  const kind = $("kind").value;
+  $("url").closest("label").hidden = $("url").disabled = kind !== "link";
+  $("label").closest("label").hidden = $("label").disabled = kind === "divider";
+  $("label").required = kind !== "link" && kind !== "divider";
+};
 $("edit").onsubmit = (e) => {
   e.preventDefault();
   const links = state.links.slice();
   links[editing] = {
     ...links[editing],
+    kind: $("kind").value,
     text: $("label").value,
-    url: $("url").value,
+    url: $("url").disabled ? "" : $("url").value,
     destinationTitle:
       links[editing]?.url === $("url").value
         ? links[editing]?.destinationTitle

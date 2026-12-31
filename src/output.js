@@ -4,6 +4,7 @@ const dataFormats = [...documentFormats, "tsv", "csv", "json"];
 const combinations = {
   trail: documentFormats,
   list: documentFormats,
+  steps: documentFormats,
   bullets: documentFormats,
   tree: documentFormats,
   table: dataFormats,

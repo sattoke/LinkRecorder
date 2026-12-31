@@ -66,6 +66,7 @@ async function control(state, msg) {
         if (!item) throw Error("invalid");
         return {
           ...item,
+          initial: l.initial,
           title: l.title,
           destinationTitle: l.destinationTitle,
           from: l.from,

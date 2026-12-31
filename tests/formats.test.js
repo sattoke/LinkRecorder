@@ -61,3 +61,35 @@ test("CSV quotes data, JSON exports no session metadata, Markdown tables escape 
     ).includes("A\\|B"),
   );
 });
+test("Five label choices distinguish destination titles from source titles", () => {
+  const links = [
+    {
+      url: "https://example.org/",
+      title: "Source",
+      destinationTitle: "Destination",
+      text: "Click",
+    },
+  ];
+  const md = (displayMode) => formatLinks(links, "markdown", { displayMode });
+  assert.equal(md("title"), "[Destination](https://example.org/)");
+  assert.equal(md("link"), "[Click](https://example.org/)");
+  assert.equal(md("url"), "[https://example.org/](https://example.org/)");
+  assert.equal(md("text"), "Click");
+  assert.equal(
+    md("both"),
+    "[Click (https://example.org/)](https://example.org/)",
+  );
+  delete links[0].destinationTitle;
+  assert.equal(md("title"), md("link"));
+});
+test("Custom placeholders and URL lists keep their meaning across display modes", () => {
+  const links = [{ text: "Click", url: "https://example.org/" }];
+  assert.equal(
+    formatLinks(links, "plain", { displayMode: "both" }, "custom"),
+    "Click (https://example.org/)",
+  );
+  assert.equal(
+    formatLinks(links, "plain", { displayMode: "text" }, "urls"),
+    "https://example.org/",
+  );
+});

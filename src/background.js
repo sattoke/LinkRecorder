@@ -67,6 +67,7 @@ async function control(state, msg) {
         return {
           ...item,
           title: l.title,
+          destinationTitle: l.destinationTitle,
           from: l.from,
           id: l.id || crypto.randomUUID(),
           parent: l.parent,
@@ -128,6 +129,8 @@ chrome.runtime.onMessage.addListener((msg, sender, respond) => {
   if (msg.action === "clipboard") return;
   enqueue((state) => {
     if (sender.url === popup) return control(state, msg);
+    if (msg.action === "pageTitle" && sender.frameId === 0)
+      return updateTitle(state, sender.tab?.id, msg);
     if (msg.action === "full" && state.tabs?.[sender.tab?.id])
       return record(state, {
         ...msg,

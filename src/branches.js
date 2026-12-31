@@ -61,6 +61,7 @@ async function followTarget(state, { sourceTabId, tabId, url }) {
   const recent = source.recent;
   if (item && recent?.url === item.url && Date.now() - recent.time < 2500) {
     child.head = recent.id;
+    child.index = source.index;
     source.head = recent.parent;
     delete source.recent;
   } else if (item) {
@@ -97,4 +98,37 @@ async function broadcast(state, enabled) {
     }),
   );
   state.token = state.tabs[state.tabId].token;
+}
+
+// Only attach titles reported by a recorded top-level document. Do not fetch URLs.
+async function updateTitle(state, tabId, msg) {
+  const branch = state.tabs?.[tabId];
+  if (
+    !branch?.head ||
+    !branch.token ||
+    msg.token !== branch.token ||
+    !msg.title
+  )
+    return;
+  const title = msg.title.slice(0, 2048).replace(/\s+/g, " ").trim();
+  if (!title) return;
+  let index = branch.index;
+  let id = slot(index);
+  const row = (await session.get(id))[id];
+  let entry = row && (await openRow(row, id));
+  if (entry?.id !== branch.head) {
+    const links = await readLinks(state);
+    index = links.findIndex((link) => link.id === branch.head);
+    entry = links[index];
+    id = slot(index);
+  }
+  if (!entry || entry.url !== msg.url || entry.destinationTitle === title)
+    return;
+  const updated = { ...entry, destinationTitle: title };
+  const bytes = state.bytes - sizeOf(entry) + sizeOf(updated);
+  if (bytes > MAX_BYTES) return;
+  branch.index = index;
+  branch.name = title;
+  state.bytes = bytes;
+  await save(state, { [id]: updated });
 }

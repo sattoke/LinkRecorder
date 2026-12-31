@@ -348,7 +348,7 @@ test("An ordinary target=_blank child records after its opener closes", async (t
       contentType: "text/html",
       body: r.request().url().endsWith("/")
         ? '<a target="_blank" href="/child">Child</a>'
-        : '<a href="/next">Next</a>',
+        : '<title>Destination</title><a href="/next">Next</a>',
     }),
   );
   const p = await ctx.newPage();
@@ -371,5 +371,18 @@ test("An ordinary target=_blank child records after its opener closes", async (t
   assert.equal(
     await ui.inputValue("#preview"),
     "[Child](https://example.org/child) > [Next](https://example.org/next)",
+  );
+  const options = await ctx.newPage();
+  await options.goto(worker.url().replace("background.js", "options.html"));
+  await options.waitForSelector("#keys kbd");
+  await options.selectOption('[name="displayMode"]', "title");
+  await options.click("#settings button");
+  await ui.waitForFunction(
+    () =>
+      document
+        .querySelector("#preview")
+        .value.includes("[Destination](https://example.org/next)"),
+    null,
+    { timeout: 5000 },
   );
 });

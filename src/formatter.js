@@ -166,7 +166,13 @@ function formatLinks(
     .filter((l) => !urls || l.url)
     .map((link, i) => {
       const url = link.url ? cleanUrl(link.url, settings) : "";
-      const text = urls || link.text === link.url ? url : link.text;
+      const mode = structure === "custom" ? "link" : settings.displayMode;
+      let text = link.text === link.url ? url : link.text;
+      if (url) {
+        if (urls || mode === "url") text = url;
+        else if (mode === "title") text = link.destinationTitle || text;
+        else if (mode === "both" && text !== url) text += " (" + url + ")";
+      }
       return { ...link, text, url, index: i + 1 };
     });
   if (!rows.length) return "";
@@ -180,11 +186,13 @@ function formatLinks(
   }
   function render(row) {
     const { text, url } = row;
-    if (!url) return escape(text);
+    if (!url || (!urls && settings.displayMode === "text")) return escape(text);
     if (html)
       return '<a href="' + escapeHTML(url) + '">' + escapeHTML(text) + "</a>";
     if (markdown) return markdownLink(text, url);
-    return text === url || structure === "table"
+    return text === url ||
+      structure === "table" ||
+      settings.displayMode === "both"
       ? text
       : text + " (" + url + ")";
   }

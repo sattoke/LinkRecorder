@@ -244,5 +244,26 @@
   },
   "operation": {
     "message": "Name"
+  },
+  "displayMode": {
+    "message": "Link display"
+  },
+  "displayLink": {
+    "message": "Link label"
+  },
+  "displayTitle": {
+    "message": "Destination page title"
+  },
+  "displayUrl": {
+    "message": "URL only"
+  },
+  "displayBoth": {
+    "message": "Label and URL"
+  },
+  "displayText": {
+    "message": "Text without link"
+  },
+  "displayHint": {
+    "message": "If no title is available, the link label is used."
   }
 }

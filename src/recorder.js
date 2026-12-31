@@ -72,6 +72,7 @@ async function record(state, msg) {
       error: null,
     };
     branch.head = entry.id;
+    branch.index = state.count;
     branch.recent = msg.synthetic
       ? null
       : {
@@ -109,7 +110,7 @@ async function change(state, action, tab, options) {
         tab.title || pageInfo.title,
         tab.url || pageInfo.url,
       );
-      if (info) info.title = info.text;
+      if (info) info.destinationTitle = info.title = info.text;
       if (action === "current" && !info) {
         await signal(tab.id, null);
         throw Error("reload");
@@ -121,6 +122,7 @@ async function change(state, action, tab, options) {
           [tab.id]: {
             token,
             name: info?.text || String(tab.id),
+            index: 0,
             head: action === "current" ? info.id : null,
           },
         },

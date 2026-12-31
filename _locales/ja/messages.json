@@ -244,5 +244,26 @@
   },
   "operation": {
     "message": "操作名"
+  },
+  "displayMode": {
+    "message": "リンクの表示方法"
+  },
+  "displayLink": {
+    "message": "リンクテキスト"
+  },
+  "displayTitle": {
+    "message": "移動先のページタイトル"
+  },
+  "displayUrl": {
+    "message": "URLのみ"
+  },
+  "displayBoth": {
+    "message": "テキスト＋URL"
+  },
+  "displayText": {
+    "message": "テキストのみ"
+  },
+  "displayHint": {
+    "message": "移動先のタイトルが取得できない場合はリンク名を使います。"
   }
 }

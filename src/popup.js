@@ -179,6 +179,10 @@ $("edit").onsubmit = (e) => {
     ...links[editing],
     text: $("label").value,
     url: $("url").value,
+    destinationTitle:
+      links[editing]?.url === $("url").value
+        ? links[editing]?.destinationTitle
+        : undefined,
   };
   $("editor").close();
   edit(links);

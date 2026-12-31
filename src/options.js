@@ -6,7 +6,12 @@ async function load() {
     "autoPanel",
   ]);
   $("autoPanel").checked = autoPanel;
-  const values = { separator: " > ", template: "{text} ({url})", ...settings };
+  const values = {
+    displayMode: "link",
+    separator: " > ",
+    template: "{text} ({url})",
+    ...settings,
+  };
   for (const field of fields) {
     if (field.type === "checkbox") field.checked = !!values[field.name];
     else field.value = values[field.name] ?? "";

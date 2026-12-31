@@ -1,10 +1,36 @@
 let token;
 let generation = 0;
 let pendingLink;
+let titleTimer;
+function reportTitle() {
+  clearTimeout(titleTimer);
+  if (!token || window !== window.top || !document.title) return;
+  chrome.runtime
+    .sendMessage({
+      action: "pageTitle",
+      token,
+      title: document.title.slice(0, 2048),
+      url: location.href,
+    })
+    .catch(() => {});
+}
+function scheduleTitle() {
+  clearTimeout(titleTimer);
+  if (token && window === window.top) titleTimer = setTimeout(reportTitle, 120);
+}
+if (document.head && window === window.top) {
+  new MutationObserver(scheduleTitle).observe(document.head, {
+    childList: true,
+    subtree: true,
+    characterData: true,
+  });
+}
+
 function activate(value) {
   generation++;
   discardPending();
   token = value;
+  scheduleTitle();
 }
 chrome.runtime.onMessage.addListener((message, sender, respond) => {
   if (message.action === "probe")
@@ -38,6 +64,7 @@ async function refresh(back) {
     if (version !== generation) return;
     token = next;
     if (back) traverse();
+    else reportTitle();
   } catch {
     if (version === generation) token = null;
   }
@@ -84,7 +111,10 @@ window.navigation?.addEventListener("currententrychange", (event) => {
   if (event.navigationType === "traverse") {
     discardPending();
     traverse();
-  } else confirmNavigation(location.href);
+  } else {
+    confirmNavigation(location.href);
+    scheduleTitle();
+  }
 });
 window.navigation?.addEventListener("navigate", (event) => {
   if (

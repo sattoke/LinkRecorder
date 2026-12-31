@@ -241,6 +241,8 @@ async function change(state, action, tab, options) {
     case "stop":
     case "closed":
     case "copy":
+      if (options?.confirmed && options.revision !== state.revision)
+        throw Error("stale");
       if (action !== "copy") {
         if (!active) return;
         state.finalHead = state.tabs[state.tabId].head;
@@ -254,8 +256,17 @@ async function change(state, action, tab, options) {
         await save(state);
       }
       if (action !== "closed" && state.count) {
-        const copied = await copy(state);
-        state.result = copied === null ? null : copied ? "OK" : "ERR";
+        const copied = options?.skipCopy ? "CHECK" : await copy(state, options);
+        state.result =
+          copied === "CHECK"
+            ? "CHECK"
+            : copied === null
+              ? options?.quick
+                ? "EMPTY"
+                : null
+              : copied
+                ? "OK"
+                : "ERR";
         await save(state);
       }
       break;

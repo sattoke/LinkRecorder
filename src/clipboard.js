@@ -1,8 +1,21 @@
-async function copy(state) {
+async function copy(state, options = {}) {
   let text, html;
   try {
+    const stored = await chrome.storage.local.get(["settings", "presets"]);
+    let settings = stored.settings || {};
+    if (options.quick) {
+      const id = options.quick;
+      if (Object.hasOwn(quickFormats, id))
+        state = { ...state, ...selection(...quickFormats[id]) };
+      else {
+        const preset = stored.presets?.find((p) => p.id === id);
+        if (!preset) return false;
+        state = { ...state, ...preset.output };
+        settings = { ...settings, ...preset.style };
+      }
+    }
     const links = outputRows(state, await readLinks(state));
-    const { settings = {} } = await chrome.storage.local.get("settings");
+    if (!options.confirmed && sensitive(links, settings)) return "CHECK";
     const rich = state.format === "rich";
     text = formatLinks(
       links,

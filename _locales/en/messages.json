@@ -406,5 +406,29 @@
   },
   "buttonItem": {
     "message": "Button"
+  },
+  "quickCopy": {
+    "message": "Quick copy"
+  },
+  "quickMarkdown": {
+    "message": "Markdown breadcrumbs"
+  },
+  "quickRich": {
+    "message": "Rich text breadcrumbs"
+  },
+  "quickSteps": {
+    "message": "Rich text instructions"
+  },
+  "quickUrls": {
+    "message": "Plain URL list"
+  },
+  "noOutput": {
+    "message": "No matching items to copy."
+  },
+  "confirmSensitive": {
+    "message": "The output may contain credentials. Copy it anyway?"
+  },
+  "copyBlocked": {
+    "message": "Copy paused. Review the URLs and use Copy to confirm."
   }
 }

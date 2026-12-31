@@ -16,3 +16,10 @@ function selection(structure, format) {
   if (!combinations[structure].includes(format)) format = "markdown";
   return { structure, format };
 }
+
+const quickFormats = {
+  quickMarkdown: ["trail", "markdown"],
+  quickRich: ["trail", "rich"],
+  quickSteps: ["steps", "rich"],
+  quickUrls: ["urls", "plain"],
+};

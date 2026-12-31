@@ -596,3 +596,27 @@ test("Button recording is opt-in and single-tab mode blocks manual joins", async
   assert.equal((await b.popup("joinTab", { currentId: 2 })).error, "stale");
   assert.equal((await b.inspect()).tabId, 1);
 });
+
+test("Quick copies use temporary settings and credential checks protect automatic copies", async () => {
+  const b = startBrowser();
+  await b.popup("current");
+  const before = await b.popup("output", {
+    structure: "list",
+    format: "markdown",
+  });
+  const after = await b.popup("copy", { quick: "quickUrls" });
+  assert.equal(after.preview, before.preview);
+  assert.equal(b.copies.at(-1), tab.url);
+  await b.emit({ url: "https://example.org/?token=123", text: "Sensitive" });
+  const stopped = await b.popup("stop");
+  assert.equal(stopped.result, "CHECK");
+  assert.equal(stopped.tabId, undefined);
+  assert.equal(b.copies.length, 1);
+  assert.equal(
+    (await b.popup("copy", { confirmed: true, revision: before.revision }))
+      .error,
+    "stale",
+  );
+  await b.popup("copy", { confirmed: true, revision: stopped.revision });
+  assert.equal(b.copies.length, 2);
+});

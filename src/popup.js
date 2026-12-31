@@ -155,6 +155,12 @@ function render() {
   if ([...$("preset").options].some((o) => o.value === selected))
     $("preset").value = selected;
   $("preset").onchange();
+  $("quickCopy").replaceChildren(
+    new Option(t("quickCopy") + "…", ""),
+    ...Object.keys(quickFormats).map((id) => new Option(t(id), id)),
+    ...state.presets.map((p) => new Option(p.name, p.id)),
+  );
+  $("quickCopy").disabled = !state.count;
   $("bulk").hidden = !state.count;
   $("included").textContent =
     t("includedRows") +
@@ -173,6 +179,11 @@ function render() {
   $("notice").textContent = [
     state.notice ? t(state.notice) : "",
     state.sensitive ? t("sensitive") : "",
+    state.result === "CHECK"
+      ? t("copyBlocked")
+      : state.result === "EMPTY"
+        ? t("noOutput")
+        : "",
     state.result === "ERR" ? t("failed") : "",
     state.unsaved
       ? t("unsaved") + " " + (state.unsaved.url || state.unsaved.text)
@@ -365,7 +376,7 @@ $("start").onclick = () => {
   run(include.checked ? "current" : "start");
   if (inPopup && $("autoPanel").checked) openPanel();
 };
-for (const id of ["stop", "pause", "clear", "copy", "appendPage"])
+for (const id of ["pause", "clear", "appendPage"])
   $(id).onclick = () => run(id);
 for (const name of Object.keys(combinations))
   $("structure").add(new Option(t(name), name));
@@ -506,3 +517,21 @@ for (const action of ["joinTab", "leaveTab"])
 chrome.tabs.onActivated.addListener(() => {
   if (state?.tabId != null) scheduleRefresh();
 });
+
+function requestCopy(action, quick) {
+  const risk = quick ? state.allSensitive : state.sensitive;
+  const confirmed = risk && confirm(t("confirmSensitive"));
+  if (risk && !confirmed && action === "copy") return;
+  run(action, {
+    quick,
+    confirmed,
+    skipCopy: risk && !confirmed,
+    revision: state.revision,
+  });
+}
+$("quickCopy").onchange = () => {
+  const id = $("quickCopy").value;
+  $("quickCopy").value = "";
+  if (id) requestCopy("copy", id);
+};
+for (const id of ["stop", "copy"]) $(id).onclick = () => requestCopy(id);

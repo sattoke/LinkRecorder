@@ -406,5 +406,29 @@
   },
   "buttonItem": {
     "message": "ボタン"
+  },
+  "quickCopy": {
+    "message": "クイックコピー"
+  },
+  "quickMarkdown": {
+    "message": "Markdownのパンくずリスト"
+  },
+  "quickRich": {
+    "message": "リッチテキストのパンくずリスト"
+  },
+  "quickSteps": {
+    "message": "リッチテキストの操作手順"
+  },
+  "quickUrls": {
+    "message": "URL一覧（テキスト）"
+  },
+  "noOutput": {
+    "message": "コピーできる対象項目がありません。"
+  },
+  "confirmSensitive": {
+    "message": "出力URLに認証情報が含まれる可能性があります。コピーしますか？"
+  },
+  "copyBlocked": {
+    "message": "コピーを保留しました。URLを確認し、「コピー」を押してください。"
   }
 }

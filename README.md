@@ -227,7 +227,7 @@ Browser tests use a temporary profile and write test data to the clipboard. The 
 
 - To refresh the screenshots, install Playwright Chromium and Japanese fonts, then run `node tools/screenshots.cjs`. Run `make` to regenerate the HTML guides and offline help from the two READMEs.
 - `make format` formats the source and tests.
-- `make package` runs unit tests and creates the release ZIP under `dist/`. GitHub Actions runs checks and browser tests on pushes and pull requests, then uploads the ZIP as a workflow artifact.
+- `make package` runs unit tests and creates `chrome_webstore/<version>/LinkRecorder-<version>.zip` for upload to the Chrome Web Store. The same package is available in `dist/`. GitHub Actions runs checks and browser tests on pushes and pull requests, then uploads the ZIP as a workflow artifact.
 
 ## Icons
 

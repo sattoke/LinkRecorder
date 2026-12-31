@@ -384,8 +384,9 @@ make package</code></pre>
 を実行します。日英のREADMEが同じ言語のヘルプの原本です。<code>make</code>
 でヘルプも再生成します。</p></li>
 <li><p><code>make format</code> でソースとテストを整形します。</p></li>
-<li><p><code>make package</code>
-はテスト後に配布ZIPをdistに作成します。GitHub
+<li><p><code>make package</code> はテスト後にChrome ウェブストア提出用の
+<code>chrome_webstore/&lt;バージョン&gt;/LinkRecorder-&lt;バージョン&gt;.zip</code>
+を作成します。同じZIPを <code>dist/</code> にも出力します。GitHub
 Actionsはpushとプルリクエストで各種チェックとブラウザテストを実行し、ZIPを成果物として保存します。</p></li>
 </ul>
 <h2 id="アイコン">アイコン</h2>

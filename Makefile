@@ -47,6 +47,11 @@ format:
 test:
 	node --test tests/*.test.js
 
+PACKAGE_VERSION = $(shell cat $(VERSION_FILE))
+PACKAGE_ZIP = dist/LinkRecorder-$(PACKAGE_VERSION).zip
+STORE_DIR = chrome_webstore/$(PACKAGE_VERSION)
+
 package: $(MANIFEST_DST) test
-	mkdir -p dist
-	zip -FS -r dist/LinkRecorder-$$(cat VERSION).zip manifest.json src _locales icons/chain/*.png LICENSE PrivacyPolicy.md PrivacyPolicy.ja.md PrivacyPolicy.html PrivacyPolicy.ja.html $(HELP) README.css docs/screenshots/*/*.png
+	mkdir -p dist $(STORE_DIR)
+	zip -FS -r $(PACKAGE_ZIP) manifest.json src _locales icons/chain/*.png LICENSE PrivacyPolicy.md PrivacyPolicy.ja.md PrivacyPolicy.html PrivacyPolicy.ja.html $(HELP) README.css docs/screenshots/*/*.png
+	cp $(PACKAGE_ZIP) $(STORE_DIR)/

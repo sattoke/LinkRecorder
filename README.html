@@ -544,9 +544,11 @@ Japanese fonts, then run <code>node tools/screenshots.cjs</code>. Run
 <code>make</code> to regenerate the HTML guides and offline help from
 the two READMEs.</p></li>
 <li><p><code>make format</code> formats the source and tests.</p></li>
-<li><p><code>make package</code> runs unit tests and creates the release
-ZIP under <code>dist/</code>. GitHub Actions runs checks and browser
-tests on pushes and pull requests, then uploads the ZIP as a workflow
+<li><p><code>make package</code> runs unit tests and creates
+<code>chrome_webstore/&lt;version&gt;/LinkRecorder-&lt;version&gt;.zip</code>
+for upload to the Chrome Web Store. The same package is available in
+<code>dist/</code>. GitHub Actions runs checks and browser tests on
+pushes and pull requests, then uploads the ZIP as a workflow
 artifact.</p></li>
 </ul>
 <h2 id="icons">Icons</h2>

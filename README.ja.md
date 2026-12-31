@@ -224,7 +224,7 @@ make package
 
 - 画像を更新するには、PlaywrightのChromiumと日本語フォントを用意して `node tools/screenshots.cjs` を実行します。日英のREADMEが同じ言語のヘルプの原本です。`make` でヘルプも再生成します。
 - `make format` でソースとテストを整形します。
-- `make package` はテスト後に配布ZIPをdistに作成します。GitHub Actionsはpushとプルリクエストで各種チェックとブラウザテストを実行し、ZIPを成果物として保存します。
+- `make package` はテスト後にChrome ウェブストア提出用の `chrome_webstore/<バージョン>/LinkRecorder-<バージョン>.zip` を作成します。同じZIPを `dist/` にも出力します。GitHub Actionsはpushとプルリクエストで各種チェックとブラウザテストを実行し、ZIPを成果物として保存します。
 
 ## アイコン
 

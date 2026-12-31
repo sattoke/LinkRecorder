@@ -6,7 +6,15 @@ Chromeでクリックしたリンクを順番に記録し、Markdownのパンく
 
 ## インストール
 
-1. Chrome 116以降で、配布ZIPを展開します。[リポジトリ](https://github.com/sattoke/LinkRecorder)のクローンからも読み込めます。
+### Chrome ウェブストアからインストール（推奨）
+
+[Chrome ウェブストアで LinkRecorder を開き](https://chromewebstore.google.com/detail/linkrecorder/lihjaaddnmciikdgebodokfdinkgdgck?hl=ja)、「Chrome に追加」をクリックします。表示される権限を確認し、「拡張機能を追加」を選択します。
+
+このガイドは LinkRecorder 1.0.0 を対象としています。ストアの公開版が古い場合、画面や利用できる機能が異なります。
+
+### ZIPまたはソースコードから読み込む（開発者向け）
+
+1. Chrome 116以降を使用します。[GitHubリポジトリ](https://github.com/sattoke/LinkRecorder)をクローンするか、「Code」→「Download ZIP」でダウンロードして展開します。配布用ZIPを展開しても構いません。
 2. `chrome://extensions/` で「デベロッパー モード」を有効にします。
 3. 「パッケージ化されていない拡張機能を読み込む」で、manifest.jsonがあるフォルダを指定します。
 4. すでに開いているWebページは再読み込みします。更新時は拡張機能と対象ページを再読み込みしてください。更新前に必要な記録をコピーしてください。
@@ -170,5 +178,3 @@ make package
 ![LinkRecorder](icons/chain/icon-128.png)
 
 [SVG原版](icons/chain/link-recorder.svg)から、Chrome用に16・32・48・128pxのPNGを用意しています。
-
-旧アイコンは [icon rainbowのプレッツェル素材](https://icon-rainbow.com/%e3%83%97%e3%83%ac%e3%83%83%e3%83%84%e3%82%a7%e3%83%ab%e3%81%ae%e7%84%a1%e6%96%99%e3%82%a2%e3%82%a4%e3%82%b3%e3%83%b3%e7%b4%a0%e6%9d%90-2/) を使用していました。

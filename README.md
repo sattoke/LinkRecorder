@@ -4,9 +4,17 @@
 
 LinkRecorder is a Chrome extension that records the links you follow and the menus you open. Copy a short trail of clickable links, turn the same recording into numbered instructions, or export a table of URLs. The interface is available in English and Japanese, depending on Chrome's display language.
 
-## Install from a ZIP or source
+## Installation
 
-1. Use Chrome 116 or later. Extract the release ZIP or clone the [repository](https://github.com/sattoke/LinkRecorder).
+### Install from the Chrome Web Store (recommended)
+
+Open [LinkRecorder in the Chrome Web Store](https://chromewebstore.google.com/detail/linkrecorder/lihjaaddnmciikdgebodokfdinkgdgck?hl=en) and click **Add to Chrome**. Review the requested permissions and select **Add extension**.
+
+This guide covers LinkRecorder 1.0.0. If the store offers an earlier version, some features and screens may differ.
+
+### Load a ZIP or source checkout (for developers)
+
+1. Use Chrome 116 or later. Clone the [GitHub repository](https://github.com/sattoke/LinkRecorder) or select **Code → Download ZIP** and extract the archive. You can also extract a release ZIP.
 2. Open `chrome://extensions/` and turn on **Developer mode**.
 3. Choose **Load unpacked** and select the folder containing `manifest.json`.
 4. Reload any web pages that were already open. Before updating the extension, copy or save any work you want to keep. Reload both the extension and the pages you plan to record.
@@ -173,5 +181,3 @@ Browser tests use a temporary profile and write test data to the clipboard. The 
 ![LinkRecorder](icons/chain/icon-128.png)
 
 The [original SVG](icons/chain/link-recorder.svg) supplies the 16, 32, 48 and 128 pixel PNG icons for Chrome.
-
-The previous icon used [pretzel artwork from icon rainbow](https://icon-rainbow.com/%e3%83%97%e3%83%ac%e3%83%83%e3%83%84%e3%82%a7%e3%83%ab%e3%81%ae%e7%84%a1%e6%96%99%e3%82%a2%e3%82%a4%e3%82%b3%e3%83%b3%e7%b4%a0%e6%9d%90-2/).

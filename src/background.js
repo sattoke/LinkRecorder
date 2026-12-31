@@ -10,9 +10,13 @@ importScripts(
 const popup = chrome.runtime.getURL("src/popup.html");
 const page = chrome.runtime.getURL("src/copy.html");
 async function report(error) {
-  const message = ["reload", "capacity", "invalid", "stale"].includes(
-    error.message,
-  )
+  const message = [
+    "archiveFull",
+    "reload",
+    "capacity",
+    "invalid",
+    "stale",
+  ].includes(error.message)
     ? error.message
     : "unexpected";
   await chrome.action.setBadgeText({ text: "ERR" });
@@ -64,7 +68,9 @@ async function control(state, msg) {
       active: true,
       currentWindow: true,
     });
-    if (msg.action === "edit") {
+    if (["archiveSave", "archiveLoad", "archiveDelete"].includes(msg.action))
+      await archiveAction(state, msg);
+    else if (msg.action === "edit") {
       if (msg.revision !== state.revision) throw Error("stale");
       const links = msg.links.map((l) => {
         const item = linkInfo(l.text, l.url, l.kind);
@@ -132,6 +138,7 @@ async function control(state, msg) {
     notice: saved.notice || state.error,
     links,
     sensitive: sensitive(links, settings),
+    archives: await savedRecordings(),
     presets: presets.map(({ id, name }) => ({ id, name })),
     preview,
   };

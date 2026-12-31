@@ -84,6 +84,25 @@
         ></label>
         <button id="copy" class="primary" data-msg="copy"></button>
       </section>
+      <details id="archives">
+        <summary data-msg="archives"></summary>
+        <small data-msg="archiveHint"></small>
+        <form id="archiveForm">
+          <label
+            ><span data-msg="archiveName"></span
+            ><input
+              id="archiveName"
+              required
+              maxlength="80"
+              pattern=".*\S.*" /></label
+          ><button id="archiveSave" data-msg="archiveSave"></button>
+        </form>
+        <section>
+          <select id="archive" data-label="archives"></select
+          ><button id="archiveLoad" data-msg="archiveLoad"></button
+          ><button id="archiveDelete" data-msg="archiveDelete"></button>
+        </section>
+      </details>
       <details id="presets">
         <summary data-msg="presets"></summary>
         <section>

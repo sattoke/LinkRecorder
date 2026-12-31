@@ -98,7 +98,54 @@ $("newPreset").onsubmit = (e) => {
   });
 };
 $("presetName").oninput = () => $("presetName").setCustomValidity("");
+$("archiveForm").onsubmit = (e) => {
+  e.preventDefault();
+  run(
+    "archiveSave",
+    { revision: state.revision, name: $("archiveName").value },
+    () => {
+      $("archiveName").value = "";
+      $("archive").selectedIndex = -1;
+    },
+  );
+};
+for (const id of ["archiveDelete", "archiveLoad"])
+  $(id).onclick = () => {
+    const deleting = id === "archiveDelete";
+    if (
+      (deleting || state.count || state.unsaved) &&
+      !confirm(
+        t(deleting ? "archiveRemove" : "archiveReplace") +
+          "\n" +
+          $("archive").selectedOptions[0].text,
+      )
+    )
+      return;
+    run(id, { archiveId: $("archive").value, revision: state.revision });
+  };
 function render() {
+  const archive = $("archive").value;
+  $("archive").replaceChildren(
+    ...state.archives.map(
+      (item) =>
+        new Option(
+          item.name +
+            " · " +
+            item.count +
+            " · " +
+            new Date(item.date).toLocaleString(),
+          item.id,
+        ),
+    ),
+  );
+  if (state.archives.some((item) => item.id === archive))
+    $("archive").value = archive;
+  const empty = !state.archives.length;
+  if (empty) $("archive").add(new Option(t("archiveEmpty"), ""));
+  $("archive").disabled = $("archiveDelete").disabled = empty;
+  $("archiveLoad").disabled = empty || state.tabId != null;
+  $("archiveSave").disabled = !state.count;
+
   const selected = $("preset").value;
   $("preset").replaceChildren(
     ...defaults.map((id) => new Option(t(id), id)),
@@ -200,7 +247,11 @@ async function run(action, extra = {}, onSuccess) {
       $("notice").textContent = t(next.error);
       return;
     }
-    if (["start", "current", "clear", "appendPage"].includes(action))
+    if (
+      ["start", "current", "clear", "archiveLoad", "appendPage"].includes(
+        action,
+      )
+    )
       past.length = future.length = 0;
     if (action === "view" && state?.revision !== next.revision)
       past.length = future.length = 0;
@@ -389,7 +440,10 @@ chrome.storage.onChanged.addListener((changes, area) => {
     include.checked = changes.includeCurrent.newValue ?? true;
   if (
     (area === "session" && ("state" in changes || "notice" in changes)) ||
-    (area === "local" && ("settings" in changes || "presets" in changes))
+    (area === "local" &&
+      ("settings" in changes ||
+        "presets" in changes ||
+        "archiveIndex" in changes))
   )
     scheduleRefresh();
 });

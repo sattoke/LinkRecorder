@@ -47,7 +47,7 @@ function enqueue(task) {
 }
 
 // Content scripts use session storage only as a short-lived click inbox.
-// Keep the wrapping key in extension-only storage; no browsing data goes to disk.
+// Keep the wrapping key in extension-only storage; only explicit snapshots persist across sessions.
 let keyPromise;
 async function historyKey() {
   await chrome.storage.local.setAccessLevel({
@@ -110,4 +110,59 @@ async function loadState() {
 async function readOutput() {
   const { output = {} } = await chrome.storage.local.get("output");
   return selection(output.structure, output.format);
+}
+
+// Explicit snapshots live separately from temporary recording state.
+async function savedRecordings() {
+  const { archiveIndex } = await chrome.storage.local.get("archiveIndex");
+  return archiveIndex ? openRow(archiveIndex, "archiveIndex") : [];
+}
+async function archiveAction(state, msg) {
+  const list = await savedRecordings();
+  const id = msg.archiveId;
+  if (msg.action === "archiveSave") {
+    const name = msg.name.trim().slice(0, 80);
+    if (!name || !state.count) throw Error("invalid");
+    if (state.revision !== msg.revision) throw Error("stale");
+    const key = "archive:" + crypto.randomUUID();
+    const links = await readLinks(state);
+    const snapshot = {
+      links,
+      path: state.path,
+      finalHead:
+        state.tabId != null ? state.tabs[state.tabId].head : state.finalHead,
+      structure: state.structure,
+      format: state.format,
+    };
+    list.unshift({ id: key, name, date: Date.now(), count: links.length });
+    const values = {
+      archiveIndex: await seal(list, "archiveIndex"),
+      [key]: await seal(snapshot, key),
+    };
+    try {
+      await chrome.storage.local.set(values);
+    } catch {
+      throw Error("archiveFull");
+    }
+    return;
+  }
+  if (!list.some((item) => item.id === id)) throw Error("stale");
+  if (msg.action === "archiveDelete") {
+    await chrome.storage.local.set({
+      archiveIndex: await seal(
+        list.filter((item) => item.id !== id),
+        "archiveIndex",
+      ),
+      [id]: null,
+    });
+    await chrome.storage.local.remove(id);
+    return;
+  }
+  if (state.tabId != null || state.revision !== msg.revision)
+    throw Error("stale");
+  const row = (await chrome.storage.local.get(id))[id];
+  const { links, ...saved } = await openRow(row, id);
+  const restored = { count: state.count, ...saved };
+  await replaceLinks(restored, links);
+  await display(restored);
 }

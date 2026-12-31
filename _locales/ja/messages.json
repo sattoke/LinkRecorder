@@ -349,5 +349,35 @@
   },
   "appendLink": {
     "message": "リンクを記録に追加"
+  },
+  "archives": {
+    "message": "保存した記録"
+  },
+  "archiveName": {
+    "message": "記録名"
+  },
+  "archiveSave": {
+    "message": "名前を付けて保存"
+  },
+  "archiveLoad": {
+    "message": "開く"
+  },
+  "archiveDelete": {
+    "message": "削除"
+  },
+  "archiveEmpty": {
+    "message": "保存した記録はありません"
+  },
+  "archiveHint": {
+    "message": "チェックを外した項目も含め、削除するまでこの端末に保存します。開くには記録を停止してください。"
+  },
+  "archiveReplace": {
+    "message": "現在の記録を置き換えますか？ 未保存の内容は失われます。"
+  },
+  "archiveRemove": {
+    "message": "保存した記録を削除しますか？"
+  },
+  "archiveFull": {
+    "message": "保存できません。ローカルの空き容量を確認してください。"
   }
 }

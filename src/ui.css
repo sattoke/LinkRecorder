@@ -513,33 +513,33 @@ main:has(#panelTip:not([hidden])) #empty {
   margin-right: auto;
 }
 
-#presets {
+:is(#presets, #archives) {
   margin: 10px 0;
 }
-#presets summary {
+:is(#presets, #archives) summary {
   cursor: pointer;
   color: var(--accent);
   font-weight: 600;
 }
-#preset {
+:is(#preset, #archive) {
   min-width: 0;
   flex: 1;
 }
-#newPreset {
+:is(#newPreset, #archiveForm) {
   display: flex;
   align-items: end;
   gap: 6px;
   flex-wrap: wrap;
 }
-#newPreset label {
+:is(#newPreset, #archiveForm) label {
   margin: 0;
   flex: 1;
   min-width: 100px;
 }
-#presetName {
+:is(#presetName, #archiveName) {
   width: 100%;
 }
-#presets small {
+:is(#presets, #archives) small {
   white-space: normal;
   margin-top: 6px;
 }

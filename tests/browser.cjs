@@ -415,7 +415,7 @@ test("Manual instructions, inclusion and saved presets", async (t) => {
       text,
     );
   }
-  await ui.click("summary");
+  await ui.click("#presets summary");
   await ui.selectOption("#preset", "presetManual");
   await ui.click("#applyPreset");
   await ui.waitForSelector("#richPreview h3");
@@ -430,7 +430,7 @@ test("Manual instructions, inclusion and saved presets", async (t) => {
     () => document.querySelector("#preset").options.length === 5,
   );
   await ui.reload();
-  await ui.click("summary");
+  await ui.click("#presets summary");
   await ui.click("#applyPreset");
   await ui.waitForFunction(
     () => document.querySelector("#structure").value === "trail",

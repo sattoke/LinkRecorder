@@ -32,6 +32,9 @@ function startBrowser() {
       local: {
         setAccessLevel: async () => {},
         get: async () => local,
+        remove: async (id) => {
+          delete local[id];
+        },
         set: async (d) => Object.assign(local, d),
       },
       session: {
@@ -533,4 +536,25 @@ test("Explicit page and context link additions do not start or resume tracking",
   assert.equal(view.links[1].parent, view.links[0].id);
   assert.equal(view.links[1].url, "https://example.org/next");
   assert.ok(view.paused);
+});
+
+test("Explicit snapshots survive session reset; stale restores cannot overwrite edits", async () => {
+  const b = startBrowser();
+  const view = await b.popup("current");
+  const saved = await b.popup("archiveSave", {
+    name: "Private draft",
+    revision: view.revision,
+  });
+  const archiveId = saved.archives[0].id;
+  assert.doesNotMatch(JSON.stringify(b.local), /Private draft|example.org/);
+  for (const key of Object.keys(b.data)) delete b.data[key];
+  b.restart();
+  const loaded = await b.popup("archiveLoad", { archiveId });
+  assert.equal(loaded.links[0].text, "Home");
+  assert.equal(loaded.tabId, undefined);
+  assert.equal((await b.popup("archiveLoad", { archiveId })).error, "stale");
+  const after = await b.popup("archiveDelete", { archiveId });
+  assert.equal(after.archives.length, 0);
+  assert.equal(b.local[archiveId], undefined);
+  assert.equal(after.count, 1);
 });

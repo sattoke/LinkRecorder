@@ -349,5 +349,35 @@
   },
   "appendLink": {
     "message": "Add link to recording"
+  },
+  "archives": {
+    "message": "Saved recordings"
+  },
+  "archiveName": {
+    "message": "Recording name"
+  },
+  "archiveSave": {
+    "message": "Save a copy"
+  },
+  "archiveLoad": {
+    "message": "Open"
+  },
+  "archiveDelete": {
+    "message": "Delete"
+  },
+  "archiveEmpty": {
+    "message": "No saved recordings"
+  },
+  "archiveHint": {
+    "message": "All items, including unchecked items, stay on this device until deleted. Stop recording before opening a copy."
+  },
+  "archiveReplace": {
+    "message": "Replace the current recording? Unsaved changes will be lost."
+  },
+  "archiveRemove": {
+    "message": "Delete this saved recording?"
+  },
+  "archiveFull": {
+    "message": "Cannot save. Check local storage space."
   }
 }

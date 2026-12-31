@@ -26,3 +26,28 @@
 - activeTab は開始時のページ情報の取得、contextMenus は右クリック操作、sidePanel は操作中の記録一覧の表示に使います。
 - storage は一時的な記録、明示的に保存した記録と設定の保存に使います。記録中は拡張機能内のページ検出スクリプトが一時項目を書き込めるようにします。
 - offscreen と clipboardWrite は非表示の拡張機能ページを使って結果をクリップボードに書き込むために使用します。
+
+## データの共有
+
+開発者は記録や設定を収集、販売、第三者に提供しません。解析サービスも使用しません。記録したリンクを開くと、ブラウザはそのサイトにアクセスします。コピーやファイル保存を行うと、貼り付け先やファイルの共有先にも情報が渡る場合があります。URLに含まれる認証情報や個人情報を共有前に確認してください。
+
+# LinkRecorder Privacy Policy
+
+## What LinkRecorder handles
+
+LinkRecorder helps you turn browsing steps into instructions. When you start recording, it uses the selected tab's ID, title and URL. It records clicked HTTP and HTTPS link labels and destinations, page titles and menu labels in the selected tabs and their frames. Labels may come from visible text, accessibility labels, image descriptions or titles. For some scripted actions it uses the subsequent navigation to identify the destination. It may use navigation entry identifiers or source URLs to organize paths.
+
+By default, recording follows tabs or windows opened from a recorded tab and stores their relationships. You can restrict it to the starting tab. You can explicitly add a tab, page or link. Automatic recording stops when you pause or stop. Optional button recording captures labels, not form field values. Labels, URLs, titles and notes you add may contain sensitive information. Removing parameters from output does not remove them from the source recording.
+
+## Local storage and deletion
+
+- Pending click events are temporarily placed in browser session storage and removed after processing. Working records are encrypted in session storage. Stopping leaves them available for editing. Clear them after stopping, start a new recording, or end the browser session to remove them.
+- Saving a named copy stores the name, timestamp, original URLs, excluded items, notes, paths and output choices in encrypted local extension storage. The key is on the same device. Delete saved copies individually or uninstall the extension. Clearing the working list does not delete saved copies.
+- Preferences, templates, preset names and the encryption key remain in local extension storage until removed or the extension is uninstalled. Do not put secrets in templates.
+- Copies and downloaded files are outside extension storage. Downloads are unencrypted. Delete them separately.
+
+## Sharing and permissions
+
+The developer does not receive, sell or share your records or settings. LinkRecorder uses no analytics services. Opening a link visits its destination. Review what you copy, paste or share, including any sensitive URL parameters.
+
+Page access and activeTab support click detection and reading the selected page. webNavigation identifies newly opened tabs. contextMenus and sidePanel provide controls. storage holds recordings and settings. offscreen and clipboardWrite allow copying when the popup is closed.

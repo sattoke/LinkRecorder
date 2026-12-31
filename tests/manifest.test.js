@@ -4,7 +4,9 @@ const fs = require("node:fs");
 const read = (path) => fs.readFileSync(__dirname + "/../" + path, "utf8");
 test("Manifest, version, localization and packaged entry points agree", () => {
   const version = read("VERSION").trim();
-  assert.match(version, /^0\.\d+\.0$/);
+  assert.match(version, /^(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)$/);
+  assert.ok(version.split(".").every((n) => Number(n) <= 65535));
+  assert.notEqual(version, "0.0.0");
   assert.equal(
     read("manifest.json"),
     read("manifest.json.tmpl").replace("__VERSION__", version),

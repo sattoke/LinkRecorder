@@ -13,13 +13,15 @@ async function readLinks(state) {
 async function save(state, changes = {}) {
   state.revision = crypto.randomUUID();
   const values = Object.entries({ ...changes, state });
-  await session.set(
-    Object.fromEntries(
+  // The shortcut handler needs the recording flag before decrypting the history.
+  await session.set({
+    recording: state.tabId != null,
+    ...Object.fromEntries(
       await Promise.all(
         values.map(async ([id, value]) => [id, await seal(value, id)]),
       ),
     ),
-  );
+  });
 }
 // Metadata and the changed rows are published together. Appends are constant-size.
 async function replaceLinks(state, links) {

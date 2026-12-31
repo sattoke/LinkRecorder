@@ -17,15 +17,30 @@ async function report(error) {
   await session.set({ notice: message });
   return { error: message };
 }
-chrome.contextMenus.onClicked.addListener((info, tab) =>
-  enqueue(async (state) => {
+// Open only on a start gesture. Waiting for the queue and Web Crypto first
+// can consume Chrome's user activation. A failed panel must not block recording.
+async function maybeOpenPanel(tab) {
+  try {
+    const [{ autoPanel }, { recording }] = await Promise.all([
+      chrome.storage.local.get("autoPanel"),
+      session.get("recording"),
+    ]);
+    if (autoPanel && !recording)
+      await chrome.sidePanel.open({ windowId: tab.windowId });
+  } catch (error) {
+    console.warn("Side panel unavailable", error);
+  }
+}
+chrome.contextMenus.onClicked.addListener((info, tab) => {
+  if (["start", "current"].includes(info.menuItemId)) maybeOpenPanel(tab);
+  return enqueue(async (state) => {
     await session.remove("notice");
     await change(state, info.menuItemId, {
       ...tab,
       url: tab.url || info.pageUrl,
     });
-  }).catch(report),
-);
+  }).catch(report);
+});
 chrome.tabs.onRemoved.addListener((id) => {
   return enqueue((state) =>
     id === state.tabId ? change(state, "closed") : undefined,
@@ -96,8 +111,9 @@ chrome.storage.onChanged.addListener((changes, area) => {
     }
   }).catch(report);
 });
-chrome.commands.onCommand.addListener((command, tab) =>
-  enqueue(async (state) => {
+chrome.commands.onCommand.addListener((command, tab) => {
+  if (command === "toggle") maybeOpenPanel(tab);
+  return enqueue(async (state) => {
     const { includeCurrent = true } =
       await chrome.storage.local.get("includeCurrent");
     const actions = {
@@ -110,5 +126,5 @@ chrome.commands.onCommand.addListener((command, tab) =>
     if (!actions[command]) return;
     await session.remove("notice");
     await change(state, actions[command], tab);
-  }).catch(report),
-);
+  }).catch(report);
+});

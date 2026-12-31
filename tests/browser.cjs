@@ -95,10 +95,14 @@ test("SPA, shadow links, Back, and settings", async (t) => {
   await ui.goto(worker.url().replace("background.js", "options.html"));
   await ui.waitForSelector("#keys kbd");
   assert.equal(await ui.locator("#keys kbd").count(), 4);
+  assert.equal(await ui.isChecked("#autoPanel"), false);
+  await ui.check("#autoPanel");
   await ui.check('[name="path"]');
   await ui.check('[name="utm"]');
   await ui.click("#settings button");
   await ui.waitForSelector("#status:not(:empty)");
+  await ui.reload();
+  await ui.waitForFunction(() => document.querySelector("#autoPanel").checked);
   await ctx.route("https://example.org/**", (r) =>
     r.fulfill({
       contentType: "text/html",
@@ -272,6 +276,8 @@ test("Start preference persists in the narrow layout and controls what the butto
   await ui.goto(worker.url().replace("background.js", "popup.html"));
   await ui.waitForSelector("#includeCurrent:enabled", { timeout: 5000 });
   assert.equal(await ui.isChecked("#includeCurrent"), true);
+  assert.equal(await ui.isVisible("#panelTip"), false);
+  assert.equal(await ui.isVisible("#panel"), false);
   assert.ok(
     await ui.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
   );

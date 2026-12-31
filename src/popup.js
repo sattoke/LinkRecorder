@@ -179,14 +179,23 @@ $("cancel").onclick = () => $("editor").close();
 $("add").onclick = () => openEditor(state.count);
 $("undo").onclick = () => edit(past.at(-1) || state.links.slice(0, -1), "undo");
 $("redo").onclick = () => edit(future.at(-1), "redo");
-for (const id of ["panel", "settings", "jump"]) decorate($(id), id, true);
+for (const id of ["settings", "jump"]) decorate($(id), id, true);
 for (const id of ["start", "stop", "copy", "add", "undo", "redo", "clear"])
   decorate($(id), id);
 decorate(document.querySelector("#edit .primary"), "save");
 const include = $("includeCurrent");
 async function loadPreference() {
-  const { includeCurrent = true } =
-    await chrome.storage.local.get("includeCurrent");
+  const {
+    includeCurrent = true,
+    autoPanel = false,
+    panelTipDismissed = false,
+  } = await chrome.storage.local.get([
+    "includeCurrent",
+    "autoPanel",
+    "panelTipDismissed",
+  ]);
+  $("autoPanel").checked = autoPanel;
+  $("panelTip").hidden = !inPopup || panelTipDismissed;
   include.checked = includeCurrent;
   include.disabled = $("start").disabled = false;
 }
@@ -198,8 +207,11 @@ include.onchange = async () => {
     $("notice").textContent = t("unexpected");
   }
 };
-$("start").onclick = () => run(include.checked ? "current" : "start");
-loadPreference();
+$("start").onclick = () => {
+  if (busy) return;
+  run(include.checked ? "current" : "start");
+  if (inPopup && $("autoPanel").checked) openPanel();
+};
 for (const id of ["stop", "pause", "clear", "copy"])
   $(id).onclick = () => run(id);
 $("format").onchange = () => run("format");
@@ -207,19 +219,46 @@ run("view");
 $("settings").onclick = () => chrome.runtime.openOptionsPage();
 const inPopup = chrome.extension.getViews({ type: "popup" }).includes(window);
 document.body.classList.toggle("panel", !inPopup);
-$("panel").hidden = !inPopup;
 let windowId;
-chrome.windows.getCurrent().then((current) => {
-  windowId = current.id;
-});
-$("panel").onclick = async () => {
+async function setupPanel() {
+  if (inPopup) {
+    decorate($("panel"), "panel");
+    windowId = (await chrome.windows.getCurrent()).id;
+    $("panel").hidden = $("panel").disabled = false;
+  } else {
+    const panels = await chrome.runtime.getContexts({
+      contextTypes: ["SIDE_PANEL"],
+    });
+    if (panels.length) await dismissTip();
+  }
+  await loadPreference();
+}
+async function dismissTip() {
+  $("panelTip").hidden = true;
+  await chrome.storage.local.set({ panelTipDismissed: true });
+}
+async function openPanel() {
   try {
     await chrome.sidePanel.open({ windowId });
+    await dismissTip();
     window.close();
   } catch {
+    $("notice").textContent = t("panelError");
+  }
+}
+$("panel").onclick = $("panelOpen").onclick = openPanel;
+$("dismissPanel").onclick = dismissTip;
+$("autoPanel").onchange = async () => {
+  try {
+    await chrome.storage.local.set({ autoPanel: $("autoPanel").checked });
+  } catch {
+    await loadPreference();
     $("notice").textContent = t("unexpected");
   }
 };
+setupPanel().catch(() => {
+  $("notice").textContent = t("unexpected");
+});
 $("jump").onclick = async () => {
   try {
     const tab = await chrome.tabs.update(state.tabId, { active: true });
@@ -241,6 +280,10 @@ function scheduleRefresh() {
   }, 100);
 }
 chrome.storage.onChanged.addListener((changes, area) => {
+  if (area === "local" && changes.panelTipDismissed?.newValue)
+    $("panelTip").hidden = true;
+  if (area === "local" && changes.autoPanel)
+    $("autoPanel").checked = !!changes.autoPanel.newValue;
   if (area === "local" && changes.includeCurrent)
     include.checked = changes.includeCurrent.newValue ?? true;
   if (

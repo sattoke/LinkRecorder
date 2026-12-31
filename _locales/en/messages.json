@@ -190,5 +190,23 @@
   },
   "empty": {
     "message": "Recorded steps will appear here"
+  },
+  "panelTitle": {
+    "message": "Keep your steps in view"
+  },
+  "panelHelp": {
+    "message": "Review and edit links beside the page as you browse."
+  },
+  "panelOpen": {
+    "message": "Open side panel"
+  },
+  "dismissPanel": {
+    "message": "Dismiss this tip"
+  },
+  "autoPanel": {
+    "message": "Open the side panel when recording starts"
+  },
+  "panelError": {
+    "message": "Could not open the side panel. Try the Side panel button."
   }
 }

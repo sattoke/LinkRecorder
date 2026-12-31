@@ -1,7 +1,11 @@
 const form = $("settings");
 const fields = [...form.querySelectorAll("[name]")];
 async function load() {
-  const { settings = {} } = await chrome.storage.local.get("settings");
+  const { settings = {}, autoPanel = false } = await chrome.storage.local.get([
+    "settings",
+    "autoPanel",
+  ]);
+  $("autoPanel").checked = autoPanel;
   const values = { separator: " > ", template: "{text} ({url})", ...settings };
   for (const field of fields) {
     if (field.type === "checkbox") field.checked = !!values[field.name];
@@ -14,7 +18,10 @@ form.onsubmit = async (event) => {
     fields.map((f) => [f.name, f.type === "checkbox" ? f.checked : f.value]),
   );
   try {
-    await chrome.storage.local.set({ settings });
+    await chrome.storage.local.set({
+      settings,
+      autoPanel: $("autoPanel").checked,
+    });
     $("status").textContent = t("saved");
   } catch {
     $("status").textContent = t("unexpected");
@@ -42,3 +49,8 @@ $("assign").onclick = () =>
   chrome.tabs.create({ url: "chrome://extensions/shortcuts" });
 window.addEventListener("focus", shortcuts);
 shortcuts();
+
+chrome.storage.onChanged.addListener((changes, area) => {
+  if (area === "local" && changes.autoPanel)
+    $("autoPanel").checked = !!changes.autoPanel.newValue;
+});

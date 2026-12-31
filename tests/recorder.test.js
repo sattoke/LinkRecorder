@@ -17,7 +17,8 @@ function startBrowser() {
     menu,
     removed,
     success = true;
-  const copies = [];
+  const copies = [],
+    panels = [];
   const event = { addListener() {} };
   const chrome = {
     storage: {
@@ -40,6 +41,7 @@ function startBrowser() {
         set: async (d) => Object.assign(data, structuredClone(d)),
       },
     },
+    sidePanel: { open: async (opt) => panels.push(opt) },
     action: { setBadgeText() {}, setBadgeBackgroundColor() {} },
     tabs: {
       onRemoved: {
@@ -108,6 +110,7 @@ function startBrowser() {
   return {
     restart,
     copies,
+    panels,
     command: (id) => command(id, tab),
     local,
     emit: async (event) =>
@@ -367,4 +370,18 @@ test("Keyboard start includes the page by default; explicit menu commands ignore
   b.local.includeCurrent = false;
   await b.menu("current");
   assert.equal((await b.inspect()).count, 1);
+});
+
+test("Side panel auto-open is opt-in and only applies to starts", async () => {
+  const b = startBrowser();
+  await b.menu("start");
+  await b.menu("stop");
+  assert.equal(b.panels.length, 0);
+  b.local.autoPanel = true;
+  await b.command("toggle");
+  await b.command("toggle");
+  assert.equal(b.panels.length, 1);
+  await b.menu("current");
+  await b.menu("stop");
+  assert.equal(b.panels.length, 2);
 });

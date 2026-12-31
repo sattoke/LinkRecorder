@@ -10,7 +10,8 @@
       <img src="../icons/chain/icon-32.png" width="32" alt="" /><strong
         >LinkRecorder</strong
       >
-      <button id="panel"></button><button id="settings"></button>
+      <button id="panel" hidden disabled></button
+      ><button id="settings"></button>
     </header>
     <main>
       <div class="summary">
@@ -29,6 +30,17 @@
         <button id="pause" hidden></button
         ><button class="primary" id="stop" hidden></button>
       </section>
+      <aside id="panelTip" hidden aria-labelledby="panelTitle">
+        <button id="dismissPanel" data-label="dismissPanel">×</button>
+        <strong id="panelTitle" data-msg="panelTitle"></strong>
+        <p data-msg="panelHelp"></p>
+        <label
+          ><input type="checkbox" id="autoPanel" /><span
+            data-msg="autoPanel"
+          ></span
+        ></label>
+        <button id="panelOpen" data-msg="panelOpen"></button>
+      </aside>
       <section class="tools">
         <button id="add"></button><button id="undo"></button
         ><button id="redo"></button><button id="clear"></button>

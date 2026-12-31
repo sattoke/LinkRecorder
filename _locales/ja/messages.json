@@ -190,5 +190,23 @@
   },
   "empty": {
     "message": "記録した手順がここに表示されます"
+  },
+  "panelTitle": {
+    "message": "記録を見ながら操作できます"
+  },
+  "panelHelp": {
+    "message": "ページを移動しながらリンクを確認・編集できます。"
+  },
+  "panelOpen": {
+    "message": "サイドパネルで開く"
+  },
+  "dismissPanel": {
+    "message": "この案内を閉じる"
+  },
+  "autoPanel": {
+    "message": "記録開始時にサイドパネルを自動で開く"
+  },
+  "panelError": {
+    "message": "サイドパネルを開けませんでした。「サイドパネル」ボタンから再度お試しください。"
   }
 }

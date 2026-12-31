@@ -388,3 +388,66 @@ li button:first-child:hover {
     flex-basis: 100%;
   }
 }
+.recorder header #panel,
+#panelOpen {
+  color: #1c489d;
+  background: #edf3ff;
+  border: 1px solid #bbcff4;
+  font-weight: 600;
+  padding-inline: 12px;
+}
+.recorder header #panel:hover,
+#panelOpen:hover {
+  background: #dbe8ff;
+  border-color: var(--accent);
+}
+#panelTip {
+  margin: 12px 0 16px;
+  padding: 14px 16px;
+  border: 1px solid #c4d6f7;
+  background: #eef4ff;
+  border-radius: 12px;
+  color: #193661;
+}
+#panelTip strong {
+  font-size: 17px;
+}
+#panelTip p {
+  margin: 5px 0 8px;
+  line-height: 1.55;
+  font-size: 15px;
+}
+#panelTip label {
+  display: flex;
+  gap: 9px;
+  align-items: center;
+  cursor: pointer;
+  font-size: 15px;
+  min-height: 32px;
+}
+#autoPanel {
+  width: 19px;
+  height: 19px;
+  flex: none;
+  accent-color: var(--accent);
+  margin: 0;
+}
+#dismissPanel {
+  float: right;
+  background: transparent;
+  border: none;
+  font-size: 24px;
+  line-height: 1;
+  margin: -9px -10px 0 4px;
+}
+#dismissPanel:hover {
+  background: #dce9ff;
+  color: var(--accent);
+}
+#panelOpen {
+  background: white;
+  width: 100%;
+}
+main:has(#panelTip:not([hidden])) #empty {
+  display: none;
+}

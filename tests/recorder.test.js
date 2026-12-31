@@ -164,9 +164,13 @@ function startBrowser() {
     close: (id = 1) => removed(id),
     child: (sourceTabId, tabId, url) => created({ sourceTabId, tabId, url }),
     activate: (tabId) => activated({ tabId }),
-    popup: (action) =>
+    popup: (action, extra = {}) =>
       new Promise((resolve) =>
-        listener({ action }, { url: "extension/src/popup.html" }, resolve),
+        listener(
+          { action, ...extra },
+          { url: "extension/src/popup.html" },
+          resolve,
+        ),
       ),
     record: async (text, id = 1, token) => {
       token ??= await new Promise((resolve) =>
@@ -467,4 +471,19 @@ test("Single-tab setting ignores children; an early tab event merges its matchin
     (await b.inspect()).links.map((l) => l.text),
     ["label"],
   );
+});
+test("Excluded records remain editable and tree output reconnects their children", async () => {
+  const b = startBrowser();
+  await b.popup("current");
+  await b.record("Hidden");
+  await b.record("Leaf");
+  const { links, revision } = await b.popup("view");
+  links[1].excluded = true;
+  const view = await b.popup("edit", { links, revision });
+  assert.equal(view.links.length, 3);
+  assert.doesNotMatch(view.preview, /Hidden/);
+  const tree = await b.popup("output", { structure: "tree", format: "plain" });
+  assert.match(tree.preview, /Home.*\n  - Leaf/);
+  await b.popup("copy");
+  assert.doesNotMatch(JSON.stringify(b.copies), /Hidden/);
 });

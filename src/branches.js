@@ -9,12 +9,28 @@ function ancestors(links, head) {
   return ids;
 }
 function outputRows(state, links) {
-  if (!state.path || state.structure === "tree") return links;
+  if (state.structure === "tree") {
+    const parents = new Map(
+      links.filter((l) => l.excluded).map((l) => [l.id, l.parent]),
+    );
+    return links
+      .filter((l) => !l.excluded)
+      .map((l) => {
+        let parent = l.parent;
+        const seen = new Set();
+        while (parents.has(parent) && !seen.has(parent)) {
+          seen.add(parent);
+          parent = parents.get(parent);
+        }
+        return { ...l, parent };
+      });
+  }
+  if (!state.path) return links.filter((l) => !l.excluded);
   const ids = ancestors(
     links,
     state.tabs?.[state.tabId]?.head ?? state.finalHead,
   );
-  return links.filter((row) => ids.has(row.id));
+  return links.filter((row) => !row.excluded && ids.has(row.id));
 }
 async function trimBranch(state, branch, key) {
   const links = await readLinks(state);

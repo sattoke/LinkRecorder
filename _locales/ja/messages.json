@@ -295,5 +295,20 @@
   },
   "menuInstruction": {
     "message": "「$1」メニューを開きます。"
+  },
+  "includeEntry": {
+    "message": "出力に含める"
+  },
+  "allRows": {
+    "message": "全選択"
+  },
+  "noRows": {
+    "message": "全解除"
+  },
+  "flipRows": {
+    "message": "反転"
+  },
+  "includedRows": {
+    "message": "出力対象"
   }
 }

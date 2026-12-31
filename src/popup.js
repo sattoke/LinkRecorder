@@ -55,10 +55,37 @@ function row(link, i) {
   title.append(url);
   button("up", "↑", () => move(i - 1, i), i === 0);
   button("down", "↓", () => move(i + 1, i), i === state.count - 1);
+  const check = document.createElement("input");
+  check.type = "checkbox";
+  check.title = t("includeEntry");
+  check.setAttribute("aria-label", check.title + " · " + link.text);
+  check.checked = !link.excluded;
+  check.onchange = () =>
+    edit(
+      state.links.map((item, n) =>
+        n === i ? { ...item, excluded: !check.checked } : item,
+      ),
+    );
+  li.append(check);
   button("remove", "×", () => edit(state.links.filter((_, n) => n !== i)));
   return li;
 }
+for (const id of ["allRows", "noRows", "flipRows"])
+  $(id).onclick = () =>
+    edit(
+      state.links.map((item) => ({
+        ...item,
+        excluded: id === "flipRows" ? !item.excluded : id === "noRows",
+      })),
+    );
 function render() {
+  $("bulk").hidden = !state.count;
+  $("included").textContent =
+    t("includedRows") +
+    " " +
+    state.links.filter((item) => !item.excluded).length +
+    "/" +
+    state.count;
   const active = state.tabId != null;
   $("status").textContent = [
     t(active ? (state.paused ? "paused" : "recording") : "stopped"),

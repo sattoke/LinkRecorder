@@ -488,3 +488,27 @@ main:has(#panelTip:not([hidden])) #empty {
   width: 100%;
   margin-block: 6px;
 }
+
+#items input[type="checkbox"] {
+  order: -1;
+  flex: none;
+  width: 17px;
+  height: 17px;
+  accent-color: var(--accent);
+}
+#items li:has(input:not(:checked)) button:first-child {
+  opacity: 0.55;
+  text-decoration: line-through;
+}
+#bulk {
+  flex-wrap: wrap;
+  font-size: 13px;
+}
+#bulk button {
+  padding: 3px 6px;
+  font-size: 13px;
+  min-height: 29px;
+}
+#included {
+  margin-right: auto;
+}

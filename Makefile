@@ -34,4 +34,4 @@ test:
 
 package: $(MANIFEST_DST) test
 	mkdir -p dist
-	zip -FS -r dist/LinkRecorder-$$(cat VERSION).zip manifest.json src _locales icons LICENSE PrivacyPolicy.md
+	zip -FS -r dist/LinkRecorder-$$(cat VERSION).zip manifest.json src _locales icons/chain/*.png LICENSE PrivacyPolicy.md

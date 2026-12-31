@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <title>LinkRecorder</title>
+  <defs>
+    <linearGradient id="blue" x1="0" y1="0" x2=".8" y2="1">
+      <stop stop-color="#2855ad"/>
+      <stop offset="1" stop-color="#162454"/>
+    </linearGradient>
+  </defs>
+  <rect x="2" y="2" width="124" height="124" rx="31" fill="url(#blue)"/>
+  <g transform="rotate(-45 64 64)" fill="none" stroke="white" stroke-width="12" stroke-linecap="round">
+    <path d="M55 43H31a21 21 0 0 0 0 42h24M73 43h24a21 21 0 0 1 0 42H73"/>
+    <path d="M42 64h44"/>
+  </g>
+  <circle cx="30" cy="30" r="14" fill="#ff624e"/>
+</svg>

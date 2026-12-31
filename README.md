@@ -116,8 +116,10 @@ make package
 - `make format` でソースとテストを整形します。
 - `make package` はテスト後に配布ZIPをdistに作成します。GitHub Actionsはpushとプルリクエストで各種チェックとブラウザテストを実行し、ZIPを成果物として保存します。
 
-# リソース
+# アイコン
 
-- アイコンは下記の [icon rainbow](https://icon-rainbow.com/) の素材を使用。
-  - [プレッツェルの無料アイコン素材 2 | 商用可の無料(フリー)のアイコン素材をダウンロードできるサイト『icon rainbow』](https://icon-rainbow.com/%e3%83%97%e3%83%ac%e3%83%83%e3%83%84%e3%82%a7%e3%83%ab%e3%81%ae%e7%84%a1%e6%96%99%e3%82%a2%e3%82%a4%e3%82%b3%e3%83%b3%e7%b4%a0%e6%9d%90-2/)
-    - colorは `rgb(182, 110, 15)`
+![LinkRecorder](icons/chain/icon-128.png)
+
+[SVG原版](icons/chain/link-recorder.svg)から、Chrome用に16・32・48・128pxのPNGを用意しています。
+
+旧アイコンは [icon rainbowのプレッツェル素材](https://icon-rainbow.com/%e3%83%97%e3%83%ac%e3%83%83%e3%83%84%e3%82%a7%e3%83%ab%e3%81%ae%e7%84%a1%e6%96%99%e3%82%a2%e3%82%a4%e3%82%b3%e3%83%b3%e7%b4%a0%e6%9d%90-2/) を使用していました。

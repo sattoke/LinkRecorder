@@ -6,6 +6,8 @@ const iconPaths = {
   start:
     "M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M16 12a4 4 0 1 1-8 0 4 4 0 1 1 8 0",
   pause: "M6 4h4v16H6zM14 4h4v16h-4z",
+  continueRecording: "M5 4l12 8-12 8zM20 4v16",
+  newRecording: "M5 12h14M12 5v14",
   resume: "M6 4l13 8-13 8z",
   stop: "M5 5h14v14H5z",
   copy: "M9 9h12v12H9zM5 15H3V3h12v2",

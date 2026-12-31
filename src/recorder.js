@@ -189,9 +189,13 @@ async function change(state, action, tab, options) {
       await replaceLinks(state, [...(await readLinks(state)), entry]);
       break;
     }
+    case "continueRecording":
     case "start":
     case "current": {
       if (active) return;
+      const continuing = action === "continueRecording";
+      if (continuing && (!state.count || state.revision !== options.revision))
+        throw Error("stale");
       const token = crypto.randomUUID();
       const { settings = {} } = await chrome.storage.local.get("settings");
       const pageInfo = await signal(tab.id, token, !!settings.buttons);
@@ -215,11 +219,16 @@ async function change(state, action, tab, options) {
             token,
             name: info?.text || String(tab.id),
             index: 0,
-            head: action === "current" ? info.id : null,
+            head: continuing
+              ? state.finalHead
+              : action === "current"
+                ? info.id
+                : null,
           },
         },
         count: state.count,
-        path: !!settings.path,
+        path: continuing ? !!state.path : !!settings.path,
+        ...(continuing ? { bytes: state.bytes, unsaved: state.unsaved } : {}),
         buttons: !!settings.buttons,
         middle: !!settings.middle,
         anchors: !!settings.anchors,
@@ -229,7 +238,13 @@ async function change(state, action, tab, options) {
         format: state.format,
         structure: state.structure,
       };
-      await replaceLinks(state, action === "current" ? [info] : []);
+      try {
+        if (continuing) await save(state);
+        else await replaceLinks(state, action === "current" ? [info] : []);
+      } catch (error) {
+        await signal(tab.id, null);
+        throw error;
+      }
       break;
     }
     case "pause":

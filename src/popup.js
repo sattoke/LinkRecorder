@@ -235,6 +235,13 @@ function render() {
   }
   $("items").replaceChildren(...state.links.map(row));
   $("start").hidden = $("includeRow").hidden = active;
+  const canContinue = !active && state.count > 0;
+  $("continueRecording").hidden = !canContinue;
+  $("start").classList.toggle("primary", !canContinue);
+  decorate($("start"), canContinue ? "newRecording" : "start");
+  $("includeRow").querySelector("span").textContent = t(
+    canContinue ? "includeNew" : "includeCurrent",
+  );
   $("empty").hidden = state.count > 0;
   $("status").dataset.mode = active
     ? state.paused
@@ -272,6 +279,7 @@ async function run(action, extra = {}, onSuccess) {
       [
         "start",
         "current",
+        "continueRecording",
         "clear",
         "archiveLoad",
         "appendPage",
@@ -370,6 +378,13 @@ include.onchange = async () => {
     await loadPreference();
     $("notice").textContent = t("unexpected");
   }
+};
+decorate($("continueRecording"), "continueRecording");
+$("continueRecording").title = t("continueHint");
+$("continueRecording").onclick = () => {
+  if (busy) return;
+  run("continueRecording", { revision: state.revision });
+  if (inPopup && $("autoPanel").checked) openPanel();
 };
 $("start").onclick = () => {
   if (busy) return;

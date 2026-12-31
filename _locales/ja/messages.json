@@ -430,5 +430,17 @@
   },
   "copyBlocked": {
     "message": "コピーを保留しました。URLを確認し、「コピー」を押してください。"
+  },
+  "continueRecording": {
+    "message": "続きから記録"
+  },
+  "newRecording": {
+    "message": "新規記録"
+  },
+  "continueHint": {
+    "message": "現在のページを重ねて追加せず、このタブでの次の操作から記録します。"
+  },
+  "includeNew": {
+    "message": "新規記録に現在のページを含める"
   }
 }

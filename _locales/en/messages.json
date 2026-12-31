@@ -430,5 +430,17 @@
   },
   "copyBlocked": {
     "message": "Copy paused. Review the URLs and use Copy to confirm."
+  },
+  "continueRecording": {
+    "message": "Continue recording"
+  },
+  "newRecording": {
+    "message": "Start new"
+  },
+  "continueHint": {
+    "message": "Append clicks from this tab without adding the current page again."
+  },
+  "includeNew": {
+    "message": "Include current page for new recordings"
   }
 }

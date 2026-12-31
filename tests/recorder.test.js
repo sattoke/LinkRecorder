@@ -620,3 +620,28 @@ test("Quick copies use temporary settings and credential checks protect automati
   await b.popup("copy", { confirmed: true, revision: stopped.revision });
   assert.equal(b.copies.length, 2);
 });
+
+test("Continue keeps saved paths and adds only subsequent clicks", async () => {
+  const b = startBrowser();
+  b.local.settings = { path: true };
+  const first = await b.popup("current");
+  const archiveId = (
+    await b.popup("archiveSave", { name: "Guide", revision: first.revision })
+  ).archives[0].id;
+  await b.popup("stop");
+  const empty = await b.popup("clear");
+  const loaded = await b.popup("archiveLoad", {
+    archiveId,
+    revision: empty.revision,
+  });
+  b.focus(4);
+  const resumed = await b.popup("continueRecording", {
+    revision: loaded.revision,
+  });
+  assert.equal(resumed.tabId, 4);
+  assert.equal(resumed.count, 1);
+  await b.record("Next", 4);
+  const stopped = await b.popup("stop");
+  assert.equal(stopped.links[1].parent, first.links[0].id);
+  assert.match(stopped.preview, /Home.*Next/);
+});

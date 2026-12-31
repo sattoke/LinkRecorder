@@ -13,7 +13,14 @@
     </header>
     <form id="settings" inert>
       <fieldset>
-        <legend data-msg="panel"></legend>
+        <legend data-msg="appearance"></legend>
+        <label
+          ><span data-msg="theme"></span
+          ><select name="theme" id="theme">
+            <option value="system" data-msg="systemTheme"></option>
+            <option value="light" data-msg="lightTheme"></option>
+            <option value="dark" data-msg="darkTheme"></option></select
+        ></label>
         <label
           ><input type="checkbox" id="autoPanel" /><span
             data-msg="autoPanel"
@@ -21,7 +28,7 @@
         ></label>
       </fieldset>
       <fieldset>
-        <legend data-msg="navigation"></legend>
+        <legend data-msg="recordPrefs"></legend>
         <label
           ><input name="singleTab" type="checkbox" /><span
             data-msg="singleTab"
@@ -48,25 +55,32 @@
         ></label>
       </fieldset>
       <fieldset>
-        <legend data-msg="displayMode"></legend>
-        <select name="displayMode" data-label="displayMode">
-          <option value="link" data-msg="displayLink"></option>
-          <option value="title" data-msg="displayTitle"></option>
-          <option value="url" data-msg="displayUrl"></option>
-          <option value="both" data-msg="displayBoth"></option>
-          <option value="text" data-msg="displayText"></option>
-        </select>
+        <legend data-msg="outputPrefs"></legend>
+        <label
+          ><span data-msg="displayMode"></span>
+          <select name="displayMode" data-label="displayMode">
+            <option value="link" data-msg="displayLink"></option>
+            <option value="title" data-msg="displayTitle"></option>
+            <option value="url" data-msg="displayUrl"></option>
+            <option value="both" data-msg="displayBoth"></option>
+            <option value="text" data-msg="displayText"></option></select
+        ></label>
         <p data-msg="displayHint"></p>
+        <label
+          ><span data-msg="separator"></span
+          ><input name="separator" maxlength="64"
+        /></label>
+        <label
+          ><span data-msg="template"></span
+          ><textarea
+            name="template"
+            rows="3"
+            maxlength="512"
+            required
+          ></textarea
+          ><code>{index} {text} {url} {title} {domain}</code></label
+        >
       </fieldset>
-      <label
-        ><span data-msg="separator"></span
-        ><input name="separator" maxlength="64"
-      /></label>
-      <label
-        ><span data-msg="template"></span
-        ><textarea name="template" rows="3" maxlength="512" required></textarea
-        ><code>{index} {text} {url} {title} {domain}</code></label
-      >
       <fieldset>
         <legend data-msg="clean"></legend>
         <label
@@ -93,6 +107,20 @@
       <legend data-msg="keys"></legend>
       <div id="keys"></div>
       <button id="assign" data-msg="assign"></button>
+    </fieldset>
+    <fieldset>
+      <legend data-msg="about"></legend>
+      <p id="version"></p>
+      <details>
+        <summary data-msg="howTo"></summary>
+        <p data-msg="helpText"></p>
+      </details>
+      <a
+        href="../PrivacyPolicy.md"
+        target="_blank"
+        rel="noopener"
+        data-msg="privacy"
+      ></a>
     </fieldset>
     <script src="ui.js"></script>
     <script src="options.js"></script>

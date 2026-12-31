@@ -569,3 +569,99 @@ main:has(#panelTip:not([hidden])) #empty {
   white-space: normal;
   overflow-wrap: anywhere;
 }
+
+.options fieldset {
+  background: white;
+  min-width: 0;
+}
+.options legend {
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--accent);
+}
+.options label:has(input[type="checkbox"]) {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  column-gap: 8px;
+}
+.options small {
+  grid-column: 2;
+  white-space: normal;
+  margin: 3px 0;
+  line-height: 1.6;
+}
+.options input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--accent);
+}
+.options select {
+  display: block;
+  width: 100%;
+  margin-top: 4px;
+}
+.options a,
+summary {
+  color: var(--accent);
+  cursor: pointer;
+}
+.options details {
+  margin-bottom: 12px;
+}
+.options code {
+  overflow-wrap: anywhere;
+}
+.options form > section {
+  position: sticky;
+  bottom: 0;
+  background: #f7f9fc;
+  padding-block: 10px;
+  border-top: 1px solid var(--line);
+}
+.options .primary {
+  min-width: 125px;
+}
+:root.dark {
+  --line: #40516a;
+  --accent: #99c2ff;
+  color: #e6ecf6;
+}
+.dark body,
+.dark .options form > section {
+  background: #131b28;
+}
+.dark
+  :is(button, input, textarea, select, dialog, fieldset, #empty, #richPreview) {
+  background: #1e2a3d;
+}
+.dark :is(#status, small, #source, #empty, kbd) {
+  color: #b6c7de;
+}
+.dark .primary {
+  background: #305daf;
+  color: white;
+}
+.dark
+  :is(
+    #clear:enabled,
+    #notice,
+    #items button:last-child,
+    #status[data-mode="recording"]
+  ) {
+  color: #ff9a91;
+}
+.dark #richPreview a {
+  color: #9fc8ff;
+}
+.dark :is(#panelTip, #panelOpen),
+.dark .recorder header #panel,
+.dark button:enabled:hover {
+  background: #243b5b;
+  color: #c8dfff;
+  border-color: #446595;
+}
+.dark .recorder button.primary:enabled:hover {
+  background: #3c6ac0;
+  color: white;
+}

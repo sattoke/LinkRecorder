@@ -463,5 +463,38 @@
   },
   "closeItem": {
     "message": "Close"
+  },
+  "appearance": {
+    "message": "Appearance"
+  },
+  "theme": {
+    "message": "Theme"
+  },
+  "systemTheme": {
+    "message": "Follow system"
+  },
+  "lightTheme": {
+    "message": "Light"
+  },
+  "darkTheme": {
+    "message": "Dark"
+  },
+  "recordPrefs": {
+    "message": "Recording"
+  },
+  "outputPrefs": {
+    "message": "Output"
+  },
+  "about": {
+    "message": "About LinkRecorder"
+  },
+  "howTo": {
+    "message": "How to use"
+  },
+  "privacy": {
+    "message": "Privacy policy"
+  },
+  "helpText": {
+    "message": "Start on a web page, follow links, then stop and copy. Open the side panel to edit steps while recording. Save a named copy to keep it after closing your browser."
   }
 }

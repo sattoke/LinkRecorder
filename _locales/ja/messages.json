@@ -463,5 +463,38 @@
   },
   "closeItem": {
     "message": "閉じる"
+  },
+  "appearance": {
+    "message": "外観"
+  },
+  "theme": {
+    "message": "テーマ"
+  },
+  "systemTheme": {
+    "message": "システム設定に従う"
+  },
+  "lightTheme": {
+    "message": "ライト"
+  },
+  "darkTheme": {
+    "message": "ダーク"
+  },
+  "recordPrefs": {
+    "message": "記録"
+  },
+  "outputPrefs": {
+    "message": "出力"
+  },
+  "about": {
+    "message": "LinkRecorder について"
+  },
+  "howTo": {
+    "message": "使い方"
+  },
+  "privacy": {
+    "message": "プライバシーポリシー"
+  },
+  "helpText": {
+    "message": "Webページで記録を開始し、リンクをたどって「停止してコピー」を押します。サイドパネルでは記録しながら手順を編集できます。ブラウザを閉じた後も残したい場合は「保存した記録」で名前を付けて保存してください。"
   }
 }

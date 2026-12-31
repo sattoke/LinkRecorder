@@ -7,6 +7,7 @@ async function load() {
   ]);
   $("autoPanel").checked = autoPanel;
   const values = {
+    theme: "system",
     displayMode: "link",
     separator: " > ",
     template: "{text} ({url})",
@@ -65,3 +66,7 @@ chrome.storage.onChanged.addListener((changes, area) => {
   if (area === "local" && changes.autoPanel)
     $("autoPanel").checked = !!changes.autoPanel.newValue;
 });
+
+$("theme").onchange = () => applyTheme($("theme").value);
+$("version").textContent =
+  "LinkRecorder " + chrome.runtime.getManifest().version;

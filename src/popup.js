@@ -68,6 +68,12 @@ function row(link, i) {
       ),
     );
   li.append(check);
+  button("moreItem", "", () => {
+    actionIndex = i;
+    $("itemName").textContent = link.text;
+    $("openLink").hidden = !link.url;
+    $("itemActions").showModal();
+  }).className = "moreItem";
   button("remove", "×", () => edit(state.links.filter((_, n) => n !== i)));
   return li;
 }
@@ -255,9 +261,17 @@ function render() {
   $("undo").disabled = !past.length && !state.count;
   $("redo").disabled = !future.length;
 }
+// A passive refresh must not consume a user click while the worker is responding.
+let refreshDone;
 async function run(action, extra = {}, onSuccess) {
+  if (refreshDone && action !== "view") await refreshDone;
   if (busy) return;
   busy = true;
+  let finishRefresh;
+  if (action === "view")
+    refreshDone = new Promise((resolve) => {
+      finishRefresh = resolve;
+    });
   $("structure").disabled = $("format").disabled = true;
   try {
     const next = await chrome.runtime.sendMessage({
@@ -301,23 +315,67 @@ async function run(action, extra = {}, onSuccess) {
     $("notice").textContent = t("unexpected");
   } finally {
     busy = false;
+    if (finishRefresh) {
+      refreshDone = null;
+      finishRefresh();
+    }
     $("structure").disabled = $("format").disabled = false;
   }
 }
-function edit(links, direction = "edit") {
-  run("edit", { links, revision: state.revision }, () => {
+function cursors() {
+  return {
+    final: state.finalHead,
+    ...Object.fromEntries(state.tabs.map((t) => [t.id, t.head])),
+  };
+}
+function edit(links, direction = "edit", heads) {
+  const snapshot = { links: state.links, heads: cursors() };
+  run("edit", { links, heads, revision: state.revision }, () => {
     if (direction === "undo") {
       past.pop();
-      future.push(state.links);
+      future.push(snapshot);
     } else {
-      past.push(state.links);
+      past.push(snapshot);
       if (past.length > 30) past.shift();
       if (direction === "redo") future.pop();
       else future.length = 0;
     }
   });
 }
-function openEditor(i) {
+let actionIndex, position;
+function insertItem(item, i, after) {
+  const links = state.links.map((l) => ({ ...l }));
+  const anchor = links[i];
+  const heads = cursors();
+  const id = crypto.randomUUID();
+  const parent = after ? anchor.id : anchor.parent;
+  if (after) {
+    for (const l of links) if (l.parent === anchor.id) l.parent = id;
+    for (const key of Object.keys(heads))
+      if (heads[key] === anchor.id) heads[key] = id;
+  } else anchor.parent = id;
+  links.splice(i + Number(after), 0, { ...item, id, parent, from: undefined });
+  edit(links, "edit", heads);
+}
+$("closeItem").onclick = () => $("itemActions").close();
+$("openLink").onclick = () => {
+  $("itemActions").close();
+  chrome.tabs.create({ url: state.links[actionIndex].url }).catch(() => {
+    $("notice").textContent = t("unexpected");
+  });
+};
+$("duplicateItem").onclick = () => {
+  $("itemActions").close();
+  insertItem(state.links[actionIndex], actionIndex, true);
+};
+for (const id of ["beforeItem", "afterItem"])
+  $(id).onclick = () => {
+    $("itemActions").close();
+    openEditor(state.count, { i: actionIndex, after: id === "afterItem" });
+  };
+function openEditor(i, insert) {
+  position = insert;
+  $("annotation").value = state.links[i]?.annotation || "";
   editing = i;
   $("kind").value = state.links[i]?.kind || "link";
   $("kind").onchange();
@@ -329,6 +387,11 @@ $("kind").onchange = () => {
   const kind = $("kind").value;
   $("url").closest("label").hidden = $("url").disabled = kind !== "link";
   $("label").closest("label").hidden = $("label").disabled = kind === "divider";
+  $("annotation").closest("label").hidden = $("annotation").disabled = [
+    "heading",
+    "divider",
+    "note",
+  ].includes(kind);
   $("label").required = kind !== "link" && kind !== "divider";
 };
 $("edit").onsubmit = (e) => {
@@ -337,6 +400,7 @@ $("edit").onsubmit = (e) => {
   links[editing] = {
     ...links[editing],
     kind: $("kind").value,
+    annotation: $("annotation").disabled ? "" : $("annotation").value,
     text: $("label").value,
     url: $("url").disabled ? "" : $("url").value,
     destinationTitle:
@@ -345,12 +409,19 @@ $("edit").onsubmit = (e) => {
         : undefined,
   };
   $("editor").close();
-  edit(links);
+  if (position) insertItem(links[editing], position.i, position.after);
+  else edit(links);
 };
 $("cancel").onclick = () => $("editor").close();
 $("add").onclick = () => openEditor(state.count);
-$("undo").onclick = () => edit(past.at(-1) || state.links.slice(0, -1), "undo");
-$("redo").onclick = () => edit(future.at(-1), "redo");
+$("undo").onclick = () =>
+  edit(
+    past.at(-1)?.links || state.links.slice(0, -1),
+    "undo",
+    past.at(-1)?.heads,
+  );
+$("redo").onclick = () =>
+  edit(future.at(-1).links, "redo", future.at(-1).heads);
 for (const id of ["settings", "jump"]) decorate($(id), id, true);
 for (const id of ["start", "stop", "copy", "add", "undo", "redo", "clear"])
   decorate($(id), id);
@@ -382,12 +453,12 @@ include.onchange = async () => {
 decorate($("continueRecording"), "continueRecording");
 $("continueRecording").title = t("continueHint");
 $("continueRecording").onclick = () => {
-  if (busy) return;
+  if (busy && !refreshDone) return;
   run("continueRecording", { revision: state.revision });
   if (inPopup && $("autoPanel").checked) openPanel();
 };
 $("start").onclick = () => {
-  if (busy) return;
+  if (busy && !refreshDone) return;
   run(include.checked ? "current" : "start");
   if (inPopup && $("autoPanel").checked) openPanel();
 };
@@ -467,7 +538,7 @@ let refreshTimer;
 function scheduleRefresh() {
   clearTimeout(refreshTimer);
   refreshTimer = setTimeout(() => {
-    if ($("editor").open) return;
+    if ($("editor").open || $("itemActions").open) return;
     if (busy) {
       scheduleRefresh();
       return;
@@ -492,6 +563,7 @@ chrome.storage.onChanged.addListener((changes, area) => {
     scheduleRefresh();
 });
 $("editor").addEventListener("close", scheduleRefresh);
+$("itemActions").addEventListener("close", scheduleRefresh);
 
 $("targets").onchange = $("jump").onclick;
 

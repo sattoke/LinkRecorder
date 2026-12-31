@@ -442,5 +442,26 @@
   },
   "includeNew": {
     "message": "新規記録に現在のページを含める"
+  },
+  "moreItem": {
+    "message": "項目の操作"
+  },
+  "openLink": {
+    "message": "新しいタブで開く"
+  },
+  "duplicateItem": {
+    "message": "複製"
+  },
+  "beforeItem": {
+    "message": "上に挿入"
+  },
+  "afterItem": {
+    "message": "下に挿入"
+  },
+  "annotation": {
+    "message": "操作手順用の注釈"
+  },
+  "closeItem": {
+    "message": "閉じる"
   }
 }

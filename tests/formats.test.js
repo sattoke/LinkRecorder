@@ -106,3 +106,9 @@ test("Instructions number actions and escape manual headings", () => {
     '<h3>&lt;Start&gt;</h3><div>1. Open <a href="https://example.org/b">B</a>.</div><div>2. Open the Menu menu.</div><div>3. Enter a term</div>',
   );
 });
+test("Annotations are escaped and only included in instructions", () => {
+  const links = [{ ...rows[2], annotation: "<private>" }];
+  assert.match(formatLinks(links, "html", {}, "steps"), /※ &lt;private&gt;/);
+  assert.doesNotMatch(formatLinks(links, "plain", {}, "trail"), /private/);
+  assert.doesNotMatch(formatLinks(links, "json", {}, "table"), /private/);
+});

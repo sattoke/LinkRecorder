@@ -543,3 +543,29 @@ main:has(#panelTip:not([hidden])) #empty {
   white-space: normal;
   margin-top: 6px;
 }
+
+#itemActions {
+  max-width: 310px;
+}
+#itemActions strong {
+  display: block;
+  overflow-wrap: anywhere;
+  max-height: 5em;
+  overflow: auto;
+}
+#itemActions button {
+  width: 100%;
+  margin-top: 6px;
+}
+#items .moreItem svg {
+  stroke-linecap: round;
+  stroke-width: 4;
+}
+#quickCopy {
+  width: 100%;
+  margin-bottom: 6px;
+}
+#richPreview small {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}

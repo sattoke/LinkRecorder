@@ -61,6 +61,14 @@
         ><button id="flipRows" data-msg="flipRows"></button>
       </section>
       <ol id="items"></ol>
+      <dialog id="itemActions" aria-labelledby="itemName">
+        <strong id="itemName"></strong>
+        <button id="openLink" data-msg="openLink"></button
+        ><button id="beforeItem" data-msg="beforeItem"></button
+        ><button id="afterItem" data-msg="afterItem"></button
+        ><button id="duplicateItem" data-msg="duplicateItem"></button
+        ><button id="closeItem" data-msg="closeItem"></button>
+      </dialog>
       <dialog id="editor">
         <form id="edit">
           <label
@@ -72,6 +80,10 @@
           /></label>
           <label
             >URL<input id="url" type="url" pattern="https?://.+" required
+          /></label>
+          <label
+            ><span data-msg="annotation"></span
+            ><input id="annotation" maxlength="2048"
           /></label>
           <section>
             <button type="button" id="cancel" data-msg="cancel"></button

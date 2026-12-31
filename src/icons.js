@@ -17,6 +17,7 @@ const iconPaths = {
   clear: "M3 6h18M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7m4-7v7",
   up: "M5 15l7-7 7 7",
   down: "M5 9l7 7 7-7",
+  moreItem: "M12 5h.1M12 12h.1M12 19h.1",
   remove: "M6 6l12 12M6 18 18 6",
   save: "M4 12l5 5L20 6",
 };

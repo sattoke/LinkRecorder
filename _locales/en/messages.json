@@ -442,5 +442,26 @@
   },
   "includeNew": {
     "message": "Include current page for new recordings"
+  },
+  "moreItem": {
+    "message": "Item actions"
+  },
+  "openLink": {
+    "message": "Open in new tab"
+  },
+  "duplicateItem": {
+    "message": "Duplicate"
+  },
+  "beforeItem": {
+    "message": "Insert above"
+  },
+  "afterItem": {
+    "message": "Insert below"
+  },
+  "annotation": {
+    "message": "Note for instructions"
+  },
+  "closeItem": {
+    "message": "Close"
   }
 }

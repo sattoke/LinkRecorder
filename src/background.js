@@ -77,6 +77,7 @@ async function control(state, msg) {
         if (!item) throw Error("invalid");
         return {
           ...item,
+          annotation: l.annotation?.trim().slice(0, 2048) || undefined,
           excluded: l.excluded,
           initial: l.initial,
           title: l.title,
@@ -98,7 +99,11 @@ async function control(state, msg) {
         target.head = nearest(target.head);
       state.finalHead = nearest(state.finalHead);
       const added = links.at(-1);
-      if (added && !old.has(added.id) && !added.parent) {
+      if (msg.heads) {
+        for (const [id, target] of Object.entries(state.tabs || {}))
+          target.head = nearest(msg.heads[id]);
+        state.finalHead = nearest(msg.heads.final);
+      } else if (added && !old.has(added.id) && !added.parent) {
         const target = state.tabs?.[state.tabId];
         added.parent = target?.head ?? state.finalHead;
         if (target) target.head = added.id;
@@ -137,6 +142,7 @@ async function control(state, msg) {
     token: undefined,
     tabs: Object.entries(state.tabs || {}).map(([id, t]) => ({
       id: Number(id),
+      head: t.head,
       name: t.name,
     })),
     source: state.tabs?.[state.tabId]?.name,

@@ -226,7 +226,12 @@ function formatLinks(
                 openStep: "Open " + value + ".",
                 clickStep: "Click " + value + ".",
               }[key];
-        const line = ++number + ". " + instruction;
+        const note = row.annotation
+          ? html
+            ? "<br><small>※ " + escape(row.annotation) + "</small>"
+            : (markdown ? "  " : "") + "\n   ※ " + escape(row.annotation)
+          : "";
+        const line = ++number + ". " + instruction + note;
         return bounded(html ? "<div>" + line + "</div>" : line);
       })
       .join(html ? "" : markdown ? "\n\n" : "\n");

@@ -537,3 +537,65 @@ test("Join a tab, detect controlled menus and keyboard button clicks, then detac
   await ui.waitForSelector("#items li:nth-child(4)");
   assert.equal(await ui.locator("#items li").count(), 4);
 });
+test("Insert and duplicate items, undo, quick copy, reopen a link and continue", async (t) => {
+  const dir = path.resolve(__dirname, "..");
+  const ctx = await chromium.launchPersistentContext("", {
+    channel: "chromium",
+    headless: true,
+    args: ["--disable-extensions-except=" + dir, "--load-extension=" + dir],
+  });
+  t.after(() => ctx.close());
+  ctx.setDefaultTimeout(8000);
+  const worker =
+    ctx.serviceWorkers()[0] || (await ctx.waitForEvent("serviceworker"));
+  await ctx.route("https://example.org/**", (r) =>
+    r.fulfill({
+      contentType: "text/html",
+      body: '<title>Start</title><a href="/next">Next</a>',
+    }),
+  );
+  const ui = await ctx.newPage();
+  await ui.goto(worker.url().replace("background.js", "popup.html"));
+  await ui.waitForSelector("#start:enabled");
+  await ui.click("#add");
+  await ui.fill("#label", "Start");
+  await ui.fill("#annotation", "Use <here>");
+  await ui.fill("#url", "https://example.org/");
+  await ui.click("#edit .primary");
+  await ui.click("#items .moreItem");
+  await ui.click("#beforeItem");
+  await ui.selectOption("#kind", "heading");
+  await ui.fill("#label", "Guide");
+  await ui.click("#edit .primary");
+  await ui.click("#items li:nth-child(2) .moreItem");
+  await ui.click("#duplicateItem");
+  await ui.waitForSelector("#items li:nth-child(3)");
+  await ui.click("#undo");
+  await ui.waitForSelector("#items li:nth-child(3)", { state: "detached" });
+  await ui.selectOption("#structure", "steps");
+  await ui.waitForFunction(() =>
+    document.querySelector("#preview").value.includes("Use"),
+  );
+  await ui.selectOption("#format", "rich");
+  await ui.waitForSelector("#richPreview small");
+  assert.equal(await ui.innerText("#richPreview small"), "※ Use <here>");
+  await ui.selectOption("#quickCopy", "quickUrls");
+  await ui.getByText(/Copied|コピーしました/).waitFor();
+  assert.equal(await ui.inputValue("#structure"), "steps");
+  assert.equal(await ui.inputValue("#format"), "rich");
+  await ui.click("#items li:nth-child(2) .moreItem");
+  const [page] = await Promise.all([
+    ctx.waitForEvent("page"),
+    ui.click("#openLink"),
+  ]);
+  await page.waitForLoadState();
+  assert.equal(page.url(), "https://example.org/");
+  // A tab opened by the extension may start its first request before Playwright attaches.
+  await page.goto("https://example.org/fixture");
+  await page.waitForSelector("a");
+  await ui.evaluate(() => document.querySelector("#continueRecording").click());
+  await ui.waitForSelector("#stop:visible");
+  await page.click("a");
+  await ui.waitForSelector("#items li:nth-child(3)");
+  assert.equal(await ui.locator("#items li").count(), 3);
+});

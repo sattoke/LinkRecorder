@@ -512,3 +512,34 @@ main:has(#panelTip:not([hidden])) #empty {
 #included {
   margin-right: auto;
 }
+
+#presets {
+  margin: 10px 0;
+}
+#presets summary {
+  cursor: pointer;
+  color: var(--accent);
+  font-weight: 600;
+}
+#preset {
+  min-width: 0;
+  flex: 1;
+}
+#newPreset {
+  display: flex;
+  align-items: end;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+#newPreset label {
+  margin: 0;
+  flex: 1;
+  min-width: 100px;
+}
+#presetName {
+  width: 100%;
+}
+#presets small {
+  white-space: normal;
+  margin-top: 6px;
+}

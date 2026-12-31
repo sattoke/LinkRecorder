@@ -90,7 +90,7 @@
     "message": "下へ"
   },
   "label": {
-    "message": "リンク名"
+    "message": "表示テキスト"
   },
   "preview": {
     "message": "プレビュー"
@@ -310,5 +310,38 @@
   },
   "includedRows": {
     "message": "出力対象"
+  },
+  "presets": {
+    "message": "出力プリセット"
+  },
+  "presetName": {
+    "message": "新しいプリセット名"
+  },
+  "applyPreset": {
+    "message": "適用"
+  },
+  "deletePreset": {
+    "message": "削除"
+  },
+  "savePreset": {
+    "message": "現在の設定を保存"
+  },
+  "presetHelp": {
+    "message": "出力内容・形式、リンクの表示方法、区切り文字、テンプレートを保存します。"
+  },
+  "presetManual": {
+    "message": "マニュアル用"
+  },
+  "presetShare": {
+    "message": "リッチテキスト共有用"
+  },
+  "presetSheet": {
+    "message": "表計算用"
+  },
+  "presetUrls": {
+    "message": "URL収集用"
+  },
+  "duplicatePreset": {
+    "message": "この名前は使用済みです。"
   }
 }

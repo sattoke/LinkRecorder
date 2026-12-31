@@ -78,7 +78,35 @@ for (const id of ["allRows", "noRows", "flipRows"])
         excluded: id === "flipRows" ? !item.excluded : id === "noRows",
       })),
     );
+const defaults = ["presetShare", "presetManual", "presetSheet", "presetUrls"];
+$("preset").onchange = () => {
+  $("deletePreset").disabled = defaults.includes($("preset").value);
+};
+for (const id of ["applyPreset", "deletePreset"])
+  $(id).onclick = () => run(id, { presetId: $("preset").value });
+$("newPreset").onsubmit = (e) => {
+  e.preventDefault();
+  const input = $("presetName");
+  const name = input.value.trim();
+  if (state.presets.some((p) => p.name === name)) {
+    input.setCustomValidity(t("duplicatePreset"));
+    input.reportValidity();
+    return;
+  }
+  run("savePreset", { name }, () => {
+    input.value = "";
+  });
+};
+$("presetName").oninput = () => $("presetName").setCustomValidity("");
 function render() {
+  const selected = $("preset").value;
+  $("preset").replaceChildren(
+    ...defaults.map((id) => new Option(t(id), id)),
+    ...state.presets.map((p) => new Option(p.name, p.id)),
+  );
+  if ([...$("preset").options].some((o) => o.value === selected))
+    $("preset").value = selected;
+  $("preset").onchange();
   $("bulk").hidden = !state.count;
   $("included").textContent =
     t("includedRows") +
@@ -179,6 +207,10 @@ async function run(action, extra = {}, onSuccess) {
     onSuccess?.();
     state = next;
     render();
+    if (action === "savePreset") {
+      $("preset").value = next.presets.at(-1).id;
+      $("preset").onchange();
+    }
   } catch {
     $("notice").textContent = t("unexpected");
   } finally {
@@ -357,7 +389,7 @@ chrome.storage.onChanged.addListener((changes, area) => {
     include.checked = changes.includeCurrent.newValue ?? true;
   if (
     (area === "session" && ("state" in changes || "notice" in changes)) ||
-    (area === "local" && "settings" in changes)
+    (area === "local" && ("settings" in changes || "presets" in changes))
   )
     scheduleRefresh();
 });

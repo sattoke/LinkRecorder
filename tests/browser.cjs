@@ -386,3 +386,60 @@ test("An ordinary target=_blank child records after its opener closes", async (t
     { timeout: 5000 },
   );
 });
+test("Manual instructions, inclusion and saved presets", async (t) => {
+  const dir = path.resolve(__dirname, "..");
+  const ctx = await chromium.launchPersistentContext("", {
+    channel: "chromium",
+    headless: true,
+    args: ["--disable-extensions-except=" + dir, "--load-extension=" + dir],
+    viewport: { width: 360, height: 800 },
+  });
+  t.after(() => ctx.close());
+  const worker =
+    ctx.serviceWorkers()[0] || (await ctx.waitForEvent("serviceworker"));
+  const ui = await ctx.newPage();
+  ui.setDefaultTimeout(6000);
+  await ui.goto(worker.url().replace("background.js", "popup.html"));
+  await ui.waitForSelector("#start:enabled");
+  for (const [kind, text] of [
+    ["heading", "Guide"],
+    ["action", "Search"],
+    ["menu", "Help"],
+  ]) {
+    await ui.click("#add");
+    await ui.selectOption("#kind", kind);
+    await ui.fill("#label", text);
+    await ui.click("#edit .primary");
+    await ui.waitForFunction(
+      (text) => document.querySelector("#items").textContent.includes(text),
+      text,
+    );
+  }
+  await ui.click("summary");
+  await ui.selectOption("#preset", "presetManual");
+  await ui.click("#applyPreset");
+  await ui.waitForSelector("#richPreview h3");
+  assert.match(await ui.innerText("#richPreview"), /2\. .*Help.*[.。]/);
+  await ui.uncheck("#items li:nth-child(2) input");
+  await ui.waitForFunction(
+    () => !document.querySelector("#richPreview").innerText.includes("Search"),
+  );
+  await ui.fill("#presetName", "My manual");
+  await ui.click("#savePreset");
+  await ui.waitForFunction(
+    () => document.querySelector("#preset").options.length === 5,
+  );
+  await ui.reload();
+  await ui.click("summary");
+  await ui.click("#applyPreset");
+  await ui.waitForFunction(
+    () => document.querySelector("#structure").value === "trail",
+  );
+  await ui.selectOption("#preset", { label: "My manual" });
+  await ui.click("#applyPreset");
+  await ui.waitForSelector("#richPreview h3");
+  await ui.click("#deletePreset");
+  await ui.waitForFunction(
+    () => document.querySelector("#preset").options.length === 4,
+  );
+});

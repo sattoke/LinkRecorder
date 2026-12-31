@@ -102,7 +102,10 @@ async function control(state, msg) {
   state = await loadState();
   const links = await readLinks(state);
   let preview = "";
-  const { settings = {} } = await chrome.storage.local.get("settings");
+  const { settings = {}, presets = [] } = await chrome.storage.local.get([
+    "settings",
+    "presets",
+  ]);
   try {
     preview = formatLinks(
       outputRows(state, links),
@@ -124,6 +127,7 @@ async function control(state, msg) {
     notice: saved.notice || state.error,
     links,
     sensitive: sensitive(links, settings),
+    presets: presets.map(({ id, name }) => ({ id, name })),
     preview,
   };
 }

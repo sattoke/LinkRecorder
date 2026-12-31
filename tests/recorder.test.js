@@ -483,7 +483,40 @@ test("Excluded records remain editable and tree output reconnects their children
   assert.equal(view.links.length, 3);
   assert.doesNotMatch(view.preview, /Hidden/);
   const tree = await b.popup("output", { structure: "tree", format: "plain" });
-  assert.match(tree.preview, /Home.*\n  - Leaf/);
+  assert.match(tree.preview, /Home.*\n {2}- Leaf/);
   await b.popup("copy");
   assert.doesNotMatch(JSON.stringify(b.copies), /Hidden/);
+});
+test("Applying a preset leaves cleanup and tracking preferences intact", async () => {
+  const b = startBrowser();
+  b.local.settings = {
+    displayMode: "title",
+    separator: " / ",
+    template: "{text}",
+  };
+  await b.popup("output", { structure: "steps", format: "rich" });
+  const saved = await b.popup("savePreset", { name: "Guide" });
+  b.local.settings = { utm: true, singleTab: true };
+  await b.popup("applyPreset", { presetId: "presetUrls" });
+  const view = await b.popup("applyPreset", { presetId: saved.presets[0].id });
+  assert.equal(view.structure, "steps");
+  assert.equal(view.format, "rich");
+  assert.equal(b.local.settings.utm, true);
+  assert.equal(b.local.settings.singleTab, true);
+  assert.equal(b.local.settings.separator, " / ");
+  assert.equal(b.local.settings.displayMode, "title");
+});
+test("Manual text does not require URLs during sensitive data checks", async () => {
+  const b = startBrowser();
+  const { revision } = await b.popup("view");
+  const view = await b.popup("edit", {
+    revision,
+    links: [
+      { kind: "heading", text: "Guide" },
+      { kind: "note", text: "Note" },
+      { kind: "divider" },
+    ],
+  });
+  assert.equal(view.sensitive, false);
+  assert.equal(view.links.length, 3);
 });

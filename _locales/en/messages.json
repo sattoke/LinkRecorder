@@ -90,7 +90,7 @@
     "message": "Move down"
   },
   "label": {
-    "message": "Link text"
+    "message": "Text"
   },
   "preview": {
     "message": "Preview"
@@ -310,5 +310,38 @@
   },
   "includedRows": {
     "message": "Included"
+  },
+  "presets": {
+    "message": "Output presets"
+  },
+  "presetName": {
+    "message": "New preset name"
+  },
+  "applyPreset": {
+    "message": "Apply"
+  },
+  "deletePreset": {
+    "message": "Delete"
+  },
+  "savePreset": {
+    "message": "Save current settings"
+  },
+  "presetHelp": {
+    "message": "Includes layout, format, link style, separator and template."
+  },
+  "presetManual": {
+    "message": "Instructions"
+  },
+  "presetShare": {
+    "message": "Share rich text"
+  },
+  "presetSheet": {
+    "message": "Spreadsheet"
+  },
+  "presetUrls": {
+    "message": "Collect URLs"
+  },
+  "duplicatePreset": {
+    "message": "This name is already used."
   }
 }

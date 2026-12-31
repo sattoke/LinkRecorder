@@ -188,6 +188,59 @@ async function change(state, action, tab, options) {
         await replaceLinks(state, []);
       }
       break;
+    case "savePreset":
+    case "deletePreset":
+    case "applyPreset": {
+      const { presets = [], settings = {} } = await chrome.storage.local.get([
+        "presets",
+        "settings",
+      ]);
+      const {
+        displayMode = "link",
+        separator = " > ",
+        template = "{text} ({url})",
+      } = settings;
+      const defaults = {
+        displayMode: "link",
+        separator: " > ",
+        template: "{text} ({url})",
+      };
+      const builtins = {
+        presetShare: ["trail", "rich"],
+        presetManual: ["steps", "rich"],
+        presetSheet: ["table", "tsv"],
+        presetUrls: ["urls", "plain"],
+      };
+      const id = options.presetId;
+      if (action === "savePreset") {
+        const name = options.name.trim().slice(0, 64);
+        if (!name || presets.some((p) => p.name === name))
+          throw Error("invalid");
+        presets.push({
+          name,
+          id: crypto.randomUUID(),
+          output: selection(state.structure, state.format),
+          style: { displayMode, separator, template },
+        });
+        await chrome.storage.local.set({ presets });
+      } else if (action === "deletePreset") {
+        await chrome.storage.local.set({
+          presets: presets.filter((p) => p.id !== id),
+        });
+      } else {
+        const preset = Object.hasOwn(builtins, id)
+          ? { output: selection(...builtins[id]), style: defaults }
+          : presets.find((p) => p.id === id);
+        if (!preset) throw Error("stale");
+        Object.assign(state, preset.output);
+        await chrome.storage.local.set({
+          output: preset.output,
+          settings: { ...settings, ...preset.style },
+        });
+        await save(state);
+      }
+      break;
+    }
     case "output": {
       const output = selection(options.structure, options.format);
       Object.assign(state, output);

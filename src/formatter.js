@@ -50,7 +50,7 @@ function cleanUrl(url, settings) {
 }
 function sensitive(links, settings) {
   return links.some((link) => {
-    if (link.kind === "menu") return false;
+    if (!link.url || link.excluded) return false;
     const dest = new URL(cleanUrl(link.url, settings));
     return (
       dest.username ||

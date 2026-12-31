@@ -83,6 +83,25 @@
         ></label>
         <button id="copy" class="primary" data-msg="copy"></button>
       </section>
+      <details id="presets">
+        <summary data-msg="presets"></summary>
+        <section>
+          <select id="preset" data-label="presets"></select
+          ><button id="applyPreset" data-msg="applyPreset"></button
+          ><button id="deletePreset" data-msg="deletePreset"></button>
+        </section>
+        <form id="newPreset">
+          <label
+            ><span data-msg="presetName"></span
+            ><input
+              id="presetName"
+              maxlength="64"
+              required
+              pattern=".*\S.*" /></label
+          ><button id="savePreset" data-msg="savePreset"></button>
+        </form>
+        <small data-msg="presetHelp"></small>
+      </details>
       <div id="richPreview" hidden data-label="preview"></div>
       <textarea id="preview" readonly rows="3" data-label="preview"></textarea>
     </main>

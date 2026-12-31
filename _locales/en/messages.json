@@ -397,5 +397,14 @@
   },
   "onlyStartHint": {
     "message": "Only the starting tab is enabled in settings."
+  },
+  "buttons": {
+    "message": "Record button clicks"
+  },
+  "buttonHint": {
+    "message": "Records button labels, including submit and search buttons. Check labels before sharing."
+  },
+  "buttonItem": {
+    "message": "Button"
   }
 }

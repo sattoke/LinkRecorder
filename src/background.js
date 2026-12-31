@@ -159,8 +159,11 @@ chrome.runtime.onMessage.addListener((msg, sender, respond) => {
         ...msg,
         full: true,
       });
-    if (msg.action === "status")
-      return state.tabs?.[sender.tab?.id]?.token ?? null;
+    if (msg.action === "captureStatus")
+      return {
+        token: state.tabs?.[sender.tab?.id]?.token ?? null,
+        buttons: !!state.buttons,
+      };
   }).then(respond, async (error) => respond(await report(error)));
   return true;
 });

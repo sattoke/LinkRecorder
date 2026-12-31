@@ -397,5 +397,14 @@
   },
   "onlyStartHint": {
     "message": "設定で記録開始タブだけを対象にしています。"
+  },
+  "buttons": {
+    "message": "ボタンのクリックを記録する"
+  },
+  "buttonHint": {
+    "message": "検索や送信などのボタン名を記録します。共有前にボタン名を確認してください。"
+  },
+  "buttonItem": {
+    "message": "ボタン"
   }
 }

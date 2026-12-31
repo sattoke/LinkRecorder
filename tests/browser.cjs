@@ -485,3 +485,55 @@ test("Save and restore an editable recording, then download the preview", async 
   await ui.click("#archiveDelete");
   await ui.waitForSelector("#archiveLoad:disabled");
 });
+test("Join a tab, detect controlled menus and keyboard button clicks, then detach", async (t) => {
+  const dir = path.resolve(__dirname, "..");
+  const ctx = await chromium.launchPersistentContext("", {
+    channel: "chromium",
+    headless: true,
+    args: ["--disable-extensions-except=" + dir, "--load-extension=" + dir],
+  });
+  t.after(() => ctx.close());
+  ctx.setDefaultTimeout(7000);
+  const worker =
+    ctx.serviceWorkers()[0] || (await ctx.waitForEvent("serviceworker"));
+  await ctx.route("https://example.org/**", (r) =>
+    r.fulfill({
+      contentType: "text/html",
+      body: '<title>Test</title><button aria-controls="choices" onclick="choices.hidden=!choices.hidden">Menu</button><div id="choices" hidden>Options</div><button id="search">Search</button><button id="field"><input value="secret"></button>',
+    }),
+  );
+  const ui = await ctx.newPage();
+  await ui.goto(worker.url().replace("background.js", "popup.html"));
+  const root = await ctx.newPage();
+  await root.goto("https://example.org/");
+  await worker.evaluate(async () => {
+    await chrome.storage.local.set({ settings: { buttons: true } });
+    const [tab] = await chrome.tabs.query({
+      active: true,
+      currentWindow: true,
+    });
+    await enqueue((s) => change(s, "start", tab));
+  });
+  await ui.waitForSelector("#stop:visible");
+  const p = await ctx.newPage();
+  await p.goto("https://example.org/second");
+  await ui.waitForSelector("#joinTab:visible");
+  await ui.evaluate(() => document.querySelector("#joinTab").click());
+  await ui.waitForSelector("#leaveTab:visible");
+  await p.click("[aria-controls]");
+  await p.click("[aria-controls]");
+  await p.press("#search", "Enter");
+  await p.click("#field input");
+  await ui.waitForSelector("#items li:nth-child(3)");
+  assert.equal(
+    await ui.inputValue("#preview"),
+    "[Test](https://example.org/second) > Menu > Search",
+  );
+  await ui.evaluate(() => document.querySelector("#leaveTab").click());
+  await ui.waitForSelector("#joinTab:visible");
+  await p.click("#search");
+  await root.bringToFront();
+  await root.click("#search");
+  await ui.waitForSelector("#items li:nth-child(4)");
+  assert.equal(await ui.locator("#items li").count(), 4);
+});

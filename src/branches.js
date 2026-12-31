@@ -95,7 +95,11 @@ async function followTarget(state, { sourceTabId, tabId, url }) {
   await save(state);
   // An early document may already have asked for its token.
   await chrome.tabs
-    .sendMessage(tabId, { action: "state", token: child.token })
+    .sendMessage(tabId, {
+      action: "state",
+      buttons: state.buttons,
+      token: child.token,
+    })
     .catch(() => {});
 }
 async function broadcast(state, enabled) {
@@ -110,7 +114,11 @@ async function broadcast(state, enabled) {
       delete target.recent;
       delete target.pendingChild;
       await chrome.tabs
-        .sendMessage(Number(id), { action: "state", token: target.token })
+        .sendMessage(Number(id), {
+          action: "state",
+          buttons: state.buttons,
+          token: target.token,
+        })
         .catch(() => {});
     }),
   );

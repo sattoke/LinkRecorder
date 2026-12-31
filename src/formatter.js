@@ -1,6 +1,6 @@
 function linkInfo(text, url, kind) {
   if (kind === "divider") return { kind, text: "———", url: "" };
-  if (["menu", "action", "heading", "note"].includes(kind)) {
+  if (["menu", "button", "action", "heading", "note"].includes(kind)) {
     const label =
       typeof text === "string" &&
       text.slice(0, 2048).replace(/\s+/g, " ").trim();

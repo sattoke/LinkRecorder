@@ -7,6 +7,7 @@ const past = [],
 const types = {
   link: "linkItem",
   menu: "menuStep",
+  button: "buttonItem",
   action: "actionItem",
   note: "noteItem",
   heading: "headingItem",
@@ -379,7 +380,7 @@ $("structure").onchange = () => {
   run("output");
 };
 $("format").onchange = () => run("output");
-run("view");
+const initialView = run("view");
 $("settings").onclick = () => chrome.runtime.openOptionsPage();
 const inPopup = chrome.extension.getViews({ type: "popup" }).includes(window);
 document.body.classList.toggle("panel", !inPopup);
@@ -395,7 +396,9 @@ async function setupPanel() {
     });
     if (panels.length) await dismissTip();
   }
+  await initialView;
   await loadPreference();
+  document.querySelector("main").inert = false;
 }
 async function dismissTip() {
   $("panelTip").hidden = true;

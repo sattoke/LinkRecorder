@@ -181,7 +181,9 @@ function startBrowser() {
       ),
     record: async (text, id = 1, token) => {
       token ??= await new Promise((resolve) =>
-        listener({ action: "status" }, { tab: { id } }, resolve),
+        listener({ action: "captureStatus" }, { tab: { id } }, (result) =>
+          resolve(result.token),
+        ),
       );
       if (token)
         return changed(
@@ -583,4 +585,14 @@ test("Explicit tab membership respects pauses, stale tab switches and removal", 
     (await b.inspect()).links.map((l) => l.text),
     ["Home", "Home", "tracked", "root"],
   );
+});
+test("Button recording is opt-in and single-tab mode blocks manual joins", async () => {
+  const b = startBrowser();
+  b.local.settings = { singleTab: true };
+  await b.popup("start");
+  await b.emit({ kind: "button", text: "Send" });
+  assert.equal((await b.inspect()).count, 0);
+  b.focus(2);
+  assert.equal((await b.popup("joinTab", { currentId: 2 })).error, "stale");
+  assert.equal((await b.inspect()).tabId, 1);
 });

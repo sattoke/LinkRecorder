@@ -1,4 +1,4 @@
-async function signal(tabId, token) {
+async function signal(tabId, token, buttons = false) {
   let ready;
   if (!token) await session.setAccessLevel({ accessLevel: "TRUSTED_CONTEXTS" });
   if (token) {
@@ -17,6 +17,7 @@ async function signal(tabId, token) {
     const confirmed = await chrome.tabs.sendMessage(tabId, {
       action: "state",
       token,
+      buttons,
     });
     if (token && !confirmed) throw Error("reload");
   } catch {
@@ -28,7 +29,8 @@ async function signal(tabId, token) {
   return ready;
 }
 async function record(state, msg) {
-  if (!msg.token || !state.token) return;
+  if (!msg.token || !state.token || (msg.kind === "button" && !state.buttons))
+    return;
   const branch = Object.values(state.tabs).find((t) => t.token === msg.token);
   if (!branch) return;
   if (msg.backTo) {
@@ -142,7 +144,7 @@ async function change(state, action, tab, options) {
       };
       state.tabId = tab.id;
       const confirmed = await chrome.tabs
-        .sendMessage(tab.id, { action: "state", token })
+        .sendMessage(tab.id, { action: "state", token, buttons: state.buttons })
         .catch(() => false);
       if (!confirmed) throw Error("reload");
       try {
@@ -192,7 +194,7 @@ async function change(state, action, tab, options) {
       if (active) return;
       const token = crypto.randomUUID();
       const { settings = {} } = await chrome.storage.local.get("settings");
-      const pageInfo = await signal(tab.id, token);
+      const pageInfo = await signal(tab.id, token, !!settings.buttons);
       const info = linkInfo(
         tab.title || pageInfo.title,
         tab.url || pageInfo.url,
@@ -218,6 +220,7 @@ async function change(state, action, tab, options) {
         },
         count: state.count,
         path: !!settings.path,
+        buttons: !!settings.buttons,
         middle: !!settings.middle,
         anchors: !!settings.anchors,
         tabId: tab.id,

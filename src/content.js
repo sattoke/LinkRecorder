@@ -1,4 +1,5 @@
-let token;
+let token,
+  recordButtons = false;
 let generation = 0;
 let pendingLink;
 let titleTimer;
@@ -60,6 +61,7 @@ chrome.runtime.onMessage.addListener((message, sender, respond) => {
   if (message.action === "probe")
     respond({ title: document.title, url: location.href });
   if (message.action === "state") {
+    recordButtons = !!message.buttons;
     activate(message.token);
     respond(true);
   }
@@ -84,9 +86,10 @@ function traverse() {
 async function refresh(back) {
   const version = ++generation;
   try {
-    const next = await chrome.runtime.sendMessage({ action: "status" });
+    const next = await chrome.runtime.sendMessage({ action: "captureStatus" });
     if (version !== generation) return;
-    token = next;
+    recordButtons = !!next.buttons;
+    token = next.token;
     if (back) traverse();
     else reportTitle();
   } catch {
@@ -152,19 +155,34 @@ window.addEventListener("hashchange", () => confirmNavigation(location.href));
 
 // Observe only the clicked control. A close or a click with no expansion
 // must not add a step, and a delayed expansion must not cross sessions.
-function observeMenu(button) {
-  const details = button.matches("summary") ? button.closest("details") : null;
-  const target = details || button;
-  const attribute = details ? "open" : "aria-expanded";
-  const expanded = () =>
-    details ? details.open : button.getAttribute(attribute) === "true";
-  if (expanded()) return;
-  const text = (
+function buttonName(button) {
+  if (
+    button.isContentEditable ||
+    button.querySelector("input,textarea,[contenteditable]")
+  )
+    return "";
+  return (
     button.innerText?.trim() ||
     button.getAttribute("aria-label") ||
     button.title ||
     ""
   ).slice(0, 2048);
+}
+function observeMenu(button, panel) {
+  const details = button.matches("summary") ? button.closest("details") : null;
+  const target = panel || details || button;
+  const attribute = details ? "open" : "aria-expanded";
+  const expanded = () =>
+    panel
+      ? !panel.hidden &&
+        panel.getAttribute("aria-hidden") !== "true" &&
+        panel.getClientRects().length > 0 &&
+        getComputedStyle(panel).visibility !== "hidden"
+      : details
+        ? details.open
+        : button.getAttribute(attribute) === "true";
+  if (expanded()) return;
+  const text = buttonName(button);
   if (!text) return;
   const version = generation;
   const data = {
@@ -180,7 +198,12 @@ function observeMenu(button) {
     if (version === generation && token) submit(data);
   });
   const timer = setTimeout(() => observer.disconnect(), 2000);
-  observer.observe(target, { attributes: true, attributeFilter: [attribute] });
+  observer.observe(target, {
+    attributes: true,
+    attributeFilter: panel
+      ? ["hidden", "aria-hidden", "class", "style"]
+      : [attribute],
+  });
 }
 
 function capture(event) {
@@ -194,6 +217,19 @@ function capture(event) {
   );
   if (
     !middle &&
+    control?.matches('button[aria-controls],[role="button"][aria-controls]') &&
+    !control.hasAttribute("aria-expanded")
+  ) {
+    const panel = control
+      .getRootNode()
+      .getElementById(control.getAttribute("aria-controls"));
+    if (panel) {
+      observeMenu(control, panel);
+      return;
+    }
+  }
+  if (
+    !middle &&
     control?.matches(
       'summary,button[aria-expanded],[role="button"][aria-expanded],[role="menuitem"][aria-expanded],button[aria-haspopup="menu"],[role="button"][aria-haspopup="menu"]',
     )
@@ -205,7 +241,23 @@ function capture(event) {
   const link =
     anchor ||
     path.find((node) => node.matches?.('[role="link"],[role="menuitem"]'));
-  if (!link) return;
+  if (!link) {
+    if (
+      !middle &&
+      recordButtons &&
+      control?.matches('button,[role="button"]')
+    ) {
+      const text = buttonName(control);
+      if (text)
+        submit({
+          kind: "button",
+          text,
+          title: document.title.slice(0, 2048),
+          from: window === window.top ? historyKey() : undefined,
+        });
+    }
+    return;
+  }
   const url = anchor?.href;
   if (anchor && (typeof url !== "string" || !/^https?:/i.test(url))) return;
   const text = linkLabel(link);

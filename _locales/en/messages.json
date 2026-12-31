@@ -382,5 +382,20 @@
   },
   "downloadFile": {
     "message": "Save file"
+  },
+  "joinTab": {
+    "message": "Record this tab too"
+  },
+  "leaveTab": {
+    "message": "Exclude this tab"
+  },
+  "outsideTab": {
+    "message": "This tab is not being recorded"
+  },
+  "joinHint": {
+    "message": "Adds the current page and tracks future clicks here."
+  },
+  "onlyStartHint": {
+    "message": "Only the starting tab is enabled in settings."
   }
 }

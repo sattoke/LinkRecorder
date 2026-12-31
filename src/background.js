@@ -127,8 +127,13 @@ async function control(state, msg) {
   } catch {
     saved.notice = "capacity";
   }
+  const [currentTab] =
+    state.tabId == null
+      ? []
+      : await chrome.tabs.query({ active: true, currentWindow: true });
   return {
     ...state,
+    currentId: currentTab?.id,
     token: undefined,
     tabs: Object.entries(state.tabs || {}).map(([id, t]) => ({
       id: Number(id),

@@ -7,6 +7,7 @@ const source = (name) =>
   fs.readFileSync(__dirname + "/../src/" + name + ".js", "utf8");
 const tab = { id: 1, url: "https://example.org/", title: "Home" };
 function startBrowser() {
+  let activeTab = tab;
   const data = {},
     local = {};
   let state,
@@ -68,7 +69,7 @@ function startBrowser() {
         },
       },
       sendMessage: async () => true,
-      query: async () => [tab],
+      query: async () => [activeTab],
     },
     contextMenus: {
       onClicked: {
@@ -135,6 +136,9 @@ function startBrowser() {
   }
   restart();
   return {
+    focus: (id) => {
+      activeTab = { ...tab, id };
+    },
     restart,
     copies,
     panels,
@@ -557,4 +561,26 @@ test("Explicit snapshots survive session reset; stale restores cannot overwrite 
   assert.equal(after.archives.length, 0);
   assert.equal(b.local[archiveId], undefined);
   assert.equal(after.count, 1);
+});
+
+test("Explicit tab membership respects pauses, stale tab switches and removal", async () => {
+  const b = startBrowser();
+  await b.popup("current");
+  await b.popup("pause");
+  b.focus(3);
+  assert.equal((await b.popup("joinTab", { currentId: 2 })).error, "stale");
+  const joined = await b.popup("joinTab", { currentId: 3 });
+  assert.equal(joined.tabs.length, 2);
+  assert.equal(joined.links[1].parent, joined.links[0].id);
+  await b.record("paused", 3);
+  await b.popup("pause");
+  await b.record("tracked", 3);
+  const removed = await b.popup("leaveTab", { currentId: 3 });
+  assert.equal(removed.tabs.length, 1);
+  await b.record("ignored", 3);
+  await b.record("root", 1);
+  assert.deepEqual(
+    (await b.inspect()).links.map((l) => l.text),
+    ["Home", "Home", "tracked", "root"],
+  );
 });

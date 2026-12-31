@@ -194,6 +194,15 @@ function render() {
         ),
     ),
   );
+  const tracked = state.tabs.some((tab) => tab.id === state.currentId);
+  $("tracking").hidden = !active || (tracked && state.tabs.length === 1);
+  $("joinTab").hidden = tracked || !state.follow;
+  $("joinTab").title = t("joinHint");
+  $("leaveTab").hidden = !tracked || state.tabs.length <= 1;
+  $("scope").textContent = tracked
+    ? ""
+    : t("outsideTab") + " · " + t(state.follow ? "joinHint" : "onlyStartHint");
+  $("scope").hidden = tracked;
   $("jump").hidden = !active;
   $("source").title = $("source").textContent;
   $("structure").value = state.structure;
@@ -248,9 +257,15 @@ async function run(action, extra = {}, onSuccess) {
       return;
     }
     if (
-      ["start", "current", "clear", "archiveLoad", "appendPage"].includes(
-        action,
-      )
+      [
+        "start",
+        "current",
+        "clear",
+        "archiveLoad",
+        "appendPage",
+        "joinTab",
+        "leaveTab",
+      ].includes(action)
     )
       past.length = future.length = 0;
     if (action === "view" && state?.revision !== next.revision)
@@ -482,3 +497,9 @@ $("downloadFile").onclick = () => {
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 30000);
 };
+
+for (const action of ["joinTab", "leaveTab"])
+  $(action).onclick = () => run(action, { currentId: state.currentId });
+chrome.tabs.onActivated.addListener(() => {
+  if (state?.tabId != null) scheduleRefresh();
+});

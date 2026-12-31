@@ -382,5 +382,20 @@
   },
   "downloadFile": {
     "message": "ファイル保存"
+  },
+  "joinTab": {
+    "message": "このタブも記録する"
+  },
+  "leaveTab": {
+    "message": "このタブを対象から外す"
+  },
+  "outsideTab": {
+    "message": "このタブは記録対象外です"
+  },
+  "joinHint": {
+    "message": "現在のページを追加し、このタブでの操作も記録します。"
+  },
+  "onlyStartHint": {
+    "message": "設定で記録開始タブだけを対象にしています。"
   }
 }

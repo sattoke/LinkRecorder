@@ -60,6 +60,7 @@ async function removeTarget(state, id) {
   if (ids.length === 1) return change(state, "closed");
   delete state.tabs[id];
   if (state.tabId === id) state.tabId = Number(Object.keys(state.tabs)[0]);
+  state.token = state.tabs[state.tabId].token;
   await save(state);
 }
 async function followTarget(state, { sourceTabId, tabId, url }) {

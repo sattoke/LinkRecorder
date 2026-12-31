@@ -100,6 +100,61 @@ async function change(state, action, tab, options) {
   delete state.result;
   delete state.error;
   switch (action) {
+    case "leaveTab": {
+      if (
+        !state.tabs?.[tab.id] ||
+        options.currentId !== tab.id ||
+        Object.keys(state.tabs).length < 2
+      )
+        throw Error("stale");
+      await removeTarget(state, tab.id);
+      await chrome.tabs
+        .sendMessage(tab.id, { action: "state", token: null })
+        .catch(() => {});
+      break;
+    }
+    case "joinTab": {
+      if (
+        !active ||
+        !state.follow ||
+        options.currentId !== tab.id ||
+        state.tabs[tab.id]
+      )
+        throw Error("stale");
+      const info = await chrome.tabs
+        .sendMessage(tab.id, { action: "probe" }, { frameId: 0 })
+        .catch(() => null);
+      if (!info) throw Error("reload");
+      const entry = linkInfo(info.title || tab.title, info.url || tab.url);
+      if (!entry) throw Error("reload");
+      if (entry.url.length > 32768) throw Error("capacity");
+      entry.initial = true;
+      entry.id = crypto.randomUUID();
+      entry.parent = state.tabs[state.tabId].head;
+      entry.destinationTitle = entry.title = entry.text;
+      const token = state.paused ? null : crypto.randomUUID();
+
+      state.tabs[tab.id] = {
+        name: entry.text,
+        head: entry.id,
+        index: state.count,
+        token,
+      };
+      state.tabId = tab.id;
+      const confirmed = await chrome.tabs
+        .sendMessage(tab.id, { action: "state", token })
+        .catch(() => false);
+      if (!confirmed) throw Error("reload");
+      try {
+        await replaceLinks(state, [...(await readLinks(state)), entry]);
+      } catch (error) {
+        await chrome.tabs
+          .sendMessage(tab.id, { action: "state", token: null })
+          .catch(() => {});
+        throw error;
+      }
+      break;
+    }
     case "appendLink":
     case "appendPage": {
       const page = action === "appendPage";

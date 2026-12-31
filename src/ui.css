@@ -998,3 +998,14 @@ body.panel {
     display: none;
   }
 }
+
+.resources {
+  display: grid;
+  gap: 10px;
+}
+.resources a {
+  width: fit-content;
+}
+.recorder header {
+  gap: 4px;
+}

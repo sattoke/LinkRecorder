@@ -32,3 +32,33 @@ test("Manifest, version, localization and packaged entry points agree", () => {
     }
   }
 });
+test("Offline guides use each README's localized screenshots and packaged resources", () => {
+  for (const lang of ["en", "ja"]) {
+    const suffix = lang === "ja" ? ".ja" : "";
+    const other = suffix ? "" : ".ja";
+    const md = read("README" + suffix + ".md");
+    const guide = read("Help" + suffix + ".html");
+    const shots = Array.from(
+      md.matchAll(/!\[[^\]]+\]\((docs\/screenshots\/[^)]+)\)/g),
+      (m) => m[1],
+    );
+    assert.ok(shots.length >= 10);
+    assert.deepEqual(
+      Array.from(guide.matchAll(/<img\s+src="([^"]+)"/g), (m) => m[1]),
+      shots,
+    );
+    for (const shot of shots)
+      assert.ok(
+        shot.startsWith("docs/screenshots/" + lang + "/") &&
+          fs.existsSync(__dirname + "/../" + shot),
+      );
+    assert.ok(guide.includes('href="Help' + other + '.html"'));
+    assert.ok(guide.includes('href="PrivacyPolicy' + suffix + '.html"'));
+    assert.ok(guide.includes('href="README.css"'));
+    assert.ok(guide.includes('src="src/theme.js"'));
+    assert.doesNotMatch(
+      guide,
+      /chromewebstore\.google\.com|npm ci|<img[^>]+src="https?:/,
+    );
+  }
+});

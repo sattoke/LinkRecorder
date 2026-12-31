@@ -511,5 +511,14 @@
   },
   "selectionTools": {
     "message": "Select output items"
+  },
+  "help": {
+    "message": "Help"
+  },
+  "guide": {
+    "message": "User guide"
+  },
+  "webStore": {
+    "message": "Chrome Web Store"
   }
 }

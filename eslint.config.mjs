@@ -1,7 +1,7 @@
 import js from "@eslint/js";
 import globals from "globals";
 const shared = Object.fromEntries(
-  "makeIcon applyTheme quickFormats archiveAction savedRecordings ancestors outputRows trimBranch setTarget removeTarget followTarget broadcast updateTitle openRow selection combinations dataFormats linkInfo formatLinks sensitive enqueue save session slot readLinks loadState replaceLinks sizeOf MAX_BYTES change record display copy page $ t decorate"
+  "guidePath japaneseUI makeIcon applyTheme quickFormats archiveAction savedRecordings ancestors outputRows trimBranch setTarget removeTarget followTarget broadcast updateTitle openRow selection combinations dataFormats linkInfo formatLinks sensitive enqueue save session slot readLinks loadState replaceLinks sizeOf MAX_BYTES change record display copy page $ t decorate"
     .split(" ")
     .map((name) => [name, "readonly"]),
 );

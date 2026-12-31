@@ -14,29 +14,8 @@
     ul.task-list{list-style: none;}
     .display.math{display: block; text-align: center; margin: 0.5rem auto;}
   </style>
-  <style type="text/css">body {
-padding: 0;
-margin: 0 5%;
-color: #fff;
-background-color: #333;
-}
-a:visited {
-color: #7fab87;
-}
-a:link {
-color: #4981b1;
-}
-code {
-white-space: nowrap;
-border: 1px solid #999;
-background-color: #666;
-border-radius: 3px;
--moz-border-radius: 3px;
--webkit-border-radius: 3px;
-margin: 0 2px;
-padding: 0 5px;
-}
-</style>
+  <link rel="stylesheet" href="README.css" />
+<script src="src/theme.js" defer></script>
 </head>
 <body>
 <header id="title-block-header">
@@ -44,28 +23,19 @@ padding: 0 5px;
 </header>
 <nav id="TOC" role="doc-toc">
 <ul>
-<li><a href="#linkrecorder-プライバシーポリシー"><span class="toc-section-number">1</span> LinkRecorder
-プライバシーポリシー</a>
-<ul>
-<li><a href="#記録する情報"><span class="toc-section-number">1.1</span>
-記録する情報</a></li>
-<li><a href="#保存期間と削除方法"><span class="toc-section-number">1.2</span> 保存期間と削除方法</a></li>
-<li><a href="#権限の用途"><span class="toc-section-number">1.3</span>
-権限の用途</a></li>
-<li><a href="#データの共有"><span class="toc-section-number">1.4</span>
-データの共有</a></li>
-</ul></li>
+<li><a href="#記録する情報">記録する情報</a></li>
+<li><a href="#保存期間と削除方法">保存期間と削除方法</a></li>
+<li><a href="#権限の用途">権限の用途</a></li>
+<li><a href="#データの共有">データの共有</a></li>
 </ul>
 </nav>
-<h1 data-number="1" id="linkrecorder-プライバシーポリシー"><span class="header-section-number">1</span> LinkRecorder
-プライバシーポリシー</h1>
 <p><a href="PrivacyPolicy.html">English</a> | <strong>日本語</strong></p>
-<h2 data-number="1.1" id="記録する情報"><span class="header-section-number">1.1</span> 記録する情報</h2>
+<h2 id="記録する情報">記録する情報</h2>
 <p>指定したタブで記録中に開いたメニューのボタン名、クリックしたHTTP・HTTPSリンクの名前、リンク先URL、クリック元と移動先のページタイトルを、一覧の編集・表示・コピーに使用します。リンク先が指定されていないリンクやメニュー項目では、クリック後に検出した移動先のURLを使用します。リンク名がない場合はアクセシビリティ用ラベル、画像の代替テキスト、リンクのタイトル、URLを利用します。</p>
 <p>「ボタンのクリックを記録する」を有効にすると、ボタンに表示された文字やアクセシビリティ用のラベルなども記録します。フォームの入力値は取得しません。サイトによってはボタン名に個人情報が表示される場合があります。共有前にご確認ください。</p>
 <p>開始時に対象タブの番号とページ情報を取得し、記録対象を表示します。「現在のページを含めて開始」では開始ページのタイトルとURLも一覧に含めます。経路の整理にはブラウザの履歴項目の識別子または移動元URLを使用します。手動で追加・編集した情報や注釈も記録に含めます。</p>
 <p>拡張機能が記録内容を外部サーバーに送信することはありません。出力から削除するよう設定したURLパラメータも記録中の元データには含まれます。</p>
-<h2 data-number="1.2" id="保存期間と削除方法"><span class="header-section-number">1.2</span> 保存期間と削除方法</h2>
+<h2 id="保存期間と削除方法">保存期間と削除方法</h2>
 <ul>
 <li>クリック情報はブラウザのセッション用メモリに一時的に置き、処理後に一時項目を削除します。記録履歴は同じセッション用メモリに暗号化して保存します。停止後も再コピーのために保持します。</li>
 <li>停止後の「全削除」、次の記録開始、またはブラウザのセッション終了で作業中の一時記録を消去します。クリップボードや貼り付け先の内容は削除されません。</li>
@@ -73,7 +43,7 @@ padding: 0 5px;
 <li>「ファイル保存」でダウンロードしたファイルは暗号化されません。拡張機能を削除しても残るため、必要に応じて利用者が削除してください。</li>
 <li>サイドパネルの案内の表示状態と自動表示の設定、現在のページを含めるかどうか、テーマ、出力内容、出力形式、リンクの表示方法、出力プリセット、テンプレート、パラメータ名などの設定と記録保護用の鍵は、ブラウザの拡張機能専用のローカル領域に保持します。拡張機能を削除するとこの領域も削除されます。テンプレートに秘密情報を入力しないでください。</li>
 </ul>
-<h2 data-number="1.3" id="権限の用途"><span class="header-section-number">1.3</span> 権限の用途</h2>
+<h2 id="権限の用途">権限の用途</h2>
 <ul>
 <li><p>webNavigation
 は新しいタブやウィンドウの開き元と移動先の判定に使います。初期設定では記録中の対象タブから開かれた子孫タブも対象にします。子タブのURLやタブ間の親子関係も記録に含まれます。</p></li>
@@ -86,7 +56,7 @@ padding: 0 5px;
 <li><p>offscreen と clipboardWrite
 は非表示の拡張機能ページを使って結果をクリップボードに書き込むために使用します。</p></li>
 </ul>
-<h2 data-number="1.4" id="データの共有"><span class="header-section-number">1.4</span> データの共有</h2>
+<h2 id="データの共有">データの共有</h2>
 <p>開発者は記録や設定を収集、販売、第三者に提供しません。解析サービスも使用しません。記録したリンクを開くと、ブラウザはそのサイトにアクセスします。コピーやファイル保存を行うと、貼り付け先やファイルの共有先にも情報が渡る場合があります。URLに含まれる認証情報や個人情報を共有前に確認してください。</p>
 </body>
 </html>

@@ -492,6 +492,7 @@ $("undo").onclick = () =>
 $("redo").onclick = () =>
   edit(future.at(-1).links, "redo", future.at(-1).heads);
 for (const id of [
+  "help",
   "settings",
   "jump",
   "copyOptions",
@@ -556,6 +557,8 @@ $("structure").onchange = () => {
 };
 $("format").onchange = () => run("output");
 const initialView = run("view");
+$("help").onclick = () =>
+  chrome.tabs.create({ url: chrome.runtime.getURL(guidePath) });
 $("settings").onclick = () => chrome.runtime.openOptionsPage();
 const inPopup = chrome.extension.getViews({ type: "popup" }).includes(window);
 document.body.classList.toggle("panel", !inPopup);

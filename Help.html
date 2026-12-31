@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>LinkRecorder Help</title>
+  <style>
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    span.underline{text-decoration: underline;}
+    div.column{display: inline-block; vertical-align: top; width: 50%;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    ul.task-list{list-style: none;}
+    .display.math{display: block; text-align: center; margin: 0.5rem auto;}
+  </style>
+  <link rel="stylesheet" href="README.css" />
+<script src="src/theme.js" defer></script>
+</head>
+<body>
+<header id="title-block-header">
+<h1 class="title">LinkRecorder Help</h1>
+</header>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#make-your-first-recording">Make your first
+recording</a></li>
+<li><a href="#include-menu-actions-in-a-guide">Include menu actions in a
+guide</a></li>
+<li><a href="#edit-in-the-popup-or-side-panel">Edit in the popup or side
+panel</a>
+<ul>
+<li><a href="#edit-a-step">Edit a step</a></li>
+<li><a href="#continue-a-recording">Continue a recording</a></li>
+</ul></li>
+<li><a href="#add-a-page-or-link">Add a page or link</a></li>
+<li><a href="#save-a-recording-or-download-a-file">Save a recording or
+download a file</a></li>
+<li><a href="#keyboard-shortcuts">Keyboard shortcuts</a></li>
+<li><a href="#settings">Settings</a>
+<ul>
+<li><a href="#appearance">Appearance</a></li>
+<li><a href="#recording">Recording</a></li>
+<li><a href="#content-and-format">Content and format</a>
+<ul>
+<li><a href="#quick-copy-and-presets">Quick copy and presets</a></li>
+<li><a href="#link-display-and-templates">Link display and
+templates</a></li>
+</ul></li>
+<li><a href="#paste-clickable-links-into-teams-or-another-editor">Paste
+clickable links into Teams or another editor</a></li>
+<li><a href="#url-cleanup-on-export">URL cleanup on export</a></li>
+</ul></li>
+<li><a href="#recording-limits">Recording limits</a></li>
+</ul>
+</nav>
+<p><strong>English</strong> | <a href="Help.ja.html">日本語</a> · <a
+href="PrivacyPolicy.html">Privacy policy</a></p>
+<p>LinkRecorder is a Chrome extension that records the links you follow
+and the menus you open. Copy a short trail of clickable links, turn the
+same recording into numbered instructions, or export a table of URLs.
+The interface is available in English and Japanese, depending on
+Chrome’s display language.</p>
+<p>Select <strong>?</strong> in the top right of the popup or side panel
+for an illustrated guide that works offline.</p>
+<h2 id="make-your-first-recording">Make your first recording</h2>
+<ol type="1">
+<li>Open an HTTP or HTTPS page, click the extension icon and select
+<strong>Start recording</strong>. <strong>Include current page</strong>
+is on by default. Turn it off to begin with the next link you click.
+Starting a new recording replaces the working list. Use <strong>Saved
+recordings</strong> first if you want to keep it.</li>
+<li>Follow some links. The icon badge shows <strong>REC</strong> until
+you have an item, then shows the item count. By default, recording
+follows new tabs and windows opened from a recorded tab, including
+further tabs opened from those pages.</li>
+<li>Select <strong>Stop and copy</strong>. An empty recording leaves the
+clipboard unchanged. Closing all recorded tabs stops recording without
+copying. If the badge shows <strong>ERR</strong>, open the extension to
+check the message and retry the copy if needed.</li>
+</ol>
+<figure>
+<img src="docs/screenshots/en/start.png"
+alt="Start recording with Include current page checked in the popup" />
+<figcaption aria-hidden="true">Start recording with Include current page
+checked in the popup</figcaption>
+</figure>
+<p>The popup, side panel and keyboard shortcut share the <strong>Include
+current page</strong> preference across sessions. The right-click menu
+offers two explicit choices regardless of that preference. <strong>Start
+recording</strong> skips the current page and <strong>Start with current
+page</strong> includes it.</p>
+<p>A Markdown breadcrumb trail looks like this.</p>
+<pre class="markdown"><code>[Products](https://example.com/products/) &gt; [Product A](https://example.com/products/a/)</code></pre>
+<h2 id="include-menu-actions-in-a-guide">Include menu actions in a
+guide</h2>
+<p>When you open a supported menu, LinkRecorder adds the button label as
+a step without a URL. For example, opening <strong>Find a book</strong>
+and selecting <strong>Advanced search</strong> gives you this trail.</p>
+<pre class="markdown"><code>Find a book &gt; [Advanced search](https://example.org/search)</code></pre>
+<p>Closing the menu adds no step. If a menu and its link have the same
+label, both steps remain. You can edit the menu label. URL lists omit
+menu steps, and custom templates leave <code>{url}</code> and
+<code>{domain}</code> empty for them.</p>
+<h2 id="edit-in-the-popup-or-side-panel">Edit in the popup or side
+panel</h2>
+<p>Choose <strong>Side panel</strong> at the top of the popup to work
+beside the page. The introductory tip disappears after you dismiss it or
+open the side panel.</p>
+<p>In this example, a reader opened <strong>Find a book</strong> and
+selected <strong>Advanced search</strong>. Recording controls are at the
+top, editable steps in the middle and the copy preview at the
+bottom.</p>
+<figure>
+<img src="docs/screenshots/en/panel.png"
+alt="The side panel shows three steps from City Library to Advanced search and a linked preview" />
+<figcaption aria-hidden="true">The side panel shows three steps from
+City Library to Advanced search and a linked preview</figcaption>
+</figure>
+<p><strong>Open the side panel when recording starts</strong> is off by
+default. Changing it in the tip saves it immediately. In
+<strong>Settings</strong>, select <strong>Save</strong> to apply the
+change. With this option enabled, starting from the popup, context menu
+or keyboard shortcut opens the panel.</p>
+<p>Scroll to the bottom of the list to follow new steps automatically.
+Scroll up to read earlier steps without losing your place.
+<strong>Preview</strong> starts expanded in the side panel and collapsed
+in the popup. Hover over a link label to see its full URL. <strong>Go to
+recording tab</strong> returns you to the selected tab.</p>
+<h3 id="edit-a-step">Edit a step</h3>
+<ul>
+<li>Click a label to edit the text and URL. Use <strong>Add</strong> to
+insert a link, menu, button, action, note, heading or divider. Drag rows
+to reorder them. Hover over a row to reveal the delete button.</li>
+<li>Open <strong>⋮</strong> to move, delete or duplicate an item, or
+insert one above or below it. You can open the original URL in a new
+tab. A step inserted below a branch point becomes part of all its
+branches.</li>
+</ul>
+<figure>
+<img src="docs/screenshots/en/actions.png"
+alt="Use the item menu to insert, duplicate, move or delete a step" />
+<figcaption aria-hidden="true">Use the item menu to insert, duplicate,
+move or delete a step</figcaption>
+</figure>
+<ul>
+<li><strong>Note for instructions</strong> adds a comment below the step
+only in <strong>Instructions</strong> output.</li>
+</ul>
+<figure>
+<img src="docs/screenshots/en/edit.png"
+alt="Editing Advanced search and adding the note Enter a book title" />
+<figcaption aria-hidden="true">Editing Advanced search and adding the
+note Enter a book title</figcaption>
+</figure>
+<ul>
+<li>Uncheck a row to omit it from the output while keeping it available
+for editing. <strong>Select all</strong>, <strong>Select none</strong>
+and <strong>Invert</strong> adjust the selection in bulk. In a
+hierarchy, children of an excluded item move up to the nearest included
+parent.</li>
+<li><strong>Undo</strong> and <strong>Redo</strong> work while the view
+stays open. Closing it or receiving changes from another view clears the
+edit history. With no history, <strong>Undo</strong> removes the last
+item.</li>
+<li>You can pause, resume and copy during recording. After stopping,
+<strong>Clear</strong> removes the working list.</li>
+<li>If another view changes the recording, LinkRecorder rejects edits
+based on an outdated list. Review the updated list and try again.</li>
+</ul>
+<h3 id="continue-a-recording">Continue a recording</h3>
+<p>With a stopped or saved recording open, choose <strong>Continue
+recording</strong>. The next action in the current tab extends the
+previous path. LinkRecorder skips adding the current page a second time
+and leaves previously closed tabs closed. It keeps the original
+path-trimming setting. <strong>Start new</strong> replaces the working
+list.</p>
+<figure>
+<img src="docs/screenshots/en/continue.png"
+alt="Continue recording or start a new recording after stopping" />
+<figcaption aria-hidden="true">Continue recording or start a new
+recording after stopping</figcaption>
+</figure>
+<h2 id="add-a-page-or-link">Add a page or link</h2>
+<p>The document icon with a plus sign beside <strong>Add</strong> is
+<strong>Add current page</strong>. It appends the active HTTP or HTTPS
+page. To add a link without visiting it, right-click it and choose
+<strong>Add link to recording</strong>. If its label is unavailable, the
+URL becomes the label.</p>
+<p>These actions leave automatic recording in its current state. Adding
+a page or link from a tab outside the recording keeps that tab outside
+the recording.</p>
+<h2 id="save-a-recording-or-download-a-file">Save a recording or
+download a file</h2>
+<ul>
+<li>Under <strong>Saved recordings</strong>, enter a name and choose
+<strong>Save a copy</strong>. Each save creates a separate local copy of
+the entire recording, including unchecked items, other branches and
+original URLs before cleanup.</li>
+<li>Stop recording, select a saved copy and choose <strong>Open</strong>
+to edit or export it. The copy restores its content and format choices.
+Your current link display and URL cleanup settings apply.
+<strong>Clear</strong> affects only the working list. Use
+<strong>Delete</strong> under <strong>Saved recordings</strong> to
+remove a saved copy.</li>
+</ul>
+<figure>
+<img src="docs/screenshots/en/archive.png"
+alt="Open a named copy from Saved recordings" />
+<figcaption aria-hidden="true">Open a named copy from Saved
+recordings</figcaption>
+</figure>
+<ul>
+<li>Select the arrow beside <strong>Copy</strong>, then <strong>Save
+file</strong> to download the preview. Markdown uses <code>.md</code>,
+plain text uses <code>.txt</code>, and both rich text and HTML source
+produce a standalone <code>.html</code> file. Tables and URL lists also
+support <code>.csv</code>, <code>.tsv</code> and <code>.json</code>. CSV
+and TSV files include a UTF-8 byte order mark.</li>
+</ul>
+<h2 id="keyboard-shortcuts">Keyboard shortcuts</h2>
+<table>
+<thead>
+<tr class="header">
+<th>Suggested shortcut</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Alt + Shift + R</td>
+<td>Start recording or stop and copy</td>
+</tr>
+<tr class="even">
+<td>Alt + Shift + P</td>
+<td>Pause or resume</td>
+</tr>
+<tr class="odd">
+<td>Alt + Shift + C</td>
+<td>Copy</td>
+</tr>
+<tr class="even">
+<td>Alt + Shift + Z</td>
+<td>Remove the last link</td>
+</tr>
+</tbody>
+</table>
+<p>Chrome may leave a shortcut unassigned if it conflicts with another
+command. <strong>Settings</strong> shows the current assignments. Change
+them at <code>chrome://extensions/shortcuts</code>.</p>
+<h2 id="settings">Settings</h2>
+<h3 id="appearance">Appearance</h3>
+<p>Choose <strong>Follow system</strong> (the default),
+<strong>Light</strong> or <strong>Dark</strong> under
+<strong>Theme</strong>. Preview the theme in Settings, then select
+<strong>Save</strong> to apply it to the popup and side panel.</p>
+<figure>
+<img src="docs/screenshots/en/theme.png"
+alt="Dark theme and automatic side panel opening in Appearance" />
+<figcaption aria-hidden="true">Dark theme and automatic side panel
+opening in Appearance</figcaption>
+</figure>
+<h3 id="recording">Recording</h3>
+<p>LinkRecorder keeps clicks in chronological order by default. Changes
+to recording preferences apply to the next new recording.</p>
+<figure>
+<img src="docs/screenshots/en/recording.png"
+alt="Choose which tabs, navigation events and clicks to record" />
+<figcaption aria-hidden="true">Choose which tabs, navigation events and
+clicks to record</figcaption>
+</figure>
+<ul>
+<li>Use the tab selector to switch between recorded tabs. Recording
+continues if you close the original tab while another recorded tab
+remains. Tabs opened independently or without an identifiable source
+stay outside automatic tracking.</li>
+<li>Select <strong>Record this tab too</strong> to append the current
+page to the last selected tab’s path and track future actions here.
+While paused, only the page is added until you resume. If multiple tabs
+are recorded, <strong>Exclude this tab</strong> stops tracking the
+current tab and keeps existing steps and other tabs. <strong>Record only
+the starting tab</strong> disables adding tabs.</li>
+<li><strong>Record button clicks</strong> is off by default. Enable it
+to capture labels such as Search or Submit as steps without URLs.
+<strong>Instructions</strong> turns them into click instructions.
+Keyboard actions that trigger a click also count.</li>
+<li><strong>Trim the path on Back</strong> limits output to the selected
+tab’s path. Other branches remain available in the editor. Returning to
+a recorded source page trims the steps after it on that path. For
+example, visit Products, open A, go back to Products, then open B. The
+result is <strong>Products &gt; B</strong>. Forward navigation does not
+restore removed steps.</li>
+<li><strong>Include middle clicks</strong> and <strong>Skip same-page
+anchors</strong> are independent options.</li>
+</ul>
+<h3 id="content-and-format">Content and format</h3>
+<p>Choose <strong>Content</strong> for the structure and
+<strong>Format</strong> for how to represent it. You can change either
+after stopping. LinkRecorder remembers the combination, disables
+unsupported choices and switches to Markdown if the previous format is
+unavailable.</p>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Content</th>
+<th>Available formats</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Breadcrumbs, Numbered list, Instructions, Bulleted list, Hierarchy,
+Custom</td>
+<td>Plain text, Markdown, Rich text, HTML source</td>
+</tr>
+<tr class="even">
+<td>Table, URLs</td>
+<td>All four above, plus TSV, CSV and JSON</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Instructions</strong> describes opening the starting page,
+opening menus and clicking links. Manual actions use your wording.
+Headings, notes and dividers do not increment the step number.</p>
+<figure>
+<img src="docs/screenshots/en/instructions.png"
+alt="Instructions preview with the note below Advanced search" />
+<figcaption aria-hidden="true">Instructions preview with the note below
+Advanced search</figcaption>
+</figure>
+<h4 id="quick-copy-and-presets">Quick copy and presets</h4>
+<p><strong>Hierarchy</strong> shows all branches based on the
+relationships between tabs when they opened. <strong>Table</strong>
+includes the item number, name and URL. <strong>URLs</strong> skips menu
+actions and other entries without a URL.</p>
+<p>Open the arrow beside <strong>Copy</strong> for <strong>Quick
+copy</strong>. Choose Markdown or rich text breadcrumbs, rich text
+instructions, a plain URL list or a saved preset. This copies
+immediately and leaves your preview and regular copy settings
+unchanged.</p>
+<figure>
+<img src="docs/screenshots/en/copy.png"
+alt="The arrow beside Copy opens Quick copy and Save file" />
+<figcaption aria-hidden="true">The arrow beside Copy opens Quick copy
+and Save file</figcaption>
+</figure>
+<p>Under <strong>Output presets</strong>, select <strong>Share rich
+text</strong>, <strong>Instructions</strong>,
+<strong>Spreadsheet</strong> or <strong>Collect URLs</strong>, then
+choose <strong>Apply</strong>. You can also save a named preset with the
+current content, format, link display, separator and template. Applying
+one updates the corresponding settings and leaves URL cleanup and
+recording preferences unchanged. Select a saved preset to delete it.</p>
+<figure>
+<img src="docs/screenshots/en/presets.png"
+alt="Name and save the current output settings as a preset" />
+<figcaption aria-hidden="true">Name and save the current output settings
+as a preset</figcaption>
+</figure>
+<h4 id="link-display-and-templates">Link display and templates</h4>
+<p><strong>Link display</strong> offers <strong>Link label</strong>
+(default), <strong>Destination page title</strong>, <strong>URL
+only</strong>, <strong>Label and URL</strong>, and <strong>Text without
+link</strong>. If the destination title was unavailable for the recorded
+URL, the link label is used. URL lists and custom output ignore this
+setting. Tables always retain the URL column.</p>
+<p>You can change the separator for breadcrumbs and custom text. Custom
+templates expand as text. For example, use
+<code>{index}. {text} ({domain})</code> with the separator
+<code>→</code>.</p>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Placeholder</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>{index}</code></td>
+<td>Item number, starting at 1</td>
+</tr>
+<tr class="even">
+<td><code>{text}</code></td>
+<td>Link label</td>
+</tr>
+<tr class="odd">
+<td><code>{url}</code></td>
+<td>URL after output cleanup</td>
+</tr>
+<tr class="even">
+<td><code>{title}</code></td>
+<td>Title of the page where you clicked, falling back to the label</td>
+</tr>
+<tr class="odd">
+<td><code>{domain}</code></td>
+<td>Destination hostname</td>
+</tr>
+</tbody>
+</table>
+<h3 id="paste-clickable-links-into-teams-or-another-editor">Paste
+clickable links into Teams or another editor</h3>
+<ol type="1">
+<li>Choose <strong>Breadcrumbs</strong> and <strong>Rich text</strong>
+in the popup or side panel.</li>
+<li>Check <strong>Preview</strong>, then select <strong>Copy</strong> or
+<strong>Stop and copy</strong>.</li>
+<li>Paste normally with Ctrl+V or ⌘+V on a Mac.</li>
+</ol>
+<figure>
+<img src="docs/screenshots/en/rich.png"
+alt="Breadcrumbs in Rich text with two clickable links and a menu step" />
+<figcaption aria-hidden="true">Breadcrumbs in Rich text with two
+clickable links and a menu step</figcaption>
+</figure>
+<p>The clipboard includes HTML and a plain text alternative. A rich text
+editor can show <strong>Find a book</strong> as ordinary text followed
+by a clickable <a href="https://example.org/search">Advanced search</a>
+link. With the default link display, an editor that strips formatting
+shows the URL after the label. Choose <strong>HTML source</strong> if
+you need the tags themselves.</p>
+<h3 id="url-cleanup-on-export">URL cleanup on export</h3>
+<p>Settings can remove <code>utm_*</code>, <code>gclid</code>,
+<code>fbclid</code>, fragments and specified query parameters from
+output. All cleanup options are off by default. Removing a required
+parameter may change the destination.</p>
+<figure>
+<img src="docs/screenshots/en/cleanup.png"
+alt="Remove tracking parameters or specify other names under URL cleanup on export" />
+<figcaption aria-hidden="true">Remove tracking parameters or specify
+other names under URL cleanup on export</figcaption>
+</figure>
+<p>If a URL appears to contain credentials, LinkRecorder asks before
+copying. Canceling the copy during <strong>Stop and copy</strong> still
+stops recording. Copies requested by a shortcut or context menu are held
+for review. Check the URLs and select <strong>Copy</strong> in the
+interface to confirm. Detection can miss sensitive information. Review
+URLs, titles and notes before saving or sharing.</p>
+<h2 id="recording-limits">Recording limits</h2>
+<ul>
+<li>LinkRecorder supports HTTP and HTTPS links. It does not capture
+address bar entries, automatic redirects, clicks inside closed shadow
+roots or pages where Chrome blocks extensions.</li>
+<li>A menu opening is detected when <code>aria-expanded</code> or a
+<code>details</code> element’s <code>open</code> state changes within
+two seconds of a click. Without <code>aria-expanded</code>, a change to
+the attributes of the element identified by <code>aria-controls</code>
+can reveal the menu. Hover-only menus and some custom menus cannot be
+detected.</li>
+<li>When a site intercepts normal navigation, LinkRecorder waits for
+evidence of navigation, such as a history change, until the next click
+or 30 seconds, whichever comes first. A different destination may
+prevent a match.</li>
+<li>For items with <code>role="link"</code> or
+<code>role="menuitem"</code> and no URL, LinkRecorder uses a destination
+detected in the same frame within three seconds.</li>
+<li>Back navigation uses main-frame history entries. If unavailable, URL
+matching may be ambiguous when a path visits the same URL
+repeatedly.</li>
+<li>Labels and source and destination titles are limited to 2,048
+characters each. Recording pauses if the estimated size exceeds 2 MiB or
+a clicked URL exceeds 32,768 characters. Copy your existing steps and
+remove unnecessary entries.</li>
+</ul>
+<p>See the <a href="PrivacyPolicy.html">privacy policy</a> for details
+about local storage, permissions and deletion.</p>
+</body>
+</html>

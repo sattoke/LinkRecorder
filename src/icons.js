@@ -1,5 +1,6 @@
 // Shared 24-unit line icons. Text labels remain available to assistive technology.
 const iconPaths = {
+  help: "M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0M9 9a3 3 0 1 1 4.5 2.6Q12 12.4 12 14M12 17h.01",
   link: "M10 13a5 5 0 0 0 7 0l4-4a5 5 0 0 0-7-7l-2 2M14 11a5 5 0 0 0-7 0l-4 4a5 5 0 0 0 7 7l2-2",
   heading: "M5 3v18M19 3v18M5 12h14",
   divider: "M3 12h18",

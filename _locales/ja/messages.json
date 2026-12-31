@@ -511,5 +511,14 @@
   },
   "selectionTools": {
     "message": "出力対象の選択"
+  },
+  "help": {
+    "message": "ヘルプ"
+  },
+  "guide": {
+    "message": "使い方・ヘルプ"
+  },
+  "webStore": {
+    "message": "Chrome ウェブストア"
   }
 }

@@ -574,6 +574,22 @@ summary {
 .options details {
   margin-bottom: 12px;
 }
+#separatorChoices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+#separatorChoices button {
+  min-width: 42px;
+  font-size: 18px;
+}
+#separatorPreview {
+  display: block;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  color: var(--accent);
+  font-weight: bold;
+}
 .options code {
   overflow-wrap: anywhere;
 }

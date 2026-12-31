@@ -107,6 +107,9 @@
   "settings": {
     "message": "設定"
   },
+  "separatorHint": {
+    "message": "候補を選ぶか、空白も含めて自由に入力できます。カスタムテキストにも同じ区切りを使います。"
+  },
   "separator": {
     "message": "パンくずリストの区切り"
   },

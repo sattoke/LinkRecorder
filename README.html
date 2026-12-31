@@ -51,6 +51,7 @@ download a file</a></li>
 <li><a href="#content-and-format">Content and format</a>
 <ul>
 <li><a href="#quick-copy-and-presets">Quick copy and presets</a></li>
+<li><a href="#breadcrumb-separator">Breadcrumb separator</a></li>
 <li><a href="#link-display-and-templates">Link display and
 templates</a></li>
 </ul></li>
@@ -112,8 +113,8 @@ follows new tabs and windows opened from a recorded tab, including
 further tabs opened from those pages.</li>
 <li>Select <strong>Stop and copy</strong>. An empty recording leaves the
 clipboard unchanged. Closing all recorded tabs stops recording without
-copying. If the badge shows <strong>ERR</strong>, open the extension to
-check the message and retry the copy if needed.</li>
+copying. If the extension icon shows an <strong>ERR</strong> badge, open
+the popup for error details. If copying failed, try copying again.</li>
 </ol>
 <figure>
 <img src="docs/screenshots/en/start.png"
@@ -396,6 +397,19 @@ alt="Name and save the current output settings as a preset" />
 <figcaption aria-hidden="true">Name and save the current output settings
 as a preset</figcaption>
 </figure>
+<h4 id="breadcrumb-separator">Breadcrumb separator</h4>
+<p>In <strong>Settings</strong>, go to <strong>Output</strong>, change
+<strong>Trail separator</strong>, and select <strong>Save</strong>.
+Choose the arrow to change the default <code>A &gt; B &gt; C</code> to
+<code>A → B → C</code>. Each suggested symbol includes a space on either
+side. Type directly in the field to omit the spaces or use another
+separator.</p>
+<figure>
+<img src="docs/screenshots/en/separator.png"
+alt="Preview the breadcrumb trail with an arrow separator" />
+<figcaption aria-hidden="true">Preview the breadcrumb trail with an
+arrow separator</figcaption>
+</figure>
 <h4 id="link-display-and-templates">Link display and templates</h4>
 <p><strong>Link display</strong> offers <strong>Link label</strong>
 (default), <strong>Destination page title</strong>, <strong>URL
@@ -403,10 +417,9 @@ only</strong>, <strong>Label and URL</strong>, and <strong>Text without
 link</strong>. If the destination title was unavailable for the recorded
 URL, the link label is used. URL lists and custom output ignore this
 setting. Tables always retain the URL column.</p>
-<p>You can change the separator for breadcrumbs and custom text. Custom
-templates expand as text. For example, use
-<code>{index}. {text} ({domain})</code> with the separator
-<code>→</code>.</p>
+<p>Custom text uses the same separator as breadcrumbs. Custom templates
+expand as text. For example, use <code>{index}. {text} ({domain})</code>
+with the separator <code>→</code>.</p>
 <table>
 <colgroup>
 <col style="width: 50%" />

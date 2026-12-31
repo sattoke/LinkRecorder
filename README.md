@@ -29,7 +29,7 @@ This guide covers LinkRecorder 1.0.0. If the store offers an earlier version, so
 
 1. Open an HTTP or HTTPS page, click the extension icon and select **Start recording**. **Include current page** is on by default. Turn it off to begin with the next link you click. Starting a new recording replaces the working list. Use **Saved recordings** first if you want to keep it.
 2. Follow some links. The icon badge shows **REC** until you have an item, then shows the item count. By default, recording follows new tabs and windows opened from a recorded tab, including further tabs opened from those pages.
-3. Select **Stop and copy**. An empty recording leaves the clipboard unchanged. Closing all recorded tabs stops recording without copying. If the badge shows **ERR**, open the extension to check the message and retry the copy if needed.
+3. Select **Stop and copy**. An empty recording leaves the clipboard unchanged. Closing all recorded tabs stops recording without copying. If the extension icon shows an **ERR** badge, open the popup for error details. If copying failed, try copying again.
 
 ![Start recording with Include current page checked in the popup](docs/screenshots/en/start.png)
 
@@ -156,11 +156,17 @@ Under **Output presets**, select **Share rich text**, **Instructions**, **Spread
 
 ![Name and save the current output settings as a preset](docs/screenshots/en/presets.png)
 
+#### Breadcrumb separator
+
+In **Settings**, go to **Output**, change **Trail separator**, and select **Save**. Choose the arrow to change the default `A > B > C` to `A → B → C`. Each suggested symbol includes a space on either side. Type directly in the field to omit the spaces or use another separator.
+
+![Preview the breadcrumb trail with an arrow separator](docs/screenshots/en/separator.png)
+
 #### Link display and templates
 
 **Link display** offers **Link label** (default), **Destination page title**, **URL only**, **Label and URL**, and **Text without link**. If the destination title was unavailable for the recorded URL, the link label is used. URL lists and custom output ignore this setting. Tables always retain the URL column.
 
-You can change the separator for breadcrumbs and custom text. Custom templates expand as text. For example, use `{index}. {text} ({domain})` with the separator ` → `.
+Custom text uses the same separator as breadcrumbs. Custom templates expand as text. For example, use `{index}. {text} ({domain})` with the separator ` → `.
 
 | Placeholder | Value |
 | --- | --- |

@@ -1,5 +1,20 @@
 const form = $("settings");
 const fields = [...form.querySelectorAll("[name]")];
+const separator = $("separator");
+function previewSeparator() {
+  $("separatorPreview").textContent = ["A", "B", "C"].join(separator.value);
+}
+separator.oninput = previewSeparator;
+for (const symbol of [">", "→", "›", "/", "|"]) {
+  const button = document.createElement("button");
+  button.type = "button";
+  button.textContent = symbol;
+  button.onclick = () => {
+    separator.value = " " + symbol + " ";
+    separator.dispatchEvent(new Event("input", { bubbles: true }));
+  };
+  $("separatorChoices").append(button);
+}
 async function load() {
   const { settings = {}, autoPanel = false } = await chrome.storage.local.get([
     "settings",
@@ -38,6 +53,7 @@ form.oninput = () => {
 };
 load()
   .then(() => {
+    previewSeparator();
     form.inert = false;
   })
   .catch(() => {

@@ -98,13 +98,20 @@ test("SPA, shadow links, Back, and settings", async (t) => {
   await ui.waitForSelector("#keys kbd");
   assert.equal(await ui.locator("#keys kbd").count(), 4);
   assert.equal(await ui.isChecked("#autoPanel"), false);
+  const separator = ui.locator("#separator");
+  assert.equal(await separator.inputValue(), " > ");
+  await ui.getByRole("button", { name: "→", exact: true }).click();
+  assert.equal(await ui.textContent("#separatorPreview"), "A → B → C");
+  await separator.fill(" :: ");
+  assert.equal(await ui.textContent("#separatorPreview"), "A :: B :: C");
   await ui.check("#autoPanel");
   await ui.check('[name="path"]');
   await ui.check('[name="utm"]');
-  await ui.click("#settings button");
+  await ui.click("#settings .primary");
   await ui.waitForSelector("#status:not(:empty)");
   await ui.reload();
   await ui.waitForFunction(() => document.querySelector("#autoPanel").checked);
+  assert.equal(await separator.inputValue(), " :: ");
   await ctx.route("https://example.org/**", (r) =>
     r.fulfill({
       contentType: "text/html",
@@ -378,7 +385,7 @@ test("An ordinary target=_blank child records after its opener closes", async (t
   await options.goto(worker.url().replace("background.js", "options.html"));
   await options.waitForSelector("#keys kbd");
   await options.selectOption('[name="displayMode"]', "title");
-  await options.click("#settings button");
+  await options.click("#settings .primary");
   await ui.waitForFunction(
     () =>
       document
@@ -624,7 +631,7 @@ test("Panel keeps controls visible, follows the latest item and respects a scrol
   await opts.goto(worker.url().replace("background.js", "options.html"));
   await opts.waitForSelector("#settings:not([inert])");
   await opts.selectOption("#theme", "light");
-  await opts.click("#settings button");
+  await opts.click("#settings .primary");
   await panel.waitForSelector('html[data-theme="light"]:not(.dark)');
   await opts.reload();
   await opts.waitForSelector("#settings:not([inert])");

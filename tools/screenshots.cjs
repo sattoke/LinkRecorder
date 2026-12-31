@@ -159,6 +159,9 @@ async function capture(lang) {
     await ui.waitForSelector("#settings:not([inert])");
     await ui.waitForSelector("#keys kbd");
     await snap("recording", "#settings fieldset:nth-of-type(2)");
+    await ui.getByRole("button", { name: "→", exact: true }).click();
+    await ui.getByRole("button", { name: "→", exact: true }).blur();
+    await snap("separator", "#settings fieldset:nth-of-type(3)");
     await snap("cleanup", "#settings fieldset:nth-of-type(4)");
     await ui.selectOption("#theme", "dark");
     await snap("theme", "#settings fieldset:first-child");

@@ -107,6 +107,9 @@
   "settings": {
     "message": "Settings"
   },
+  "separatorHint": {
+    "message": "Choose a symbol or type your own separator, including spaces. Custom text uses the same separator."
+  },
   "separator": {
     "message": "Trail separator"
   },

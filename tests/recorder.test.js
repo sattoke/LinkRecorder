@@ -660,3 +660,22 @@ test("Quick copy honors saved styles without overwriting the active preset or UR
   assert.equal(b.local.settings.separator, " > ");
   assert.equal(b.local.output.format, "json");
 });
+
+test("All breadcrumb formats preserve custom separators, spaces and empty strings", () => {
+  const formatLinks = vm.runInNewContext(
+    source("formatter") + "\nformatLinks",
+    {
+      URL,
+      URLSearchParams,
+    },
+  );
+  const links = ["A", "B"].map((text) => ({ kind: "menu", text, url: "" }));
+  for (const format of ["plain", "markdown", "html", "rich"]) {
+    for (const separator of [" → ", "", "::"]) {
+      assert.equal(
+        formatLinks(links, format, { separator }),
+        "A" + separator + "B",
+      );
+    }
+  }
+});

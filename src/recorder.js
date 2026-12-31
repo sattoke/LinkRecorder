@@ -94,7 +94,7 @@ async function record(state, msg) {
     await display(state);
   }
 }
-async function change(state, action, tab, format) {
+async function change(state, action, tab, options) {
   const active = state.tabId != null;
   delete state.result;
   delete state.error;
@@ -132,6 +132,7 @@ async function change(state, action, tab, format) {
         source: info?.text || String(tab.id),
         token,
         format: state.format,
+        structure: state.structure,
       };
       await replaceLinks(state, action === "current" ? [info] : []);
       break;
@@ -182,13 +183,13 @@ async function change(state, action, tab, format) {
         await replaceLinks(state, []);
       }
       break;
-    case "format":
-      if (formats.includes(format)) {
-        state.format = format;
-        await chrome.storage.local.set({ format });
-        await save(state);
-      }
+    case "output": {
+      const output = selection(options.structure, options.format);
+      Object.assign(state, output);
+      await chrome.storage.local.set({ output });
+      await save(state);
       break;
+    }
     default:
       return;
   }

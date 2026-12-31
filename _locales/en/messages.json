@@ -48,10 +48,10 @@
     "message": "Operation failed. Reopen LinkRecorder and try again."
   },
   "trail": {
-    "message": "Markdown breadcrumbs"
+    "message": "Breadcrumbs"
   },
   "list": {
-    "message": "Markdown numbered list"
+    "message": "Numbered list"
   },
   "urls": {
     "message": "URLs"
@@ -96,7 +96,7 @@
     "message": "Preview"
   },
   "format": {
-    "message": "Output format"
+    "message": "Format"
   },
   "target": {
     "message": "Recording tab"
@@ -111,7 +111,7 @@
     "message": "Trail separator"
   },
   "custom": {
-    "message": "Custom text"
+    "message": "Custom"
   },
   "template": {
     "message": "Text template"
@@ -120,7 +120,7 @@
     "message": "HTML source"
   },
   "tsv": {
-    "message": "Spreadsheet (TSV)"
+    "message": "TSV"
   },
   "utm": {
     "message": "Remove utm_*"
@@ -183,7 +183,7 @@
     "message": "Open menu"
   },
   "rich": {
-    "message": "Rich text breadcrumbs"
+    "message": "Rich text"
   },
   "includeCurrent": {
     "message": "Include current page"
@@ -217,5 +217,32 @@
   },
   "tabsLabel": {
     "message": "Recorded tabs"
+  },
+  "structure": {
+    "message": "Content"
+  },
+  "bullets": {
+    "message": "Bulleted list"
+  },
+  "tree": {
+    "message": "Hierarchy"
+  },
+  "table": {
+    "message": "Table"
+  },
+  "plain": {
+    "message": "Plain text"
+  },
+  "markdown": {
+    "message": "Markdown"
+  },
+  "csv": {
+    "message": "CSV"
+  },
+  "json": {
+    "message": "JSON"
+  },
+  "operation": {
+    "message": "Name"
   }
 }

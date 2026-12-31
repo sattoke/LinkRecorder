@@ -48,10 +48,10 @@
     "message": "操作に失敗しました。画面を開き直してください。"
   },
   "trail": {
-    "message": "Markdown形式のパンくずリスト"
+    "message": "パンくずリスト"
   },
   "list": {
-    "message": "Markdown形式の番号付きリスト"
+    "message": "番号付きリスト"
   },
   "urls": {
     "message": "URL一覧"
@@ -111,7 +111,7 @@
     "message": "パンくずリストの区切り"
   },
   "custom": {
-    "message": "カスタムテキスト"
+    "message": "カスタム"
   },
   "template": {
     "message": "テキストのテンプレート"
@@ -120,7 +120,7 @@
     "message": "HTMLソース"
   },
   "tsv": {
-    "message": "表計算用（TSV）"
+    "message": "TSV"
   },
   "utm": {
     "message": "utm_* を削除"
@@ -183,7 +183,7 @@
     "message": "メニューを開く"
   },
   "rich": {
-    "message": "リッチテキスト形式のパンくずリスト"
+    "message": "リッチテキスト"
   },
   "includeCurrent": {
     "message": "現在のページを含める"
@@ -217,5 +217,32 @@
   },
   "tabsLabel": {
     "message": "記録対象タブ"
+  },
+  "structure": {
+    "message": "出力内容"
+  },
+  "bullets": {
+    "message": "箇条書きリスト"
+  },
+  "tree": {
+    "message": "階層リスト"
+  },
+  "table": {
+    "message": "表"
+  },
+  "plain": {
+    "message": "プレーンテキスト"
+  },
+  "markdown": {
+    "message": "Markdown"
+  },
+  "csv": {
+    "message": "CSV"
+  },
+  "json": {
+    "message": "JSON"
+  },
+  "operation": {
+    "message": "操作名"
   }
 }

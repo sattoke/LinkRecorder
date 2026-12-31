@@ -63,19 +63,20 @@
         </form>
       </dialog>
       <section class="output">
-        <select id="format" data-label="format">
-          <option value="trail" data-msg="trail"></option>
-          <option value="rich" data-msg="rich"></option>
-          <option value="list" data-msg="list"></option>
-          <option value="html" data-msg="html"></option>
-          <option value="tsv" data-msg="tsv"></option>
-          <option value="custom" data-msg="custom"></option>
-          <option value="urls" data-msg="urls"></option></select
-        ><button id="copy" class="primary" data-msg="copy"></button>
+        <label
+          ><span data-msg="structure"></span
+          ><select id="structure"></select
+        ></label>
+        <label
+          ><span data-msg="format"></span
+          ><select id="format"></select
+        ></label>
+        <button id="copy" class="primary" data-msg="copy"></button>
       </section>
       <div id="richPreview" hidden data-label="preview"></div>
       <textarea id="preview" readonly rows="3" data-label="preview"></textarea>
     </main>
+    <script src="output.js"></script>
     <script src="icons.js"></script>
     <script src="ui.js"></script>
     <script src="popup.js"></script>

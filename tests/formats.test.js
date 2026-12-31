@@ -1,0 +1,63 @@
+const { test } = require("node:test");
+const assert = require("node:assert/strict");
+const vm = require("node:vm"),
+  fs = require("node:fs");
+const source = ["output", "formatter"]
+  .map((name) => fs.readFileSync(__dirname + "/../src/" + name + ".js", "utf8"))
+  .join("\n");
+const { formatLinks, combinations, selection } = vm.runInNewContext(
+  source + "\n({formatLinks,combinations,selection})",
+  { URL, URLSearchParams },
+);
+const rows = [
+  { id: 1, text: "Menu", kind: "menu", url: "" },
+  { id: 2, text: 'A,"b"', url: "https://example.org/a", parent: 1 },
+  { id: 3, text: "B", url: "https://example.org/b", parent: 1 },
+  { id: 4, text: "C", url: "https://example.org/c", parent: 2 },
+];
+test("All 34 supported output combinations produce content", () => {
+  let n = 0;
+  for (const [structure, formats] of Object.entries(combinations)) {
+    for (const format of formats) {
+      n++;
+      const text = formatLinks(rows, format, {}, structure);
+      assert.ok(text.length > 0);
+      assert.doesNotMatch(text, /undefined/);
+      assert.equal(selection(structure, format).format, format);
+      if (structure === "urls") assert.doesNotMatch(text, /Menu/);
+    }
+  }
+  assert.equal(n, 34);
+  assert.equal(selection("list", "csv").format, "markdown");
+});
+test("Tree follows parent links instead of interleaved click order", () => {
+  assert.equal(
+    formatLinks(rows, "plain", {}, "tree"),
+    '- Menu\n  - A,"b" (https://example.org/a)\n    - C (https://example.org/c)\n  - B (https://example.org/b)',
+  );
+  assert.match(
+    formatLinks(rows, "rich", {}, "tree"),
+    /<ul><li>Menu<ul><li>.*<ul><li>.*C<\/a><\/li><\/ul><\/li><li>.*B<\/a>/,
+  );
+});
+test("CSV quotes data, JSON exports no session metadata, Markdown tables escape pipes", () => {
+  assert.ok(
+    formatLinks(rows, "csv", {}, "table").includes(
+      '2,"A,""b""",https://example.org/a',
+    ),
+  );
+  assert.deepEqual(JSON.parse(formatLinks(rows, "json", {}, "table"))[0], {
+    index: 1,
+    text: "Menu",
+    url: null,
+  });
+  assert.equal(JSON.parse(formatLinks(rows, "json", {}, "urls")).length, 3);
+  assert.ok(
+    formatLinks(
+      [{ text: "A|B", url: "https://example.org/" }],
+      "markdown",
+      {},
+      "table",
+    ).includes("A\\|B"),
+  );
+});

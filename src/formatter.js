@@ -22,7 +22,6 @@ function linkInfo(text, url, kind) {
   };
 }
 
-const formats = ["trail", "rich", "list", "urls", "html", "tsv", "custom"];
 function cleanUrl(url, settings) {
   const dest = new URL(url);
   const names =
@@ -68,60 +67,203 @@ function escapeHTML(value) {
     .replace(/>/g, "&gt;")
     .replace(/"/g, "&quot;");
 }
-function formatLinks(links, format = "trail", settings = {}) {
-  let length = 0;
-  const delimiter = settings.separator ?? " > ";
-  const separator =
-    format === "rich"
-      ? escapeHTML(delimiter)
-      : ["trail", "custom", "plain"].includes(format)
-        ? delimiter
-        : "\n";
-  function line(link, i) {
-    const menu = link.kind === "menu";
-    const url = menu ? "" : cleanUrl(link.url, settings);
-    const text = link.text === link.url ? url : link.text;
-    if (format === "urls") return url;
-    if (format === "plain")
-      return menu || text === url ? text : text + " (" + url + ")";
-    if (format === "html" || format === "rich") {
-      if (menu) return escapeHTML(text);
-      return '<a href="' + escapeHTML(url) + '">' + escapeHTML(text) + "</a>";
-    }
-    if (format === "tsv")
-      return [i + 1, /^[=+@-]/.test(text) ? "'" + text : text, url].join("\t");
-    if (format === "custom") {
-      const values = {
-        text,
-        url,
-        title: link.title || text,
-        index: i + 1,
-        domain: menu ? "" : new URL(url).hostname,
-      };
-      return (settings.template || "{text} ({url})").replace(
-        /\{(text|url|title|index|domain)\}/g,
-        (_, name) => values[name],
-      );
-    }
-    const escaped = text.replace(/[\\[\]*_`<>~&]/g, "\\$&");
-    if (menu) return (format === "list" ? i + 1 + ". " : "") + escaped;
-    const dest = url.replace(/&/g, "&amp;");
-    return (
-      (format === "list" ? i + 1 + ". " : "") +
-      "[" +
-      escaped +
-      "](" +
-      (/[()]/.test(dest) ? "<" + dest + ">" : dest) +
-      ")"
+function escapeMarkdown(text) {
+  return text.replace(/[\\[\]*_`<>~&|]/g, "\\$&");
+}
+function markdownLink(label, url) {
+  const dest = url.replace(/&/g, "&amp;").replace(/\|/g, "%7C");
+  return (
+    "[" +
+    escapeMarkdown(label) +
+    "](" +
+    (/[()]/.test(dest) ? "<" + dest + ">" : dest) +
+    ")"
+  );
+}
+function spreadsheetCell(text, format) {
+  let value = String(text).replace(/[\t\r\n]+/g, " ");
+  if (/^\s*[=+@-]/.test(value)) value = "'" + value;
+  if (format === "csv" && /[",]/.test(value))
+    return '"' + value.replace(/"/g, '""') + '"';
+  return value;
+}
+function renderData(rows, format, urls, headers) {
+  if (format === "json")
+    return JSON.stringify(
+      rows.map(({ index, text, url }) =>
+        urls ? url : { index, text, url: url || null },
+      ),
+      null,
+      2,
     );
+  const separator = format === "csv" ? "," : "\t";
+  const data = rows.map((r) => (urls ? [r.url] : [r.index, r.text, r.url]));
+  if (!urls) data.unshift(headers);
+  return data
+    .map((row) =>
+      row.map((cell) => spreadsheetCell(cell, format)).join(separator),
+    )
+    .join(format === "csv" ? "\r\n" : "\n");
+}
+// Depth-first traversal keeps sibling order even if clicks alternated between tabs.
+function orderedTree(rows) {
+  const ids = new Set(rows.map((r) => r.id).filter(Boolean)),
+    children = new Map();
+  for (const row of rows) {
+    const key = ids.has(row.parent) ? row.parent : null;
+    if (!children.has(key)) children.set(key, []);
+    children.get(key).push(row);
   }
-  return links
-    .filter((link) => format !== "urls" || link.kind !== "menu")
+  const result = [],
+    stack = (children.get(null) || [])
+      .map((row) => ({ row, depth: 0 }))
+      .reverse();
+  while (stack.length) {
+    const { row, depth } = stack.pop();
+    result.push({ ...row, depth });
+    const descendants = row.id && children.get(row.id);
+    if (descendants)
+      for (let i = descendants.length - 1; i >= 0; i--)
+        stack.push({ row: descendants[i], depth: depth + 1 });
+  }
+  return result;
+}
+function renderTree(rows, html, render, bounded) {
+  let previous = -1;
+  return (
+    rows
+      .map((row) => {
+        const level = row.depth;
+        if (!html)
+          return bounded("  ".repeat(level) + "- " + render(row) + "\n");
+        const start =
+          level > previous
+            ? "<ul><li>"
+            : "</li>" + "</ul></li>".repeat(previous - level) + "<li>";
+        previous = level;
+        return bounded(start + render(row));
+      })
+      .join("")
+      .trimEnd() + (html ? "</li></ul>".repeat(previous + 1) : "")
+  );
+}
+function formatLinks(
+  links,
+  format = "markdown",
+  settings = {},
+  structure = "trail",
+) {
+  const html = format === "html" || format === "rich";
+  const markdown = format === "markdown";
+  const urls = structure === "urls";
+  const escape = html ? escapeHTML : markdown ? escapeMarkdown : (s) => s;
+  const headers = [
+    "No.",
+    globalThis.chrome?.i18n?.getMessage("operation") || "Name",
+    "URL",
+  ];
+  const rows = links
+    .filter((l) => !urls || l.url)
     .map((link, i) => {
-      const output = line(link, i);
-      length += output.length + separator.length;
-      if (length > 8 * 1024 * 1024) throw Error("capacity");
-      return output;
+      const url = link.url ? cleanUrl(link.url, settings) : "";
+      const text = urls || link.text === link.url ? url : link.text;
+      return { ...link, text, url, index: i + 1 };
+    });
+  if (!rows.length) return "";
+  if (["csv", "tsv", "json"].includes(format))
+    return renderData(rows, format, urls, headers);
+  let length = 0;
+  function bounded(text) {
+    length += text.length;
+    if (length > 8 * 1024 * 1024) throw Error("capacity");
+    return text;
+  }
+  function render(row) {
+    const { text, url } = row;
+    if (!url) return escape(text);
+    if (html)
+      return '<a href="' + escapeHTML(url) + '">' + escapeHTML(text) + "</a>";
+    if (markdown) return markdownLink(text, url);
+    return text === url || structure === "table"
+      ? text
+      : text + " (" + url + ")";
+  }
+  if (structure === "tree")
+    return renderTree(orderedTree(rows), html, render, bounded);
+  if (structure === "table") {
+    if (html)
+      return (
+        "<table><thead><tr>" +
+        headers.map((h) => "<th>" + escape(h) + "</th>").join("") +
+        "</tr></thead><tbody>" +
+        rows
+          .map(
+            (r) =>
+              "<tr><td>" +
+              r.index +
+              "</td><td>" +
+              render(r) +
+              "</td><td>" +
+              escape(r.url) +
+              "</td></tr>",
+          )
+          .join("") +
+        "</tbody></table>"
+      );
+    const line = (cells) =>
+      markdown ? "| " + cells.join(" | ") + " |" : cells.join("\t");
+    return [
+      line(headers),
+      ...(markdown ? ["| ---: | --- | --- |"] : []),
+      ...rows.map((r) => line([r.index, render(r), escape(r.url)])),
+    ].join("\n");
+  }
+  const tag =
+    structure === "list" ? "ol" : structure === "bullets" ? "ul" : null;
+  if (html && tag)
+    return (
+      "<" +
+      tag +
+      ">" +
+      rows.map((r) => "<li>" + render(r) + "</li>").join("") +
+      "</" +
+      tag +
+      ">"
+    );
+  const separator =
+    structure === "trail" || structure === "custom"
+      ? (settings.separator ?? " > ")
+      : html
+        ? "<br>"
+        : "\n";
+  return rows
+    .map((row) => {
+      if (structure === "custom") {
+        const values = {
+          ...row,
+          title: row.title || row.text,
+          domain: row.url ? new URL(row.url).hostname : "",
+        };
+        const template = settings.template || "{text} ({url})";
+        return bounded(
+          template
+            .split(/(\{(?:text|url|title|index|domain)\})/g)
+            .map((part, i) => {
+              if (i % 2 === 0)
+                return html ? escapeHTML(part).replace(/\n/g, "<br>") : part;
+              const name = part.slice(1, -1);
+              return escape(String(values[name]));
+            })
+            .join(""),
+        );
+      }
+      const prefix =
+        structure === "list"
+          ? row.index + ". "
+          : structure === "bullets"
+            ? "- "
+            : "";
+      return bounded(prefix + render(row));
     })
-    .join(separator);
+    .join(html && structure !== "urls" ? escapeHTML(separator) : separator);
 }

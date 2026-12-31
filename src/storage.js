@@ -104,6 +104,10 @@ async function loadState() {
     : {
         count: 0,
         bytes: 0,
-        format: (await chrome.storage.local.get("format")).format || "trail",
+        ...(await readOutput()),
       };
+}
+async function readOutput() {
+  const { output = {} } = await chrome.storage.local.get("output");
+  return selection(output.structure, output.format);
 }

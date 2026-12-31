@@ -222,13 +222,43 @@ test("Menu openers precede delayed links and closing a menu adds no step", async
   await ui.waitForFunction(() =>
     document.querySelector("#preview").value.startsWith("メニュー > "),
   );
-  await ui.selectOption("#format", "urls");
+  await ui.selectOption("#structure", "table");
+  await ui.waitForFunction(() =>
+    document.querySelector("#preview").value.startsWith("| No."),
+  );
+  await ui.selectOption("#format", "json");
+  await ui.waitForFunction(() =>
+    document.querySelector("#preview").value.startsWith("["),
+  );
+  await ui.reload();
+  await ui.waitForFunction(
+    () => document.querySelector("#format").value === "json",
+  );
+  assert.equal(await ui.inputValue("#structure"), "table");
+  await ui.selectOption("#structure", "trail");
+  await ui.waitForFunction(() =>
+    document.querySelector("#preview").value.startsWith("メニュー > "),
+  );
+  assert.equal(await ui.inputValue("#format"), "markdown");
+  assert.equal(
+    await ui.locator("#format option[value=csv]").isDisabled(),
+    true,
+  );
+  await ui.selectOption("#format", "plain");
+  await ui.waitForFunction(() =>
+    document.querySelector("#preview").value.includes("Other (https://"),
+  );
+  await ui.selectOption("#structure", "urls");
   await ui.waitForFunction(
     () =>
       document.querySelector("#preview").value ===
       "https://example.org/use\nhttps://example.org/other",
   );
 
+  await ui.selectOption("#structure", "trail");
+  await ui.waitForFunction(() =>
+    document.querySelector("#preview").value.includes("Other (https://"),
+  );
   await ui.selectOption("#format", "rich");
   await ui.waitForSelector("#richPreview a:nth-of-type(2)");
   await ui.click("#stop");

@@ -116,6 +116,7 @@ function startBrowser() {
     }));
     vm.runInContext(
       [
+        "output",
         "formatter",
         "storage",
         "branches",
@@ -236,8 +237,11 @@ test("Markdown escaping, whitespace and alternate formats", () => {
     formatLinks([entry]),
     String.raw`[A \[B\]](<https://example.org/)>)`,
   );
-  assert.equal(formatLinks([entry], "list"), "1. " + formatLinks([entry]));
-  assert.equal(formatLinks([entry], "urls"), entry.url);
+  assert.equal(
+    formatLinks([entry], "markdown", {}, "list"),
+    "1. " + formatLinks([entry]),
+  );
+  assert.equal(formatLinks([entry], "plain", {}, "urls"), entry.url);
   assert.equal(linkInfo("", tab.url).text, tab.url);
   for (const url of ["mailto:a@example.org", "invalid", "javascript:void(0)"])
     assert.equal(linkInfo("x", url), null);
@@ -283,14 +287,18 @@ test("Export filtering preserves other fields, escapes HTML and flags secrets", 
   assert.equal(sensitive(links, {}), true);
   assert.equal(sensitive(links, opts), false);
   assert.equal(
-    formatLinks(links, "custom", opts),
+    formatLinks(links, "plain", opts, "custom"),
     "1 example.org Page https://example.org/?q=a%20b",
   );
   assert.equal(
     formatLinks(links, "html", opts),
     '<a href="https://example.org/?q=a%20b">=a&lt;b</a>',
   );
-  assert.ok(formatLinks(links, "tsv", opts).startsWith("1\t'=a<b\t"));
+  assert.ok(
+    formatLinks(links, "tsv", opts, "table")
+      .split("\n")[1]
+      .startsWith("1\t'=a<b\t"),
+  );
 });
 test("Back trims only path mode and respects click options", async () => {
   const b = startBrowser();
@@ -352,16 +360,24 @@ test("A menu step is plain text in a manual and excluded from URL exports", asyn
   );
   const links = (await b.inspect()).links;
   assert.equal(sensitive(links, {}), false);
-  assert.equal(formatLinks(links, "urls"), "https://example.org/use");
   assert.equal(
-    formatLinks(links, "list"),
+    formatLinks(links, "plain", {}, "urls"),
+    "https://example.org/use",
+  );
+  assert.equal(
+    formatLinks(links, "markdown", {}, "list"),
     "1. 資料・情報の利用\n2. [サービス概要](https://example.org/use)",
   );
   assert.equal(formatLinks(links.slice(0, 1), "html"), "資料・情報の利用");
   assert.equal(
-    formatLinks(links.slice(0, 1), "custom", {
-      template: "{text}{domain}{url}",
-    }),
+    formatLinks(
+      links.slice(0, 1),
+      "plain",
+      {
+        template: "{text}{domain}{url}",
+      },
+      "custom",
+    ),
     "資料・情報の利用",
   );
 });

@@ -122,8 +122,7 @@ LinkRecorder</a>
 <ul>
 <li><a href="#記録方法"><span class="toc-section-number">1.6.1</span>
 記録方法</a></li>
-<li><a href="#出力形式"><span class="toc-section-number">1.6.2</span>
-出力形式</a></li>
+<li><a href="#出力内容と出力形式"><span class="toc-section-number">1.6.2</span> 出力内容と出力形式</a></li>
 <li><a href="#teamsなどにリンク付きで貼り付ける"><span class="toc-section-number">1.6.3</span>
 Teamsなどにリンク付きで貼り付ける</a></li>
 <li><a href="#urlの整理"><span class="toc-section-number">1.6.4</span>
@@ -211,9 +210,32 @@ URLの整理</a></li>
 &gt; B」となります。「進む」で削除済みの枝は復元しません。</p></li>
 <li><p>中クリックの記録と、同じページ内のアンカーの除外を個別に選べます。</p></li>
 </ul>
-<h3 data-number="1.6.2" id="出力形式"><span class="header-section-number">1.6.2</span> 出力形式</h3>
-<p>リスト下の選択欄で、Markdown形式のパンくずリスト、Markdown形式の番号付きリスト、リッチテキスト形式のパンくずリスト、HTMLソース、表計算用のTSV、カスタムテキスト、URL一覧を切り替えます。形式と設定はブラウザを終了しても保持します。</p>
-<p>両形式のパンくずリストとカスタムテキストの区切りを設定できます。カスタムはプレーンテキストとして展開します。例えばテンプレートを
+<h3 data-number="1.6.2" id="出力内容と出力形式"><span class="header-section-number">1.6.2</span> 出力内容と出力形式</h3>
+<p>ポップアップまたはサイドパネルの「出力内容」で構造を、「出力形式」で表現方法を選びます。記録停止後にも変更できます。選択した組み合わせを保持し、対応しない形式は選択できないようにしています。選択を維持できない場合はMarkdownに切り替わります。</p>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>出力内容</th>
+<th>選べる出力形式</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>パンくずリスト、番号付きリスト、箇条書きリスト、階層リスト、カスタム</td>
+<td>プレーンテキスト、Markdown、リッチテキスト、HTMLソース</td>
+</tr>
+<tr class="even">
+<td>表、URL一覧</td>
+<td>上記4形式とTSV、CSV、JSON</td>
+</tr>
+</tbody>
+</table>
+<p>階層リストではタブを開いた時点の親子関係を使ってすべての枝を表示します。表には番号・操作名・URLを出力します。URL一覧はメニュー操作を省略します。</p>
+<p>パンくずリストとカスタムテキストの区切りを設定できます。カスタムはプレーンテキストとして展開します。例えばテンプレートを
 <code>{index}. {text} ({domain})</code> にし、区切りを「 →
 」にできます。</p>
 <table>
@@ -249,7 +271,7 @@ URLの整理</a></li>
 <h3 data-number="1.6.3" id="teamsなどにリンク付きで貼り付ける"><span class="header-section-number">1.6.3</span>
 Teamsなどにリンク付きで貼り付ける</h3>
 <ol type="1">
-<li>アイコンまたはサイドパネルから「リッチテキスト形式のパンくずリスト」を選択します。記録停止後でも形式を変更できます。</li>
+<li>アイコンまたはサイドパネルから出力内容に「パンくずリスト」、出力形式に「リッチテキスト」を選びます。記録停止後でも形式を変更できます。</li>
 <li>プレビューを確認して「コピー」または「停止してコピー」を押します。</li>
 <li>貼り付け先で通常の貼り付け（Ctrl+V、Macでは⌘+V）を使います。</li>
 </ol>

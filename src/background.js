@@ -1,4 +1,5 @@
 importScripts(
+  "output.js",
   "formatter.js",
   "storage.js",
   "branches.js",
@@ -92,7 +93,7 @@ async function control(state, msg) {
       delete state.result;
       await replaceLinks(state, links);
       await display(state);
-    } else await change(state, msg.action, tab, msg.format);
+    } else await change(state, msg.action, tab, msg);
   }
   const saved = await session.get("notice");
   state = await loadState();
@@ -100,7 +101,12 @@ async function control(state, msg) {
   let preview = "";
   const { settings = {} } = await chrome.storage.local.get("settings");
   try {
-    preview = formatLinks(outputRows(state, links), state.format, settings);
+    preview = formatLinks(
+      outputRows(state, links),
+      state.format,
+      settings,
+      state.structure,
+    );
   } catch {
     saved.notice = "capacity";
   }

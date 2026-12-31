@@ -4,8 +4,13 @@ async function copy(state) {
     const links = outputRows(state, await readLinks(state));
     const { settings = {} } = await chrome.storage.local.get("settings");
     const rich = state.format === "rich";
-    text = formatLinks(links, rich ? "plain" : state.format, settings);
-    if (rich) html = formatLinks(links, "rich", settings);
+    text = formatLinks(
+      links,
+      rich ? "plain" : state.format,
+      settings,
+      state.structure,
+    );
+    if (rich) html = formatLinks(links, "rich", settings, state.structure);
   } catch (error) {
     console.error(error);
     return false;

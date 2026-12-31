@@ -84,7 +84,8 @@ function render() {
   );
   $("jump").hidden = !active;
   $("source").title = $("source").textContent;
-  $("format").value = state.format;
+  $("structure").value = state.structure;
+  updateFormats(state.structure, state.format);
   const rich = state.format === "rich";
   $("preview").hidden = rich || !state.count;
   $("preview").value = rich ? "" : state.preview;
@@ -92,20 +93,12 @@ function render() {
   box.hidden = !rich || !state.count;
   box.replaceChildren();
   if (rich) {
-    // The formatter emits escaped text and HTTP(S) anchors only.
     const doc = new DOMParser().parseFromString(state.preview, "text/html");
-    for (const node of doc.body.childNodes) {
-      if (node.nodeName !== "A") {
-        box.append(node.textContent);
-        continue;
-      }
-      const a = document.createElement("a");
-      a.href = node.href;
-      a.target = "_blank";
-      a.rel = "noopener noreferrer";
-      a.textContent = node.textContent;
-      box.append(a);
+    for (const link of doc.links) {
+      link.target = "_blank";
+      link.rel = "noopener noreferrer";
     }
+    box.replaceChildren(...doc.body.childNodes);
   }
   $("items").replaceChildren(...state.links.map(row));
   $("start").hidden = $("includeRow").hidden = active;
@@ -125,9 +118,11 @@ function render() {
 async function run(action, extra = {}, onSuccess) {
   if (busy) return;
   busy = true;
+  $("structure").disabled = $("format").disabled = true;
   try {
     const next = await chrome.runtime.sendMessage({
       action,
+      structure: $("structure").value,
       format: $("format").value,
       ...extra,
     });
@@ -151,6 +146,7 @@ async function run(action, extra = {}, onSuccess) {
     $("notice").textContent = t("unexpected");
   } finally {
     busy = false;
+    $("structure").disabled = $("format").disabled = false;
   }
 }
 function edit(links, direction = "edit") {
@@ -226,7 +222,19 @@ $("start").onclick = () => {
 };
 for (const id of ["stop", "pause", "clear", "copy"])
   $(id).onclick = () => run(id);
-$("format").onchange = () => run("format");
+for (const name of Object.keys(combinations))
+  $("structure").add(new Option(t(name), name));
+for (const name of dataFormats) $("format").add(new Option(t(name), name));
+function updateFormats(structure, format) {
+  for (const opt of $("format").options)
+    opt.disabled = !combinations[structure].includes(opt.value);
+  $("format").value = selection(structure, format).format;
+}
+$("structure").onchange = () => {
+  updateFormats($("structure").value, $("format").value);
+  run("output");
+};
+$("format").onchange = () => run("output");
 run("view");
 $("settings").onclick = () => chrome.runtime.openOptionsPage();
 const inPopup = chrome.extension.getViews({ type: "popup" }).includes(window);

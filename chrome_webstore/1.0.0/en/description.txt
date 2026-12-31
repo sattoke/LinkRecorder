@@ -1,0 +1,28 @@
+How did you get to that page?
+
+LinkRecorder records the links you click and the menus you open. Share a short trail of linked breadcrumbs or turn the same recording into numbered instructions with notes.
+
+For example, a guide to a library search might start like this:
+
+City Library > Find a book > Advanced search
+
+Readers can follow the links and see which menu to open, even when the menu itself has no URL.
+
+Getting started
+1. Open LinkRecorder on a web page and choose Start recording.
+2. Follow the links as usual. Check the side panel to see each step.
+3. Uncheck detours, edit labels, and add headings or notes.
+4. Choose the content and format, then select Stop and copy.
+
+Choose a format for your audience
+• Paste clickable links into a chat or document using rich text.
+• Copy Markdown breadcrumbs or instructions for a README or wiki.
+• Export a table or URL list as TSV or CSV for a spreadsheet.
+• Plain text, HTML source and JSON are also available. Formats depend on the selected content.
+
+Recording and privacy
+Automatic recording begins only when you start it. By default, it follows tabs opened from a recorded tab. You can limit recording to the starting tab. Recording ordinary button clicks is optional and off by default.
+
+Link labels, URLs, page titles and menu names are processed on your device. Save a named copy to keep it across browser sessions, edit it later or continue recording. The developer does not receive your recordings. Review URLs and titles before sharing them.
+
+LinkRecorder works on HTTP and HTTPS pages. Some custom menus and pages where Chrome restricts extensions cannot be recorded.

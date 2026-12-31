@@ -9,14 +9,14 @@ VERSION_FILE = VERSION
 MANIFEST_SRC = manifest.json.tmpl
 MANIFEST_DST = manifest.json
 
-DOCS = README.html README.en.html PrivacyPolicy.html PrivacyPolicy.en.html
+DOCS = README.html README.ja.html PrivacyPolicy.html PrivacyPolicy.ja.html
 
 .PHONY: all
 all: $(MANIFEST_DST) $(DOCS)
 
 $(DOCS): %.html: %.md README.css Makefile
-	$(PANDOC) $(PANDOC_OPTIONS) --metadata=title:"$(if $(findstring PrivacyPolicy,$@),$(if $(findstring .en.,$@),LinkRecorder Privacy Policy,LinkRecorder プライバシーポリシー),LinkRecorder)" --metadata=lang:$(if $(findstring .en.,$@),en,ja) --css README.css --output $@ $<
-	$(SED) -i -E 's/href="(README|PrivacyPolicy)(\.en)?\.md"/href="\1\2.html"/g' $@
+	$(PANDOC) $(PANDOC_OPTIONS) --metadata=title:"$(if $(findstring PrivacyPolicy,$@),$(if $(findstring .ja.,$@),LinkRecorder プライバシーポリシー,LinkRecorder Privacy Policy),LinkRecorder)" --metadata=lang:$(if $(findstring .ja.,$@),ja,en) --css README.css --output $@ $<
+	$(SED) -i -E 's/href="(README|PrivacyPolicy)(\.ja)?\.md"/href="\1\2.html"/g' $@
 
 $(MANIFEST_DST): $(MANIFEST_SRC) $(VERSION_FILE)
 	$(SED)  s/__VERSION__/$$(cat $(VERSION_FILE))/g < $(MANIFEST_SRC) > $(MANIFEST_DST)
@@ -31,4 +31,4 @@ test:
 
 package: $(MANIFEST_DST) test
 	mkdir -p dist
-	zip -FS -r dist/LinkRecorder-$$(cat VERSION).zip manifest.json src _locales icons/chain/*.png LICENSE PrivacyPolicy.md PrivacyPolicy.en.md PrivacyPolicy.html PrivacyPolicy.en.html
+	zip -FS -r dist/LinkRecorder-$$(cat VERSION).zip manifest.json src _locales icons/chain/*.png LICENSE PrivacyPolicy.md PrivacyPolicy.ja.md PrivacyPolicy.html PrivacyPolicy.ja.html

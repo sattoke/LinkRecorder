@@ -1,153 +1,156 @@
 # LinkRecorder
 
-[English](README.en.md) · [プライバシーポリシー](PrivacyPolicy.md)
+**English** | [日本語](README.ja.md) · [Privacy policy](PrivacyPolicy.md)
 
-Chromeでクリックしたリンクを順番に記録し、Markdownのパンくずリストなどにしてコピーできます。ページの操作手順をまとめたり、調査経路を共有したりするときに使えます。画面はChromeの表示言語に応じて日本語または英語になります。
+LinkRecorder is a Chrome extension that records the links you follow and the menus you open. Copy a short trail of clickable links, turn the same recording into numbered instructions, or export a table of URLs. The interface is available in English and Japanese, depending on Chrome's display language.
 
-## インストール
+## Install from a ZIP or source
 
-1. Chrome 116以降で、配布ZIPを展開します。[リポジトリ](https://github.com/sattoke/LinkRecorder)のクローンからも読み込めます。
-2. `chrome://extensions/` で「デベロッパー モード」を有効にします。
-3. 「パッケージ化されていない拡張機能を読み込む」で、manifest.jsonがあるフォルダを指定します。
-4. すでに開いているWebページは再読み込みします。更新時は拡張機能と対象ページを再読み込みしてください。更新前に必要な記録をコピーしてください。
+1. Use Chrome 116 or later. Extract the release ZIP or clone the [repository](https://github.com/sattoke/LinkRecorder).
+2. Open `chrome://extensions/` and turn on **Developer mode**.
+3. Choose **Load unpacked** and select the folder containing `manifest.json`.
+4. Reload any web pages that were already open. Before updating the extension, copy or save any work you want to keep. Reload both the extension and the pages you plan to record.
 
-## 最初の記録
+## Make your first recording
 
-1. HTTPまたはHTTPSのページで拡張機能のアイコンを押し、「記録開始」を押します。「現在のページを含める」は初期状態でオンです。オフにすると次にクリックしたリンクから記録します。新しい記録を開始すると作業中の内容は置き換わります。残したい場合は先に「保存した記録」で保存してください。
-2. リンクをクリックします。アイコンのバッジは0件のときはREC、1件以上で件数を表示します。初期状態では記録対象タブから新しく開いたタブやウィンドウも再帰的に追跡します。
-3. 「停止してコピー」を選びます。空の記録ではクリップボードを変更しません。記録対象タブをすべて閉じた場合はコピーせずに停止します。ERRが出た場合は拡張機能アイコンから詳細を確認し、必要に応じて再コピーしてください。
+1. Open an HTTP or HTTPS page, click the extension icon and select **Start recording**. **Include current page** is on by default. Turn it off to begin with the next link you click. Starting a new recording replaces the working list. Use **Saved recordings** first if you want to keep it.
+2. Follow some links. The icon badge shows **REC** until you have an item, then shows the item count. By default, recording follows new tabs and windows opened from a recorded tab, including further tabs opened from those pages.
+3. Select **Stop and copy**. An empty recording leaves the clipboard unchanged. Closing all recorded tabs stops recording without copying. If the badge shows **ERR**, open the extension to check the message and retry the copy if needed.
 
-チェック状態はポップアップ・サイドパネル・キーボードショートカットで共有し、次回も保持します。右クリックメニューでは設定に関係なく「記録開始」（現在のページを含めない）と「現在のページを含めて開始」のどちらかを選択できます。
+The popup, side panel and keyboard shortcut share the **Include current page** preference across sessions. The right-click menu offers two explicit choices regardless of that preference. **Start recording** skips the current page and **Start with current page** includes it.
 
-出力例
-
-```markdown
-[製品一覧](https://example.com/products/) > [製品A](https://example.com/products/a/)
-```
-
-## マニュアル用のメニュー操作
-
-メニューを開いたときはボタンの名前をURLなしの手順として記録します。例えば「資料・情報の利用」を開いて「サービス概要」を選ぶと、次のように出力されます。
+A Markdown breadcrumb trail looks like this.
 
 ```markdown
-資料・情報の利用 > [サービス概要](https://www.ndl.go.jp/use)
+[Products](https://example.com/products/) > [Product A](https://example.com/products/a/)
 ```
 
-メニューを閉じる操作は記録しません。同じ名前のボタンとリンクを続けて押した場合は両方を残します。メニュー名は編集でき、URL一覧では省略します。カスタム出力のメニュー項目では `{url}` と `{domain}` は空欄です。
+## Include menu actions in a guide
 
-## 編集とサイドパネル
+When you open a supported menu, LinkRecorder adds the button label as a step without a URL. For example, opening **Find a book** and selecting **Advanced search** gives you this trail.
 
-ポップアップ上部の「サイドパネル」を押すと、ページの横に記録一覧を表示できます。初回の案内は「×」で閉じるか、サイドパネルを一度開くと以降は表示されません。
+```markdown
+Find a book > [Advanced search](https://example.org/search)
+```
 
-「記録開始時にサイドパネルを自動で開く」は初期状態でオフです。初回案内での変更はすぐに保存されます。後から設定画面で変更する場合は「保存」を押してください。オンにすると、ポップアップ、右クリックメニュー、ショートカットから記録を開始するときにサイドパネルを開きます。
+Closing the menu adds no step. If a menu and its link have the same label, both steps remain. You can edit the menu label. URL lists omit menu steps, and custom templates leave `{url}` and `{domain}` empty for them.
 
-サイドパネルでは、一覧を下端までスクロールすると新しい記録に追従します。上にスクロールして過去の項目を読んでいる間はその位置を維持します。プレビューはサイドパネルでは初期状態で開き、ポップアップでは折りたたまれます。リンク名にマウスを重ねると完全なURLを確認できます。「記録タブを表示」で対象に戻ります。
+## Edit in the popup or side panel
 
-- リンク名をクリックすると名前とURLを変更できます。「追加」でリンク・メニュー・操作・説明文・見出し・区切り線を手動追加、ドラッグで並べ替えられます。行にマウスを重ねると削除用の「×」が表示されます。
-- 各行の「⋮」から上下移動・削除・複製を行ったり、上または下に項目を挿入したりできます。リンクのある項目は元のURLを新しいタブで開けます。分岐点の下に挿入した項目は各分岐に共通の手順になります。
-- 項目を編集するときに「操作手順用の注釈」を入力すると、出力内容が「操作手順」のときだけ操作の下に補足が表示されます。
-- 行のチェックを外すと記録を残して出力から除外します。全選択・全解除・反転もできます。階層リストでは除外した親を飛ばして子を表示します。
-- 「元に戻す」「やり直す」は画面を開いている間の編集に使えます。外部からの更新や画面を閉じる操作で編集履歴は消えます。編集履歴がなければ「元に戻す」で最後の1件を取り消します。
-- 記録中も「一時停止」「再開」「コピー」が使えます。停止後に「全削除」で記録を消去できます。
-- 別の画面で記録が更新された場合、古い内容での上書きを防ぐために編集を拒否します。最新の一覧を確認して再度編集してください。
+Choose **Side panel** at the top of the popup to work beside the page. The introductory tip disappears after you dismiss it or open the side panel.
 
-### 記録の続きから再開する
+**Open the side panel when recording starts** is off by default. Changing it in the tip saves it immediately. In **Settings**, select **Save** to apply the change. With this option enabled, starting from the popup, context menu or keyboard shortcut opens the panel.
 
-停止済みの記録や保存した記録を開いた状態で、「続きから記録」を押すと、表示中のタブで次の操作から記録を再開します。現在のページは重ねて追加しません。前回のタブは自動で開きません。経路の整理には元の記録の設定を使います。「新規記録」を選ぶと作業中の内容が置き換わります。
+Scroll to the bottom of the list to follow new steps automatically. Scroll up to read earlier steps without losing your place. **Preview** starts expanded in the side panel and collapsed in the popup. Hover over a link label to see its full URL. **Go to recording tab** returns you to the selected tab.
 
-## ページやリンクの追加
+- Click a label to edit the text and URL. Use **Add** to insert a link, menu, button, action, note, heading or divider. Drag rows to reorder them. Hover over a row to reveal the delete button.
+- Open **⋮** to move, delete or duplicate an item, or insert one above or below it. You can open the original URL in a new tab. A step inserted below a branch point becomes part of all its branches.
+- **Note for instructions** adds a comment below the step only in **Instructions** output.
+- Uncheck a row to omit it from the output while keeping it available for editing. **Select all**, **Select none** and **Invert** adjust the selection in bulk. In a hierarchy, children of an excluded item move up to the nearest included parent.
+- **Undo** and **Redo** work while the view stays open. Closing it or receiving changes from another view clears the edit history. With no history, **Undo** removes the last item.
+- You can pause, resume and copy during recording. After stopping, **Clear** removes the working list.
+- If another view changes the recording, LinkRecorder rejects edits based on an outdated list. Review the updated list and try again.
 
-「追加」の右隣にある書類と＋のアイコン「現在のページを追加」は表示中のHTTP・HTTPSページを末尾に追加します。リンクの右クリックメニューから「リンクを記録に追加」を選ぶと、リンクを開かずに追加できます。リンク名を取得できない場合はURLを使います。どちらも自動記録の開始や再開は行いません。対象外のタブから追加しても、そのタブは自動記録の対象に加わりません。
+### Continue a recording
 
-## 保存した記録とファイル保存
+With a stopped or saved recording open, choose **Continue recording**. The next action in the current tab extends the previous path. LinkRecorder skips adding the current page a second time and leaves previously closed tabs closed. It keeps the original path-trimming setting. **Start new** replaces the working list.
 
-- 「保存した記録」で記録名を入力し「名前を付けて保存」を押すと、チェックを外した項目や他のタブの分岐を含む全項目を端末内に保存します。URLの整理前の元データが含まれます。保存は毎回新しいコピーを作ります。
-- 記録を停止してから保存した記録を選んで「開く」を押すと、編集と再出力ができます。出力内容と形式を復元し、リンク表示やURL整理には現在の設定を使います。「全削除」は作業中の一覧だけに適用されます。保存したコピーは「保存した記録」の「削除」で個別に消せます。
-- 「コピー」右側の「⌄」から選べる「ファイル保存」はプレビューに表示した内容をダウンロードします。Markdownは .md、プレーンテキストは .txt、リッチテキストとHTMLソースはブラウザで開ける .html になります。表やURL一覧では .csv、.tsv、.json も選べます。CSVとTSVにはUTF-8のBOMを付けます。
+## Add a page or link
 
-## キーボード操作
+The document icon with a plus sign beside **Add** is **Add current page**. It appends the active HTTP or HTTPS page. To add a link without visiting it, right-click it and choose **Add link to recording**. If its label is unavailable, the URL becomes the label.
 
-| 割り当て候補 | 操作 |
+These actions leave automatic recording in its current state. Adding a page or link from a tab outside the recording keeps that tab outside the recording.
+
+## Save a recording or download a file
+
+- Under **Saved recordings**, enter a name and choose **Save a copy**. Each save creates a separate local copy of the entire recording, including unchecked items, other branches and original URLs before cleanup.
+- Stop recording, select a saved copy and choose **Open** to edit or export it. The copy restores its content and format choices. Your current link display and URL cleanup settings apply. **Clear** affects only the working list. Use **Delete** under **Saved recordings** to remove a saved copy.
+- Select the arrow beside **Copy**, then **Save file** to download the preview. Markdown uses `.md`, plain text uses `.txt`, and both rich text and HTML source produce a standalone `.html` file. Tables and URL lists also support `.csv`, `.tsv` and `.json`. CSV and TSV files include a UTF-8 byte order mark.
+
+## Keyboard shortcuts
+
+| Suggested shortcut | Action |
 | --- | --- |
-| Alt + Shift + R | 記録の開始、または停止してコピー |
-| Alt + Shift + P | 一時停止・再開 |
-| Alt + Shift + C | コピー |
-| Alt + Shift + Z | 最後のリンクを削除 |
+| Alt + Shift + R | Start recording or stop and copy |
+| Alt + Shift + P | Pause or resume |
+| Alt + Shift + C | Copy |
+| Alt + Shift + Z | Remove the last link |
 
-Chromeの環境や他の機能との競合により未割り当てになることがあります。設定画面に実際の割り当てを表示します。 `chrome://extensions/shortcuts` で割り当てを確認・変更できます。
+Chrome may leave a shortcut unassigned if it conflicts with another command. **Settings** shows the current assignments. Change them at `chrome://extensions/shortcuts`.
 
-## 設定
+## Settings
 
-### 外観
+### Appearance
 
-設定画面の「テーマ」で「システム設定に従う」（初期値）、「ライト」、「ダーク」を選べます。選択したテーマを設定画面で確認し、「保存」を押すとポップアップとサイドパネルにも反映されます。
+Choose **Follow system** (the default), **Light** or **Dark** under **Theme**. Preview the theme in Settings, then select **Save** to apply it to the popup and side panel.
 
-### 記録方法
+### Recording
 
-初期状態ではクリック履歴をそのまま残します。以下の設定は次回の記録開始から反映されます。
+LinkRecorder keeps clicks in chronological order by default. Changes to recording preferences apply to the next new recording.
 
-- 対象が複数ある場合はタブ選択欄から切り替えられます。対象タブが残っていれば親を閉じても記録を続けます。手動で開いたタブや開き元が分からないタブは自動では対象に加わりません。
-- 記録対象外のタブで「このタブも記録する」を押すと、最後に選んだ対象タブの経路に現在のページを追加し、その後の操作も記録します。一時停止中はページだけを追加し、再開後に操作を記録します。対象が複数あるときは「このタブを対象から外す」で現在のタブの追跡を解除できます。記録済みの操作と他のタブは残ります。「記録開始タブだけを対象にする」が有効な場合はタブ追加を無効にします。
-- 「ボタンのクリックを記録する」は初期状態でオフです。オンにすると検索・送信などのボタン名をURLなしで記録し、「操作手順」ではクリックの指示に変換します。キーボード操作でクリックイベントが発生した場合も対象です。
-- 経路の整理を有効にすると最後に選んだ対象タブまでの経路を出力します。編集一覧には別の枝も残ります。
+- Use the tab selector to switch between recorded tabs. Recording continues if you close the original tab while another recorded tab remains. Tabs opened independently or without an identifiable source stay outside automatic tracking.
+- Select **Record this tab too** to append the current page to the last selected tab's path and track future actions here. While paused, only the page is added until you resume. If multiple tabs are recorded, **Exclude this tab** stops tracking the current tab and keeps existing steps and other tabs. **Record only the starting tab** disables adding tabs.
+- **Record button clicks** is off by default. Enable it to capture labels such as Search or Submit as steps without URLs. **Instructions** turns them into click instructions. Keyboard actions that trigger a click also count.
+- **Trim the path on Back** limits output to the selected tab's path. Other branches remain available in the editor. Returning to a recorded source page trims the steps after it on that path. For example, visit Products, open A, go back to Products, then open B. The result is **Products > B**. Forward navigation does not restore removed steps.
+- **Include middle clicks** and **Skip same-page anchors** are independent options.
 
-- 「戻る操作でパンくずリストを整理」を有効にすると、記録済みの移動元に戻った際、そのページから先の経路を削除します。例えば、製品一覧からAに進み、一覧に戻ってBに進むと「製品一覧 > B」となります。「進む」で削除済みの枝は復元しません。
-- 中クリックの記録と、同じページ内のアンカーの除外を個別に選べます。
+### Content and format
 
-### 出力内容と出力形式
+Choose **Content** for the structure and **Format** for how to represent it. You can change either after stopping. LinkRecorder remembers the combination, disables unsupported choices and switches to Markdown if the previous format is unavailable.
 
-ポップアップまたはサイドパネルの「出力内容」で構造を、「出力形式」で表現方法を選びます。記録停止後にも変更できます。選択した組み合わせを保持し、対応しない形式は選択できないようにしています。選択を維持できない場合はMarkdownに切り替わります。
-
-| 出力内容 | 選べる出力形式 |
+| Content | Available formats |
 | --- | --- |
-| パンくずリスト、番号付きリスト、操作手順、箇条書きリスト、階層リスト、カスタム | プレーンテキスト、Markdown、リッチテキスト、HTMLソース |
-| 表、URL一覧 | 上記4形式とTSV、CSV、JSON |
+| Breadcrumbs, Numbered list, Instructions, Bulleted list, Hierarchy, Custom | Plain text, Markdown, Rich text, HTML source |
+| Table, URLs | All four above, plus TSV, CSV and JSON |
 
-「操作手順」では開始ページ、メニュー、リンクに応じて操作を文章にします。手動の「操作」には入力した文を使います。見出し、説明文、区切り線は番号に含めません。
+**Instructions** describes opening the starting page, opening menus and clicking links. Manual actions use your wording. Headings, notes and dividers do not increment the step number.
 
-「コピー」右側の「⌄」を押して「クイックコピー」を開き、Markdownまたはリッチテキストのパンくずリスト、操作手順、URL一覧、自分で保存したプリセットを選ぶと、その形式ですぐコピーします。プレビューと通常のコピー設定は維持します。
+**Hierarchy** shows all branches based on the relationships between tabs when they opened. **Table** includes the item number, name and URL. **URLs** skips menu actions and other entries without a URL.
 
-「出力プリセット」を開き、共有用、マニュアル用、表計算用、URL収集用から選んで「適用」を押します。現在の出力内容・形式、リンクの表示方法、区切り文字、テンプレートを名前付きで保存することもできます。適用すると設定画面の値も変わります。URLの整理や記録範囲の設定は変わりません。自分で保存したプリセットは選択して削除できます。
+Open the arrow beside **Copy** for **Quick copy**. Choose Markdown or rich text breadcrumbs, rich text instructions, a plain URL list or a saved preset. This copies immediately and leaves your preview and regular copy settings unchanged.
 
-階層リストではタブを開いた時点の親子関係を使ってすべての枝を表示します。表には番号・操作名・URLを出力します。URL一覧はメニュー操作を省略します。
+Under **Output presets**, select **Share rich text**, **Instructions**, **Spreadsheet** or **Collect URLs**, then choose **Apply**. You can also save a named preset with the current content, format, link display, separator and template. Applying one updates the corresponding settings and leaves URL cleanup and recording preferences unchanged. Select a saved preset to delete it.
 
-設定画面の「リンクの表示方法」では、リンクテキスト（初期値）、移動先のページタイトル、URLのみ、テキスト＋URL、テキストのみ（リンクなし）を選べます。記録中に移動先のURLと一致するページのタイトルを取得できなかった場合はリンク名を使います。URL一覧とカスタム出力はこの設定に影響されません。表のURL列は常に残ります。
+**Link display** offers **Link label** (default), **Destination page title**, **URL only**, **Label and URL**, and **Text without link**. If the destination title was unavailable for the recorded URL, the link label is used. URL lists and custom output ignore this setting. Tables always retain the URL column.
 
-パンくずリストとカスタムテキストの区切りを設定できます。カスタムはプレーンテキストとして展開します。例えばテンプレートを `{index}. {text} ({domain})` にし、区切りを「 → 」にできます。
+You can change the separator for breadcrumbs and custom text. Custom templates expand as text. For example, use `{index}. {text} ({domain})` with the separator ` → `.
 
-| 変数 | 内容 |
+| Placeholder | Value |
 | --- | --- |
-| `{index}` | 1から始まる番号 |
-| `{text}` | リンクの名前 |
-| `{url}` | 出力用URL |
-| `{title}` | クリック元のページタイトル。取得できなければリンク名 |
-| `{domain}` | リンク先のホスト名 |
+| `{index}` | Item number, starting at 1 |
+| `{text}` | Link label |
+| `{url}` | URL after output cleanup |
+| `{title}` | Title of the page where you clicked, falling back to the label |
+| `{domain}` | Destination hostname |
 
-### Teamsなどにリンク付きで貼り付ける
+### Paste clickable links into Teams or another editor
 
-1. アイコンまたはサイドパネルから出力内容に「パンくずリスト」、出力形式に「リッチテキスト」を選びます。記録停止後でも形式を変更できます。
-2. プレビューを確認して「コピー」または「停止してコピー」を押します。
-3. 貼り付け先で通常の貼り付け（Ctrl+V、Macでは⌘+V）を使います。
+1. Choose **Breadcrumbs** and **Rich text** in the popup or side panel.
+2. Check **Preview**, then select **Copy** or **Stop and copy**.
+3. Paste normally with Ctrl+V or ⌘+V on a Mac.
 
-リンク付きのHTMLと、URLを併記したプレーンテキストを同時にコピーします。書式に対応した入力欄では「資料・情報の利用 > [サービス概要](https://www.ndl.go.jp/use)」のように、メニュー名は通常の文字、リンク名はクリックできる文字になります。貼り付け先が書式を取り除く場合は、リンク名の後にURLが表示されます。HTMLタグ自体が必要な場合は「HTMLソース」を選択してください。
+The clipboard includes HTML and a plain text alternative. A rich text editor can show **Find a book** as ordinary text followed by a clickable [Advanced search](https://example.org/search) link. With the default link display, an editor that strips formatting shows the URL after the label. Choose **HTML source** if you need the tags themselves.
 
-### URLの整理
+### URL cleanup on export
 
-設定で `utm_*`、`gclid` と `fbclid`、フラグメント、指定したクエリ名を出力時だけ削除できます。初期設定はすべて無効です。機能に必要なパラメータを削るとリンク先が変わる場合があります。認証情報らしい文字列を含むURLを検出すると、コピー前に確認します。「停止してコピー」でコピーをキャンセルした場合も記録は停止します。ショートカットや右クリックではコピーを保留します。内容を確認してから画面上の「コピー」を押してください。検出には限界があります。ファイル保存や共有の前にはURL、タイトル、注釈も確認してください。
+Settings can remove `utm_*`, `gclid`, `fbclid`, fragments and specified query parameters from output. All cleanup options are off by default. Removing a required parameter may change the destination.
 
-## 記録範囲と制限
+If a URL appears to contain credentials, LinkRecorder asks before copying. Canceling the copy during **Stop and copy** still stops recording. Copies requested by a shortcut or context menu are held for review. Check the URLs and select **Copy** in the interface to confirm. Detection can miss sensitive information. Review URLs, titles and notes before saving or sharing.
 
-- HTTP・HTTPSのリンクが対象です。アドレスバーへの入力、自動転送、閉じたShadow DOM、Chromeが拡張機能の実行を制限するページは対象外です。
-- ボタンの `aria-expanded` または `details` の `open` がクリックから2秒以内に開いた状態に変わると記録します。ボタンに `aria-expanded` がなくても、`aria-controls` で指定された要素自身の属性変更で非表示から表示に変わった場合は記録します。マウスを重ねるだけで開くメニューや、開閉先を特定できない独自メニューは自動検出できません。
-- メニュー内のリンクでサイトが標準の移動を止めた場合、ブラウザの履歴変更などからリンク先への移動を確認します。待機は次のクリックまで、最長30秒です。リンク先と異なる経路へ移動するサイトなどでは記録できない場合があります。
-- URLを持たない `role="link"`、`role="menuitem"` の項目は、クリックから3秒以内に同じフレームで検出した移動先を使います。
-- 戻る操作はメインフレームの履歴項目を照合します。履歴項目を取得できない場合はURLで照合するため、同一URLを繰り返し訪れた経路などで一致しない場合があります。
-- 名前とクリック元・移動先のタイトルは各2,048文字までです。記録サイズの目安が2 MiBを超える場合や、クリック先URLが32,768文字を超える場合は一時停止します。既存の記録をコピーし、不要な項目を整理してください。
-- [プライバシーポリシー](PrivacyPolicy.md)
+## Recording limits
 
-## 開発と検証
+- LinkRecorder supports HTTP and HTTPS links. It does not capture address bar entries, automatic redirects, clicks inside closed shadow roots or pages where Chrome blocks extensions.
+- A menu opening is detected when `aria-expanded` or a `details` element's `open` state changes within two seconds of a click. Without `aria-expanded`, a change to the attributes of the element identified by `aria-controls` can reveal the menu. Hover-only menus and some custom menus cannot be detected.
+- When a site intercepts normal navigation, LinkRecorder waits for evidence of navigation, such as a history change, until the next click or 30 seconds, whichever comes first. A different destination may prevent a match.
+- For items with `role="link"` or `role="menuitem"` and no URL, LinkRecorder uses a destination detected in the same frame within three seconds.
+- Back navigation uses main-frame history entries. If unavailable, URL matching may be ambiguous when a path visits the same URL repeatedly.
+- Labels and source and destination titles are limited to 2,048 characters each. Recording pauses if the estimated size exceeds 2 MiB or a clicked URL exceeds 32,768 characters. Copy your existing steps and remove unnecessary entries.
 
-Node.js 22、npm、make、zipを使用します。拡張機能の実行時にnpmの依存関係は不要です。
+See the [privacy policy](PrivacyPolicy.md) for details about local storage, permissions and deletion.
+
+## Development and testing
+
+Use Node.js 22, npm, Make and zip. The installed extension runs without npm dependencies.
 
 ```sh
 npm ci
@@ -159,16 +162,16 @@ npm run browser
 make package
 ```
 
-ブラウザテストは一時プロファイルで動作し、テスト用の文字列をクリップボードに書き込みます。右クリックメニューからの開始はWorker側で模擬しています。実際のメニュー、キー割り当て、サイドパネルの開閉はChromeでも確認してください。
+Browser tests use a temporary profile and write test data to the clipboard. The service worker simulates starting from the context menu. Also check the native menu, keyboard assignments and side panel behavior in Chrome.
 
-- `make` はVERSIONとテンプレートからmanifest.jsonを、日英のREADMEとプライバシーポリシーから各言語のHTMLを生成します。HTML生成にはPandocが必要です。
-- `make format` でソースとテストを整形します。
-- `make package` はテスト後に配布ZIPをdistに作成します。GitHub Actionsはpushとプルリクエストで各種チェックとブラウザテストを実行し、ZIPを成果物として保存します。
+- `make` generates `manifest.json` from the template and `VERSION`, and builds the Japanese and English HTML guides and privacy policies using Pandoc.
+- `make format` formats the source and tests.
+- `make package` runs unit tests and creates the release ZIP under `dist/`. GitHub Actions runs checks and browser tests on pushes and pull requests, then uploads the ZIP as a workflow artifact.
 
-# アイコン
+## Icons
 
 ![LinkRecorder](icons/chain/icon-128.png)
 
-[SVG原版](icons/chain/link-recorder.svg)から、Chrome用に16・32・48・128pxのPNGを用意しています。
+The [original SVG](icons/chain/link-recorder.svg) supplies the 16, 32, 48 and 128 pixel PNG icons for Chrome.
 
-旧アイコンは [icon rainbowのプレッツェル素材](https://icon-rainbow.com/%e3%83%97%e3%83%ac%e3%83%83%e3%83%84%e3%82%a7%e3%83%ab%e3%81%ae%e7%84%a1%e6%96%99%e3%82%a2%e3%82%a4%e3%82%b3%e3%83%b3%e7%b4%a0%e6%9d%90-2/) を使用していました。
+The previous icon used [pretzel artwork from icon rainbow](https://icon-rainbow.com/%e3%83%97%e3%83%ac%e3%83%83%e3%83%84%e3%82%a7%e3%83%ab%e3%81%ae%e7%84%a1%e6%96%99%e3%82%a2%e3%82%a4%e3%82%b3%e3%83%b3%e7%b4%a0%e6%9d%90-2/).

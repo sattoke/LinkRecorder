@@ -1,34 +1,34 @@
-# LinkRecorder プライバシーポリシー
+# LinkRecorder Privacy Policy
 
-[English](PrivacyPolicy.en.md)
+**English** | [日本語](PrivacyPolicy.ja.md)
 
-## 記録する情報
+## Information used and why
 
-指定したタブで記録中に開いたメニューのボタン名、クリックしたHTTP・HTTPSリンクの名前、リンク先URL、クリック元と移動先のページタイトルを、一覧の編集・表示・コピーに使用します。リンク先が指定されていないリンクやメニュー項目では、クリック後に検出した移動先のURLを使用します。リンク名がない場合はアクセシビリティ用ラベル、画像の代替テキスト、リンクのタイトル、URLを利用します。
+LinkRecorder uses the following information to display, edit and copy the steps you record.
 
-「ボタンのクリックを記録する」を有効にすると、ボタンに表示された文字やアクセシビリティ用のラベルなども記録します。フォームの入力値は取得しません。サイトによってはボタン名に個人情報が表示される場合があります。共有前にご確認ください。
+- When you start recording, LinkRecorder uses the selected tab's ID and page information to show which tab it is recording. If you include the current page, the first item contains its title and URL.
+- While recording, LinkRecorder captures the names of menus you open, the labels and destinations of HTTP and HTTPS links you click, and the titles of the source and destination pages. If a link or menu item has no explicit destination, LinkRecorder may use the URL detected after the click. If the link has no visible text, it can use an accessibility label, image description, link title or URL.
+- If you enable **Record button clicks**, LinkRecorder also records button text or accessibility labels. It does not read form field values. Button labels may contain personal information, so review them before sharing.
+- To organize your path, LinkRecorder may use browser history entry identifiers or the URL of the page you came from. Manual additions, edits and notes are part of the recording.
 
-開始時に対象タブの番号とページ情報を取得し、記録対象を表示します。「現在のページを含めて開始」では開始ページのタイトルとURLも一覧に含めます。経路の整理にはブラウザの履歴項目の識別子または移動元URLを使用します。手動で追加・編集した情報や注釈も記録に含めます。
+LinkRecorder does not send your recordings to an external server. URL cleanup applies only to output. The original recording still contains any parameters you choose to remove from the output.
 
-拡張機能が記録内容を外部サーバーに送信することはありません。出力から削除するよう設定したURLパラメータも記録中の元データには含まれます。
+## Storage, retention and deletion
 
-## 保存期間と削除方法
+- Pending click events stay briefly in browser session storage and are removed after processing. Working recordings are encrypted in session storage. They remain available after you stop so you can copy them again.
+- To remove the working recording, select **Clear** after stopping, start a new recording or end the browser session. This does not erase your clipboard or content you have pasted elsewhere.
+- Only **Save a copy** creates a persistent recording. LinkRecorder encrypts the recording name, save time, all items including unchecked entries and original URLs, paths, and output content and format choices in local extension storage. The key is stored on the same device. Saved copies remain until you delete them under **Saved recordings** or uninstall the extension.
+- Files downloaded using **Save file** are unencrypted. They remain on the device after you uninstall the extension. Delete them separately when you no longer need them.
+- Local extension storage also holds the encryption key and preferences, including the side panel tip and automatic opening settings, whether to include the current page, the theme, output choices, link display, presets, templates and URL parameter names. Uninstalling the extension removes this storage. Keep secrets out of templates.
 
-- クリック情報はブラウザのセッション用メモリに一時的に置き、処理後に一時項目を削除します。記録履歴は同じセッション用メモリに暗号化して保存します。停止後も再コピーのために保持します。
-- 停止後の「全削除」、次の記録開始、またはブラウザのセッション終了で作業中の一時記録を消去します。クリップボードや貼り付け先の内容は削除されません。
-- 「名前を付けて保存」を押したときだけ、記録名、保存時刻、除外項目や整理前のURLを含む全項目、経路、出力内容と形式を拡張機能専用のローカル領域に暗号化して保存します。鍵も同じ端末に保持します。「保存した記録」の「削除」または拡張機能の削除まで残ります。
-- 「ファイル保存」でダウンロードしたファイルは暗号化されません。拡張機能を削除しても残るため、必要に応じて利用者が削除してください。
-- サイドパネルの案内の表示状態と自動表示の設定、現在のページを含めるかどうか、テーマ、出力内容、出力形式、リンクの表示方法、出力プリセット、テンプレート、パラメータ名などの設定と記録保護用の鍵は、ブラウザの拡張機能専用のローカル領域に保持します。拡張機能を削除するとこの領域も削除されます。テンプレートに秘密情報を入力しないでください。
+## How LinkRecorder uses permissions
 
-## 権限の用途
+- **webNavigation** identifies where a new tab or window came from and where it goes. By default, recording follows tabs opened from recorded tabs, including further tabs opened from those pages. Child tab URLs and relationships between tabs are part of the recording.
+- **HTTP and HTTPS page access** lets LinkRecorder detect clicks and navigation in pages and frames. Automatic recording is limited to recorded tabs and stops when you pause or stop. **Record this tab too** explicitly adds another tab. **Add current page** and **Add link to recording** capture the chosen page or link label and URL on request.
+- **activeTab** provides page information when you start recording. **contextMenus** enables right-click commands. **sidePanel** displays your steps while you browse.
+- **storage** holds working recordings, explicitly saved copies and settings. During recording, the extension's page scripts can write temporary click events.
+- **offscreen** and **clipboardWrite** let a hidden extension document copy results to your clipboard.
 
-- webNavigation は新しいタブやウィンドウの開き元と移動先の判定に使います。初期設定では記録中の対象タブから開かれた子孫タブも対象にします。子タブのURLやタブ間の親子関係も記録に含まれます。
+## Sharing
 
-- HTTP・HTTPSのページとそのフレームでクリックと画面遷移を検出します。記録対象外のタブや記録停止中、一時停止中には自動記録を行いません。「このタブも記録する」で明示的にタブを対象に追加できます。「現在のページを追加」や右クリックの「リンクを記録に追加」を選んだ場合はそのページやリンクの名前とURLを取得します。
-- activeTab は開始時のページ情報の取得、contextMenus は右クリック操作、sidePanel は操作中の記録一覧の表示に使います。
-- storage は一時的な記録、明示的に保存した記録と設定の保存に使います。記録中は拡張機能内のページ検出スクリプトが一時項目を書き込めるようにします。
-- offscreen と clipboardWrite は非表示の拡張機能ページを使って結果をクリップボードに書き込むために使用します。
-
-## データの共有
-
-開発者は記録や設定を収集、販売、第三者に提供しません。解析サービスも使用しません。記録したリンクを開くと、ブラウザはそのサイトにアクセスします。コピーやファイル保存を行うと、貼り付け先やファイルの共有先にも情報が渡る場合があります。URLに含まれる認証情報や個人情報を共有前に確認してください。
+The developer does not collect, sell or share your recordings or settings with third parties. LinkRecorder uses no analytics services. Opening a recorded link causes your browser to visit that site. Information you paste or share in a file may become available to the destination application or recipient. Check URLs for credentials and personal information before sharing.

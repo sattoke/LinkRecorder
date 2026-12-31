@@ -71,6 +71,6 @@ $("theme").onchange = () => applyTheme($("theme").value);
 $("version").textContent =
   "LinkRecorder " + chrome.runtime.getManifest().version;
 
-if (!document.documentElement.lang.toLowerCase().startsWith("ja"))
+if (document.documentElement.lang.toLowerCase().startsWith("ja"))
   document.querySelector('[data-msg="privacy"]').href =
-    "../PrivacyPolicy.en.html";
+    "../PrivacyPolicy.ja.html";

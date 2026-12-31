@@ -1,4 +1,5 @@
 const menus = {
+  appendLink: "Add link to recording",
   start: "Start recording",
   current: "Start recording with current page",
   stop: "Stop recording",
@@ -7,7 +8,7 @@ async function display(state) {
   const active = state.tabId != null;
   for (const id of Object.keys(menus)) {
     await chrome.contextMenus.update(id, {
-      enabled: id === "stop" ? active : !active,
+      enabled: id === "appendLink" || (id === "stop" ? active : !active),
     });
   }
   const text = state.error
@@ -29,7 +30,10 @@ chrome.runtime.onInstalled.addListener(() =>
       chrome.contextMenus.create({
         id,
         title: chrome.i18n.getMessage(id) || title,
-        contexts: ["all"],
+        contexts: id === "appendLink" ? ["link"] : ["all"],
+        ...(id === "appendLink"
+          ? { targetUrlPatterns: ["http://*/*", "https://*/*"] }
+          : {}),
       });
     await display(state);
   }),

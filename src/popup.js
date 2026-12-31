@@ -200,7 +200,7 @@ async function run(action, extra = {}, onSuccess) {
       $("notice").textContent = t(next.error);
       return;
     }
-    if (["start", "current", "clear"].includes(action))
+    if (["start", "current", "clear", "appendPage"].includes(action))
       past.length = future.length = 0;
     if (action === "view" && state?.revision !== next.revision)
       past.length = future.length = 0;
@@ -298,7 +298,7 @@ $("start").onclick = () => {
   run(include.checked ? "current" : "start");
   if (inPopup && $("autoPanel").checked) openPanel();
 };
-for (const id of ["stop", "pause", "clear", "copy"])
+for (const id of ["stop", "pause", "clear", "copy", "appendPage"])
   $(id).onclick = () => run(id);
 for (const name of Object.keys(combinations))
   $("structure").add(new Option(t(name), name));

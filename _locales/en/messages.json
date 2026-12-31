@@ -343,5 +343,11 @@
   },
   "duplicatePreset": {
     "message": "This name is already used."
+  },
+  "appendPage": {
+    "message": "Add current page"
+  },
+  "appendLink": {
+    "message": "Add link to recording"
   }
 }

@@ -343,5 +343,11 @@
   },
   "duplicatePreset": {
     "message": "この名前は使用済みです。"
+  },
+  "appendPage": {
+    "message": "現在のページを追加"
+  },
+  "appendLink": {
+    "message": "リンクを記録に追加"
   }
 }

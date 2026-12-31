@@ -160,7 +160,7 @@ function startBrowser() {
     fail() {
       success = false;
     },
-    menu: (id) => menu({ menuItemId: id }, tab),
+    menu: (id, extra = {}) => menu({ menuItemId: id, ...extra }, tab),
     close: (id = 1) => removed(id),
     child: (sourceTabId, tabId, url) => created({ sourceTabId, tabId, url }),
     activate: (tabId) => activated({ tabId }),
@@ -519,4 +519,18 @@ test("Manual text does not require URLs during sensitive data checks", async () 
   });
   assert.equal(view.sensitive, false);
   assert.equal(view.links.length, 3);
+});
+
+test("Explicit page and context link additions do not start or resume tracking", async () => {
+  const b = startBrowser();
+  const first = await b.popup("appendPage");
+  assert.equal(first.links[0].text, "Home");
+  assert.equal(first.tabId, undefined);
+  await b.popup("current");
+  await b.popup("pause");
+  await b.menu("appendLink", { linkUrl: "https://example.org/next" });
+  const view = await b.popup("view");
+  assert.equal(view.links[1].parent, view.links[0].id);
+  assert.equal(view.links[1].url, "https://example.org/next");
+  assert.ok(view.paused);
 });

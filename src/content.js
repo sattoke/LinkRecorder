@@ -32,7 +32,31 @@ function activate(value) {
   token = value;
   scheduleTitle();
 }
+function linkLabel(link) {
+  return (
+    link.textContent.trim() ||
+    link.getAttribute("aria-label") ||
+    link.querySelector("img")?.alt ||
+    link.title ||
+    ""
+  ).slice(0, 2048);
+}
+let contextAnchor;
+document.addEventListener(
+  "contextmenu",
+  (e) => {
+    if (e.isTrusted)
+      contextAnchor = e
+        .composedPath()
+        .find((node) => node.matches?.("a[href]"));
+  },
+  true,
+);
 chrome.runtime.onMessage.addListener((message, sender, respond) => {
+  if (message.action === "linkLabel")
+    respond(
+      contextAnchor?.href === message.url ? linkLabel(contextAnchor) : "",
+    );
   if (message.action === "probe")
     respond({ title: document.title, url: location.href });
   if (message.action === "state") {
@@ -184,12 +208,7 @@ function capture(event) {
   if (!link) return;
   const url = anchor?.href;
   if (anchor && (typeof url !== "string" || !/^https?:/i.test(url))) return;
-  const text =
-    link.textContent.trim() ||
-    link.getAttribute("aria-label") ||
-    link.querySelector("img")?.alt ||
-    link.title ||
-    "";
+  const text = linkLabel(link);
   const before = location.href;
   const data = {
     url,

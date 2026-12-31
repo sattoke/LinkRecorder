@@ -37,10 +37,15 @@ chrome.contextMenus.onClicked.addListener((info, tab) => {
   if (["start", "current"].includes(info.menuItemId)) maybeOpenPanel(tab);
   return enqueue(async (state) => {
     await session.remove("notice");
-    await change(state, info.menuItemId, {
-      ...tab,
-      url: tab.url || info.pageUrl,
-    });
+    await change(
+      state,
+      info.menuItemId,
+      {
+        ...tab,
+        url: tab.url || info.pageUrl,
+      },
+      info,
+    );
   }).catch(report);
 });
 chrome.tabs.onRemoved.addListener((id) =>

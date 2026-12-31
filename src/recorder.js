@@ -100,6 +100,38 @@ async function change(state, action, tab, options) {
   delete state.result;
   delete state.error;
   switch (action) {
+    case "appendLink":
+    case "appendPage": {
+      const page = action === "appendPage";
+      const response = await chrome.tabs
+        .sendMessage(
+          tab.id,
+          page
+            ? { action: "probe" }
+            : { action: "linkLabel", url: options.linkUrl },
+          { frameId: page ? 0 : (options.frameId ?? 0) },
+        )
+        .catch(() => null);
+      const entry = page
+        ? linkInfo(tab.title || response?.title, tab.url || response?.url)
+        : linkInfo(response, options.linkUrl);
+      if (!entry) throw Error(page ? "reload" : "invalid");
+      if (entry.url.length > 32768) throw Error("capacity");
+      if (page) {
+        entry.destinationTitle = entry.title = entry.text;
+        entry.initial = true;
+      } else entry.title = tab.title?.slice(0, 2048);
+      const branch = state.tabs?.[state.tabId];
+      entry.id = crypto.randomUUID();
+      entry.parent = branch ? branch.head : state.finalHead;
+      if (branch) {
+        branch.head = entry.id;
+        branch.index = state.count;
+        delete branch.recent;
+      } else state.finalHead = entry.id;
+      await replaceLinks(state, [...(await readLinks(state)), entry]);
+      break;
+    }
     case "start":
     case "current": {
       if (active) return;

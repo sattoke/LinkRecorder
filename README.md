@@ -1,5 +1,7 @@
 # LinkRecorder
 
+[English](README.en.md) · [プライバシーポリシー](PrivacyPolicy.md)
+
 Chromeでクリックしたリンクを順番に記録し、Markdownのパンくずリストなどにしてコピーできます。ページの操作手順をまとめたり、調査経路を共有したりするときに使えます。画面はChromeの表示言語に応じて日本語または英語になります。
 
 ## インストール
@@ -159,7 +161,7 @@ make package
 
 ブラウザテストは一時プロファイルで動作し、テスト用の文字列をクリップボードに書き込みます。右クリックメニューからの開始はWorker側で模擬しています。実際のメニュー、キー割り当て、サイドパネルの開閉はChromeでも確認してください。
 
-- `make` はVERSIONとテンプレートからmanifest.jsonを、README.mdからREADME.htmlを生成します。HTML生成にはPandocが必要です。
+- `make` はVERSIONとテンプレートからmanifest.jsonを、日英のREADMEとプライバシーポリシーから各言語のHTMLを生成します。HTML生成にはPandocが必要です。
 - `make format` でソースとテストを整形します。
 - `make package` はテスト後に配布ZIPをdistに作成します。GitHub Actionsはpushとプルリクエストで各種チェックとブラウザテストを実行し、ZIPを成果物として保存します。
 

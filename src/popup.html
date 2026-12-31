@@ -5,59 +5,65 @@
     <title>LinkRecorder</title>
     <link rel="stylesheet" href="ui.css" />
   </head>
-  <body>
+  <body class="recorder">
     <header>
-      <img src="../icons/chain/icon-32.png" width="24" alt="" /><strong
+      <img src="../icons/chain/icon-32.png" width="32" alt="" /><strong
         >LinkRecorder</strong
-      ><span id="status" role="status"></span>
+      >
+      <button id="panel"></button><button id="settings"></button>
     </header>
-    <section>
-      <button id="settings" data-msg="settings"></button
-      ><button id="panel" data-msg="panel"></button
-      ><button id="jump" data-msg="jump"></button>
-    </section>
-    <p id="notice" role="alert"></p>
-    <div id="source"></div>
-    <section id="actions">
-      <button id="start" class="primary" data-msg="start"></button>
-      <button id="current" data-msg="current"></button>
-      <button id="pause"></button
-      ><button class="primary" id="stop" data-msg="stop"></button>
-    </section>
-    <section>
-      <button id="add" data-msg="add"></button
-      ><button id="undo" data-msg="undo"></button
-      ><button id="redo" data-msg="redo"></button
-      ><button id="clear" data-msg="clear"></button>
-    </section>
-    <ol id="items"></ol>
-    <dialog id="editor">
-      <form id="edit">
-        <label
-          ><span data-msg="label"></span><input id="label" maxlength="2048"
-        /></label>
-        <label
-          >URL<input id="url" type="url" pattern="https?://.+" required
-        /></label>
-        <section>
-          <button type="button" id="cancel" data-msg="cancel"></button
-          ><button class="primary" data-msg="save"></button>
-        </section>
-      </form>
-    </dialog>
-    <section>
-      <select id="format" data-label="format">
-        <option value="trail" data-msg="trail"></option>
-        <option value="rich" data-msg="rich"></option>
-        <option value="list" data-msg="list"></option>
-        <option value="html" data-msg="html"></option>
-        <option value="tsv" data-msg="tsv"></option>
-        <option value="custom" data-msg="custom"></option>
-        <option value="urls" data-msg="urls"></option></select
-      ><button id="copy" class="primary" data-msg="copy"></button>
-    </section>
-    <div id="richPreview" hidden data-label="preview"></div>
-    <textarea id="preview" readonly rows="4" data-label="preview"></textarea>
+    <main>
+      <div class="summary">
+        <span id="status" role="status"></span>
+        <button id="jump" hidden></button>
+      </div>
+      <p id="notice" role="alert"></p>
+      <div id="source"></div>
+      <label id="includeRow"
+        ><input type="checkbox" id="includeCurrent" checked disabled /><span
+          data-msg="includeCurrent"
+        ></span
+      ></label>
+      <section id="actions">
+        <button id="start" class="primary" disabled></button>
+        <button id="pause" hidden></button
+        ><button class="primary" id="stop" hidden></button>
+      </section>
+      <section class="tools">
+        <button id="add"></button><button id="undo"></button
+        ><button id="redo"></button><button id="clear"></button>
+      </section>
+      <div id="empty" data-msg="empty"></div>
+      <ol id="items"></ol>
+      <dialog id="editor">
+        <form id="edit">
+          <label
+            ><span data-msg="label"></span><input id="label" maxlength="2048"
+          /></label>
+          <label
+            >URL<input id="url" type="url" pattern="https?://.+" required
+          /></label>
+          <section>
+            <button type="button" id="cancel" data-msg="cancel"></button
+            ><button class="primary" data-msg="save"></button>
+          </section>
+        </form>
+      </dialog>
+      <section class="output">
+        <select id="format" data-label="format">
+          <option value="trail" data-msg="trail"></option>
+          <option value="rich" data-msg="rich"></option>
+          <option value="list" data-msg="list"></option>
+          <option value="html" data-msg="html"></option>
+          <option value="tsv" data-msg="tsv"></option>
+          <option value="custom" data-msg="custom"></option>
+          <option value="urls" data-msg="urls"></option></select
+        ><button id="copy" class="primary" data-msg="copy"></button>
+      </section>
+      <div id="richPreview" hidden data-label="preview"></div>
+      <textarea id="preview" readonly rows="3" data-label="preview"></textarea>
+    </main>
+    <script src="icons.js"></script>
     <script src="ui.js"></script>
     <script src="popup.js"></script>
   </body>

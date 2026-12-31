@@ -184,5 +184,11 @@
   },
   "rich": {
     "message": "リッチテキスト"
+  },
+  "includeCurrent": {
+    "message": "現在のページを含める"
+  },
+  "empty": {
+    "message": "記録した手順がここに表示されます"
   }
 }

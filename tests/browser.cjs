@@ -257,3 +257,43 @@ test("Menu openers precede delayed links and closing a menu adds no step", async
     "メニュー > 資料・情報の利用 > サービス概要 (https://example.org/use) > Other (https://example.org/other)",
   );
 });
+test("Start preference persists in the narrow layout and controls what the button records", async (t) => {
+  const dir = path.resolve(__dirname, "..");
+  const ctx = await chromium.launchPersistentContext("", {
+    channel: "chromium",
+    headless: true,
+    viewport: { width: 320, height: 760 },
+    args: ["--disable-extensions-except=" + dir, "--load-extension=" + dir],
+  });
+  t.after(() => ctx.close());
+  const worker =
+    ctx.serviceWorkers()[0] || (await ctx.waitForEvent("serviceworker"));
+  const ui = await ctx.newPage();
+  await ui.goto(worker.url().replace("background.js", "popup.html"));
+  await ui.waitForSelector("#includeCurrent:enabled", { timeout: 5000 });
+  assert.equal(await ui.isChecked("#includeCurrent"), true);
+  assert.ok(
+    await ui.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
+  );
+  await ui.uncheck("#includeCurrent");
+  await ui.reload();
+  await ui.waitForSelector("#includeCurrent:enabled");
+  assert.equal(await ui.isChecked("#includeCurrent"), false);
+  await ctx.route("https://example.org/**", (r) =>
+    r.fulfill({ contentType: "text/html", body: "<title>Example</title>" }),
+  );
+  const tab = await ctx.newPage();
+  await tab.goto("https://example.org/");
+  for (const count of [0, 1]) {
+    await ui.evaluate(() => document.querySelector("#start").click());
+    await ui.waitForSelector("#stop:visible", { timeout: 5000 });
+    assert.equal(await ui.locator("#items li").count(), count);
+    assert.equal(await ui.isVisible("#includeRow"), false);
+    await ui.evaluate(() => document.querySelector("#stop").click());
+    await ui.waitForSelector("#includeRow:visible", { timeout: 5000 });
+    if (!count)
+      await ui.evaluate(() =>
+        document.querySelector("#includeCurrent").click(),
+      );
+  }
+});

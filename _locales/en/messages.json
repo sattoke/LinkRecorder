@@ -184,5 +184,11 @@
   },
   "rich": {
     "message": "Rich text"
+  },
+  "includeCurrent": {
+    "message": "Include current page"
+  },
+  "empty": {
+    "message": "Recorded steps will appear here"
   }
 }

@@ -98,8 +98,11 @@ chrome.storage.onChanged.addListener((changes, area) => {
 });
 chrome.commands.onCommand.addListener((command, tab) =>
   enqueue(async (state) => {
+    const { includeCurrent = true } =
+      await chrome.storage.local.get("includeCurrent");
     const actions = {
-      toggle: state.tabId == null ? "start" : "stop",
+      toggle:
+        state.tabId == null ? (includeCurrent ? "current" : "start") : "stop",
       togglePause: "pause",
       copy: "copy",
       last: "undo",

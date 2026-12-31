@@ -32,7 +32,8 @@ function row(link, i) {
   function button(name, label, onclick, disabled = false) {
     const b = document.createElement("button");
     b.title = t(name);
-    b.textContent = label;
+    if (name === "edit") b.textContent = label;
+    else decorate(b, name, true);
     b.onclick = onclick;
     b.disabled = disabled;
     li.append(b);
@@ -73,10 +74,10 @@ function render() {
   $("source").title = $("source").textContent;
   $("format").value = state.format;
   const rich = state.format === "rich";
-  $("preview").hidden = rich;
+  $("preview").hidden = rich || !state.count;
   $("preview").value = rich ? "" : state.preview;
   const box = $("richPreview");
-  box.hidden = !rich;
+  box.hidden = !rich || !state.count;
   box.replaceChildren();
   if (rich) {
     // The formatter emits escaped text and HTTP(S) anchors only.
@@ -95,9 +96,15 @@ function render() {
     }
   }
   $("items").replaceChildren(...state.links.map(row));
-  $("start").hidden = $("current").hidden = active;
+  $("start").hidden = $("includeRow").hidden = active;
+  $("empty").hidden = state.count > 0;
+  $("status").dataset.mode = active
+    ? state.paused
+      ? "paused"
+      : "recording"
+    : "stopped";
   $("pause").hidden = $("stop").hidden = !active;
-  $("pause").textContent = t(state.paused ? "resume" : "pause");
+  decorate($("pause"), state.paused ? "resume" : "pause");
   $("copy").disabled = !state.preview;
   $("clear").disabled = active || (!state.count && !state.unsaved);
   $("undo").disabled = !past.length && !state.count;
@@ -172,7 +179,28 @@ $("cancel").onclick = () => $("editor").close();
 $("add").onclick = () => openEditor(state.count);
 $("undo").onclick = () => edit(past.at(-1) || state.links.slice(0, -1), "undo");
 $("redo").onclick = () => edit(future.at(-1), "redo");
-for (const id of ["start", "current", "stop", "pause", "clear", "copy"])
+for (const id of ["panel", "settings", "jump"]) decorate($(id), id, true);
+for (const id of ["start", "stop", "copy", "add", "undo", "redo", "clear"])
+  decorate($(id), id);
+decorate(document.querySelector("#edit .primary"), "save");
+const include = $("includeCurrent");
+async function loadPreference() {
+  const { includeCurrent = true } =
+    await chrome.storage.local.get("includeCurrent");
+  include.checked = includeCurrent;
+  include.disabled = $("start").disabled = false;
+}
+include.onchange = async () => {
+  try {
+    await chrome.storage.local.set({ includeCurrent: include.checked });
+  } catch {
+    await loadPreference();
+    $("notice").textContent = t("unexpected");
+  }
+};
+$("start").onclick = () => run(include.checked ? "current" : "start");
+loadPreference();
+for (const id of ["stop", "pause", "clear", "copy"])
   $(id).onclick = () => run(id);
 $("format").onchange = () => run("format");
 run("view");
@@ -213,6 +241,8 @@ function scheduleRefresh() {
   }, 100);
 }
 chrome.storage.onChanged.addListener((changes, area) => {
+  if (area === "local" && changes.includeCurrent)
+    include.checked = changes.includeCurrent.newValue ?? true;
   if (
     (area === "session" && ("state" in changes || "notice" in changes)) ||
     (area === "local" && "settings" in changes)

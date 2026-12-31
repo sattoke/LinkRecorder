@@ -295,6 +295,7 @@ test("Failed storage writes pause recording and leave earlier rows available", a
 });
 test("Keyboard commands start, pause, resume, remove, copy and stop", async () => {
   const b = startBrowser();
+  b.local.includeCurrent = false;
   await b.command("toggle");
   await b.record("one");
   await b.command("togglePause");
@@ -354,4 +355,16 @@ test("Rich text escapes labels and separators, respects cleanup and has a plain 
     formatLinks(links, "plain", opts),
     'A & B < > <img src="x"> (https://example.org/?a=2&c=4)',
   );
+});
+test("Keyboard start includes the page by default; explicit menu commands ignore the preference", async () => {
+  const b = startBrowser();
+  await b.command("toggle");
+  assert.equal((await b.inspect()).links[0].text, "Home");
+  await b.command("toggle");
+  await b.menu("start");
+  assert.equal((await b.inspect()).count, 0);
+  await b.menu("stop");
+  b.local.includeCurrent = false;
+  await b.menu("current");
+  assert.equal((await b.inspect()).count, 1);
 });

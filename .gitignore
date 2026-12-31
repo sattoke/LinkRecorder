@@ -4,3 +4,11 @@ coverage/
 *.zip
 *.md.html
 .DS_Store
+
+# Private store submission notes and local packaging artifacts
+/chrome_webstore/**/SUBMISSION.md
+*.pem
+*.crx
+.env
+.env.*
+!.env.example

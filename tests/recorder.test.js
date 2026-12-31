@@ -114,6 +114,7 @@ function startBrowser() {
       atob,
       chrome,
       URL,
+      URLSearchParams,
       crypto: webcrypto,
       console,
       importScripts() {},
@@ -644,4 +645,18 @@ test("Continue keeps saved paths and adds only subsequent clicks", async () => {
   const stopped = await b.popup("stop");
   assert.equal(stopped.links[1].parent, first.links[0].id);
   assert.match(stopped.preview, /Home.*Next/);
+});
+test("Quick copy honors saved styles without overwriting the active preset or URL cleanup", async () => {
+  const b = startBrowser();
+  b.local.settings = { displayMode: "text", separator: " / " };
+  await b.popup("current");
+  await b.record("Next");
+  const saved = await b.popup("savePreset", { name: "Short" });
+  b.local.settings = { displayMode: "link", separator: " > ", utm: true };
+  const view = await b.popup("output", { structure: "table", format: "json" });
+  const quick = await b.popup("copy", { quick: saved.presets[0].id });
+  assert.equal(b.copies.at(-1), "Home / Next");
+  assert.equal(quick.preview, view.preview);
+  assert.equal(b.local.settings.separator, " > ");
+  assert.equal(b.local.output.format, "json");
 });

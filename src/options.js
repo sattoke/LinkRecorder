@@ -35,7 +35,13 @@ form.onsubmit = async (event) => {
 form.oninput = () => {
   $("status").textContent = "";
 };
-load();
+load()
+  .then(() => {
+    form.inert = false;
+  })
+  .catch(() => {
+    $("status").textContent = t("unexpected");
+  });
 async function shortcuts() {
   const commands = await chrome.commands.getAll();
   $("keys").replaceChildren(

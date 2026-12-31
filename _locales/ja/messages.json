@@ -48,10 +48,10 @@
     "message": "操作に失敗しました。画面を開き直してください。"
   },
   "trail": {
-    "message": "パンくずリスト"
+    "message": "Markdown形式のパンくずリスト"
   },
   "list": {
-    "message": "番号付きリスト"
+    "message": "Markdown形式の番号付きリスト"
   },
   "urls": {
     "message": "URL一覧"
@@ -183,7 +183,7 @@
     "message": "メニューを開く"
   },
   "rich": {
-    "message": "リッチテキスト"
+    "message": "リッチテキスト形式のパンくずリスト"
   },
   "includeCurrent": {
     "message": "現在のページを含める"

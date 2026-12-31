@@ -354,7 +354,7 @@ li button:first-child:hover {
   gap: 8px;
 }
 .output select {
-  flex: 1 1 170px;
+  flex: 1 1 310px;
   font-size: 16px;
 }
 .output button {
@@ -377,6 +377,10 @@ li button:first-child:hover {
   }
 }
 @container (max-width:310px) {
+  .output select {
+    font-size: 14px;
+    padding-inline: 4px;
+  }
   #actions button {
     flex-basis: 100%;
   }

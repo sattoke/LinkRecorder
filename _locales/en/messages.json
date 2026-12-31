@@ -48,10 +48,10 @@
     "message": "Operation failed. Reopen LinkRecorder and try again."
   },
   "trail": {
-    "message": "Markdown trail"
+    "message": "Markdown breadcrumbs"
   },
   "list": {
-    "message": "Numbered list"
+    "message": "Markdown numbered list"
   },
   "urls": {
     "message": "URLs"
@@ -183,7 +183,7 @@
     "message": "Open menu"
   },
   "rich": {
-    "message": "Rich text"
+    "message": "Rich text breadcrumbs"
   },
   "includeCurrent": {
     "message": "Include current page"

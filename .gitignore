@@ -7,6 +7,7 @@ coverage/
 
 # Private store submission notes and local packaging artifacts
 /chrome_webstore/**/SUBMISSION.md
+/chrome_webstore/**/chrome_webstore_application-*.md
 *.pem
 *.crx
 .env
